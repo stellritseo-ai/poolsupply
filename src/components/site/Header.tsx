@@ -57,7 +57,13 @@ const RECENT_SEARCH_KEY = "psw_recent_searches";
 const normalizePart = (s?: string) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function getPartNumber(p: Product): string {
-  return p.specs?.["Official SKU / Part Number"] || p.specs?.["Part Number"] || p.sku || "";
+  return (
+    p.partNumber ||
+    p.specs?.["Part Number"] ||
+    p.specs?.["Official SKU / Part Number"] ||
+    p.sku ||
+    ""
+  );
 }
 
 function partMatchType(p: Product, query: string): "exact" | "partial" | null {

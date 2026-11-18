@@ -11,23 +11,35 @@ const ROUTE_MAP: Record<string, string> = {
   "Contact Us": "/contact",
   "Why Choose Us": "/why-us",
   "Pool Pumps": "/shop/pumps",
-  "Commercial Pool Pumps": "/shop/pumps",
+  "Commercial Pool Pumps": "/shop/commercial-pool-pumps",
+  "Variable Speed Pool Pumps": "/shop/variable-speed-pool-pumps",
+  "Pool Pump Motors": "/shop/pool-pump-motors",
   Heaters: "/shop/heaters",
-  "Gas & Propane Heaters": "/shop/heaters",
+  "Pool Heaters": "/shop/pool-heaters",
+  "Gas Pool Heaters": "/shop/gas-pool-heaters",
+  "Pool Heat Pumps": "/shop/pool-heat-pumps",
   Filters: "/shop/filters",
-  "Cartridge & DE Filters": "/shop/filters",
+  "Commercial Pool Filters": "/shop/commercial-pool-filters",
+  "Cartridge Pool Filters": "/shop/cartridge-pool-filters",
+  "DE Pool Filters": "/shop/de-pool-filters",
   Lights: "/shop/lights",
-  "LED Pool Lights": "/shop/lights",
+  "LED Pool Lights": "/shop/led-pool-lights",
   Cleaners: "/shop/cleaners",
-  "Robotic Cleaners": "/shop/cleaners",
+  "Robotic Pool Cleaners": "/shop/robotic-pool-cleaners",
   Automation: "/shop/automation",
-  "Automation & Controls": "/shop/automation",
+  "Pool Automation Systems": "/shop/pool-automation-systems",
+  "Salt Chlorine Generators": "/shop/salt-chlorine-generators",
+  "Pool Chemicals": "/shop/pool-chemicals",
+  "Pool Plumbing & Parts": "/shop/pool-plumbing-and-parts",
+  "Pool Safety Equipment": "/shop/pool-safety-equipment",
   Pentair: "/brands/pentair",
   Hayward: "/brands/hayward",
   Jandy: "/brands/jandy",
   Raypak: "/brands/raypak",
   Zodiac: "/brands/zodiac",
   Waterway: "/brands/waterway",
+  Maytronics: "/brands/maytronics",
+  Polaris: "/brands/polaris",
   "Equipment Sizing Wizard": "/finder",
   "Buying Guides": "/guides",
   "Pool Pump Buying Guide": "/guides/pool-pump-buying-guide",
@@ -54,35 +66,48 @@ const cols = [
     title: "Equipment Categories",
     links: [
       "Commercial Pool Pumps",
-      "Gas & Propane Heaters",
-      "Cartridge & DE Filters",
+      "Variable Speed Pool Pumps",
+      "Gas Pool Heaters",
+      "Cartridge Pool Filters",
+      "Pool Automation Systems",
+      "Salt Chlorine Generators",
       "LED Pool Lights",
-      "Robotic Cleaners",
-      "Automation & Controls",
+      "Robotic Pool Cleaners",
     ],
   },
   {
-    title: "Authorized Brands",
-    links: ["Pentair", "Hayward", "Jandy", "Raypak", "Zodiac", "Waterway"],
+    title: "Equipment Brands",
+    links: [
+      "Pentair",
+      "Hayward",
+      "Jandy",
+      "Raypak",
+      "Zodiac",
+      "Waterway",
+      "Maytronics",
+      "Polaris",
+    ],
   },
   {
     title: "Technical Resources",
     links: [
+      "Equipment Sizing Wizard",
       "Buying Guides",
       "Equipment Comparisons",
-      "Equipment Sizing Wizard",
-      "Verified Reviews",
       "Blog & Resources",
+      "Pool Plumbing & Parts",
+      "Pool Safety Equipment",
     ],
   },
   {
-    title: "Company & Logistics",
+    title: "Company & Support",
     links: [
-      "About Distributor",
+      "About Us",
+      "Commercial Accounts",
       "Regional Distribution Hubs",
       "Why Choose Us",
+      "Verified Reviews",
       "Contact Us",
-      "Commercial Accounts",
     ],
   },
 ];
@@ -133,8 +158,8 @@ export function Footer() {
               Get Wholesale Price Drop & Inventory Alerts
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xl">
-              Join 5,000+ pool contractors and service techs. Receive immediate notifications on
-              factory rebates, volume pricing, and new SKU arrivals.
+              Subscribe for notifications on factory rebates, commercial volume pricing, and new
+              pool equipment SKU arrivals.
             </p>
           </div>
 
@@ -165,19 +190,43 @@ export function Footer() {
         {/* Main Footer Links & Info Grid */}
         <div className="grid lg:grid-cols-12 gap-10 mb-12">
           {/* Company Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="lg:col-span-4 space-y-4">
             <Link to="/" className="inline-block">
               <img
                 src={logo}
                 alt="Pool Supply Wholesalers Logo"
+                width={180}
+                height={56}
                 className="h-12 sm:h-14 w-auto object-contain brightness-0 invert drop-shadow-[0_0_15px_rgba(6,182,212,0.2)]"
               />
             </Link>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              America's premier wholesale distributor of commercial-grade pool equipment, variable
-              speed pumps, gas heaters, salt chlorinators, and automation systems.
+              Pool Supply Wholesalers supplies commercial-grade and residential pool equipment,
+              variable speed pumps, gas heaters, filters, salt chlorinators, automation systems,
+              and OEM replacement parts across the United States.
             </p>
+
+            <address className="not-italic text-xs text-slate-400 space-y-1.5 pt-2 border-t border-slate-800/80 max-w-sm">
+              <p className="font-bold text-white">Pool Supply Wholesalers</p>
+              <p>412 Ezell Pike, Nashville, TN 37217</p>
+              <p>
+                Phone:{" "}
+                <a href="tel:+18022650320" className="text-cyan-400 hover:underline font-semibold">
+                  +1 (802) 265-0320
+                </a>
+              </p>
+              <p>
+                Email:{" "}
+                <a
+                  href="mailto:sales@psws.us"
+                  className="text-cyan-400 hover:underline font-semibold"
+                >
+                  sales@psws.us
+                </a>
+              </p>
+              <p className="text-slate-500">Hours: Mon–Fri, 8:00 AM – 5:00 PM CT</p>
+            </address>
           </div>
 
           {/* Navigation Links Columns */}
@@ -212,11 +261,11 @@ export function Footer() {
         <div className="py-5 my-6 border-y border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
           <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-400">
             <ShieldCheck className="size-4 text-cyan-400 shrink-0" />
-            <span>100% Authorized OEM Distributor</span>
+            <span>Genuine OEM Pool Equipment</span>
           </div>
           <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-400">
             <Award className="size-4 text-cyan-400 shrink-0" />
-            <span>Factory-Certified Technician Specs</span>
+            <span>Commercial & Residential Sizing Support</span>
           </div>
           <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-400">
             <Lock className="size-4 text-cyan-400 shrink-0" />
@@ -224,7 +273,7 @@ export function Footer() {
           </div>
           <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-400">
             <Sparkles className="size-4 text-cyan-400 shrink-0" />
-            <span>Same-Day Express Freight Dispatch</span>
+            <span>Free Nationwide Shipping</span>
           </div>
         </div>
 

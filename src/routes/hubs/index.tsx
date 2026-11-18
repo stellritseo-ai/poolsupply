@@ -174,7 +174,7 @@ function HubsIndexPage() {
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="size-4 text-cyan-400" />
-                <span>100% Authorized OEM Inventory</span>
+                <span>100% Genuine OEM Inventory</span>
               </div>
             </div>
           </div>
@@ -370,7 +370,7 @@ function HubsIndexPage() {
                 How do I set up a state tax-exempt resale certificate for my trade account?
               </h4>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Send a copy of your state resale certificate (e.g. TN Blanket Certificate of Resale, Texas Form 01-339, Florida DR-13, or California CDTFA-230) to sales@poolsupplywholesalers.com. Our accounts desk activates your tax-free account within 1 business hour.
+                Send a copy of your state resale certificate (e.g. TN Blanket Certificate of Resale, Texas Form 01-339, Florida DR-13, or California CDTFA-230) to sales@psws.us. Our accounts desk activates your tax-free account within 1 business hour.
               </p>
             </div>
           </div>

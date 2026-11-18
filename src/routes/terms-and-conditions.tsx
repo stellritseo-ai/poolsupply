@@ -247,7 +247,7 @@ const SECTIONS = [
         </p>
         <div className="grid sm:grid-cols-2 gap-3 pt-2">
           <a
-            href="mailto:sales@poolsupplywholesalers.com"
+            href="mailto:sales@psws.us"
             className="p-4 rounded-xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-cyan-500/50 hover:shadow-md transition-all group flex items-start gap-3"
           >
             <div className="p-2.5 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-600 group-hover:scale-105 transition-transform">
@@ -256,7 +256,7 @@ const SECTIONS = [
             <div>
               <div className="text-xs text-slate-500 font-medium">Email Legal Inquiries</div>
               <div className="text-sm font-bold text-slate-900 group-hover:text-cyan-600 transition-colors">
-                sales@poolsupplywholesalers.com
+                sales@psws.us
               </div>
             </div>
           </a>
@@ -381,7 +381,7 @@ function TermsAndConditionsPage() {
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="size-3.5 text-cyan-600" />
-                <span>Authorized OEM Standards</span>
+                <span>Genuine OEM Standards</span>
               </div>
               <div className="flex items-center gap-2">
                 <Lock className="size-3.5 text-cyan-600" />

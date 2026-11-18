@@ -8,16 +8,21 @@ import raypak from "@/assets/logos/logo_dark.png";
 
 const brands = [
   { name: "Pentair", slug: "pentair", logo: pentair, specialty: "Pumps & Automation" },
-  { name: "Hayward", slug: "hayward", logo: hayward, specialty: "Heaters & Cleaners" },
+  { name: "Hayward", slug: "hayward", logo: hayward, specialty: "Heaters & Filters" },
   { name: "Jandy", slug: "jandy", logo: jandy, specialty: "Valves & Heat Pumps" },
   { name: "Raypak", slug: "raypak", logo: raypak, specialty: "Commercial Gas Heaters" },
   { name: "Waterway", slug: "waterway", logo: waterway, specialty: "Plumbing & Manifolds" },
 ];
 
-export function Brands() {
-  // Repeat items for smooth infinite CSS loop
-  const duplicatedBrands = [...brands, ...brands, ...brands, ...brands];
+const additionalBrandLinks = [
+  { name: "Zodiac", slug: "zodiac", specialty: "Cleaners & Controls" },
+  { name: "Maytronics", slug: "maytronics", specialty: "Dolphin Robotic Cleaners" },
+  { name: "Polaris", slug: "polaris", specialty: "Pressure & Robotic Cleaners" },
+  { name: "CMP", slug: "cmp", specialty: "Pool Fittings & Sanitization" },
+  { name: "S.R. Smith", slug: "s-r-smith", specialty: "Commercial Deck Equipment" },
+];
 
+export function Brands() {
   return (
     <section
       id="brands"
@@ -54,65 +59,75 @@ export function Brands() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
           </span>
-          Direct Manufacturer Authorized
+          Featured Pool Equipment Manufacturers
         </span>
         <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-white">
-          Built with the world's{" "}
+          Shop Leading{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-200 to-white">
-            most trusted brands.
+            Pool Equipment Brands
           </span>
         </h2>
         <p className="mt-3 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-          Direct trade access to authentic OEM pool equipment with full factory warranty and
-          verified commercial supply chains.
+          Browse commercial and residential pool pumps, heaters, filters, automation, and OEM
+          replacement parts from major industry manufacturers.
         </p>
       </div>
 
-      {/* Smooth GPU Hardware-Accelerated Marquee */}
-      <div className="relative w-full overflow-hidden py-4 z-10">
-        {/* Left & Right Soft Fade Gradients */}
-        <div className="absolute left-0 top-0 bottom-0 w-24 sm:w-44 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent z-20 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-24 sm:w-44 bg-gradient-to-l from-slate-950 via-slate-950/80 to-transparent z-20 pointer-events-none" />
+      {/* Featured Brand Logo Grid */}
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+          {brands.map((b) => (
+            <Link
+              key={b.name}
+              to="/brands/$brand"
+              params={{ brand: b.slug }}
+              className="group relative flex flex-col justify-between h-28 sm:h-32 p-4 bg-white/95 backdrop-blur-md rounded-2xl border border-white/50 shadow-[0_8px_30px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_45px_-10px_rgba(6,182,212,0.45)] hover:border-cyan-400 hover:bg-white hover:-translate-y-1.5 transition-all duration-300 select-none cursor-pointer overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-b from-cyan-50/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-        {/* Sliding Track (100% GPU off-thread CSS Animation) */}
-        <div className="flex w-max">
-          <div className="flex gap-4 sm:gap-6 px-3 animate-marquee will-change-transform">
-            {duplicatedBrands.map((b, i) => (
-              <Link
-                key={`${b.name}-${i}`}
-                to="/brands/$brand"
-                params={{ brand: b.slug }}
-                className="group relative flex flex-col justify-between w-56 h-28 sm:w-60 sm:h-30 p-4 bg-white/95 backdrop-blur-md rounded-2xl border border-white/50 shadow-[0_8px_30px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_45px_-10px_rgba(6,182,212,0.45)] hover:border-cyan-400 hover:bg-white hover:-translate-y-1.5 transition-all duration-300 shrink-0 select-none cursor-pointer overflow-hidden"
-              >
-                {/* Subtle top glow on hover */}
-                <div className="absolute inset-0 bg-gradient-to-b from-cyan-50/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+              <div className="flex items-center justify-between z-10">
+                <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-widest text-slate-400 group-hover:text-cyan-700 transition-colors">
+                  <span className="size-1 rounded-full bg-slate-300 group-hover:bg-cyan-500 transition-colors" />
+                  {b.specialty}
+                </span>
+                <ArrowUpRight className="size-3.5 text-slate-300 group-hover:text-cyan-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+              </div>
 
-                <div className="flex items-center justify-between z-10">
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-widest text-slate-400 group-hover:text-cyan-700 transition-colors">
-                    <span className="size-1 rounded-full bg-slate-300 group-hover:bg-cyan-500 transition-colors" />
-                    {b.specialty}
-                  </span>
-                  <ArrowUpRight className="size-3.5 text-slate-300 group-hover:text-cyan-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                </div>
+              <div className="flex-1 flex items-center justify-center py-1 z-10">
+                <img
+                  src={b.logo}
+                  alt={`${b.name} pool equipment`}
+                  width={140}
+                  height={44}
+                  loading="lazy"
+                  className="max-h-11 max-w-[78%] object-contain opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                />
+              </div>
 
-                <div className="flex-1 flex items-center justify-center py-1 z-10">
-                  <img
-                    src={b.logo}
-                    alt={`${b.name} logo`}
-                    loading="lazy"
-                    className="max-h-11 max-w-[78%] object-contain opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
-                  />
-                </div>
+              <div className="flex items-center justify-between text-xs font-bold text-slate-600 group-hover:text-slate-900 transition-colors z-10 pt-1.5 border-t border-slate-100">
+                <span>{b.name}</span>
+                <span className="text-xs uppercase tracking-wider text-cyan-600 font-extrabold">
+                  Shop Brand
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
 
-                <div className="flex items-center justify-between text-xs font-bold text-slate-600 group-hover:text-slate-900 transition-colors z-10 pt-1.5 border-t border-slate-100">
-                  <span>{b.name}</span>
-                  <span className="text-xs uppercase tracking-wider text-cyan-600 font-extrabold">
-                    Authorized
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+        {/* Additional Verified Brands in Inventory */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          {additionalBrandLinks.map((b) => (
+            <Link
+              key={b.slug}
+              to="/brands/$brand"
+              params={{ brand: b.slug }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-all"
+            >
+              <span>{b.name}</span>
+              <span className="text-cyan-300 font-medium">· {b.specialty}</span>
+              <ArrowUpRight className="size-3.5 text-cyan-400" />
+            </Link>
+          ))}
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@ export const getUsers = createServerFn({ method: "POST" }).handler(async () => {
       id: u._id.toString(),
       username: u.username,
       fullName: u.fullName || u.name || u.username,
-      email: u.email || `${u.username}@poolsupplywholesalers.com`,
+      email: u.email || `${u.username}@psws.us`,
       role: u.role || "manager",
       status: u.status || "active",
       lastLoginAt: u.lastLoginAt ? new Date(u.lastLoginAt).toISOString() : null,
@@ -56,7 +56,7 @@ export const createUser = createServerFn({ method: "POST" })
       const newUserDoc = {
         username: data.username.toLowerCase().trim(),
         fullName: data.fullName || data.username,
-        email: data.email || `${data.username.toLowerCase().trim()}@poolsupplywholesalers.com`,
+        email: data.email || `${data.username.toLowerCase().trim()}@psws.us`,
         password: hashedPassword,
         role: data.role,
         status: data.status || "active",

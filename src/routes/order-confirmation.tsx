@@ -264,23 +264,23 @@ function ConfirmationPage() {
                   Array.isArray(parsed.items) && parsed.items.length > 0
                     ? parsed.items
                     : [
-                        {
-                          id: "p-a0406",
-                          name: "Gear Dog Set Complete Double Dog 2 Single Deck Right/UG Left Red CS1800/CS3000",
-                          brand: "Coverlux",
-                          price: 402.93,
-                          qty: 2,
-                          img: "https://www.swimmingpooldistributors.com/site/Product%20Images/Upload_1/A0406_main.default.jpeg",
-                        },
-                        {
-                          id: "p-pentair-intelliflo3",
-                          name: "Pentair IntelliFlo3 VSF 3.0 HP Variable Speed Commercial Pool Pump",
-                          brand: "Pentair",
-                          price: 1899.99,
-                          qty: 1,
-                          img: getProductImage(""),
-                        },
-                      ],
+                      {
+                        id: "p-a0406",
+                        name: "Gear Dog Set Complete Double Dog 2 Single Deck Right/UG Left Red CS1800/CS3000",
+                        brand: "Coverlux",
+                        price: 402.93,
+                        qty: 2,
+                        img: "https://www.swimmingpooldistributors.com/site/Product%20Images/Upload_1/A0406_main.default.jpeg",
+                      },
+                      {
+                        id: "p-pentair-intelliflo3",
+                        name: "Pentair IntelliFlo3 VSF 3.0 HP Variable Speed Commercial Pool Pump",
+                        brand: "Pentair",
+                        price: 1899.99,
+                        qty: 1,
+                        img: getProductImage(""),
+                      },
+                    ],
                 subtotal: typeof parsed.subtotal === "number" ? parsed.subtotal : 2705.85,
                 discount: typeof parsed.discount === "number" ? parsed.discount : 0,
                 promoCode: parsed.promoCode || null,
@@ -389,7 +389,7 @@ function ConfirmationPage() {
     show: {
       opacity: 1,
       y: 0,
-      transition: { type: "spring", stiffness: 350, damping: 26 },
+      transition: { type: "spring" as const, stiffness: 350, damping: 26 },
     },
   };
 
@@ -421,7 +421,7 @@ function ConfirmationPage() {
               412 Ezell Pike, Nashville, TN 37217 · (802) 265-0320
             </p>
             <p className="text-xs text-slate-600">
-              EIN: 84-2901928 · sales@poolsupplywholesalers.com
+              EIN: 84-2901928 · sales@psws.us
             </p>
           </div>
           <div className="text-right">
@@ -639,13 +639,12 @@ function ConfirmationPage() {
                           <div className="absolute inset-0 bg-cyan-400/30 rounded-2xl blur-lg animate-pulse" />
                         )}
                         <div
-                          className={`relative size-12 rounded-2xl grid place-items-center font-bold text-sm transition-all duration-300 ${
-                            step.done
+                          className={`relative size-12 rounded-2xl grid place-items-center font-bold text-sm transition-all duration-300 ${step.done
                               ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
                               : step.active
                                 ? "bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30 border border-white/40 scale-105"
                                 : "bg-white text-slate-300 border-2 border-dashed border-slate-200"
-                          }`}
+                            }`}
                         >
                           {step.done ? (
                             <Check className="size-5 stroke-[2.5]" />
@@ -659,13 +658,12 @@ function ConfirmationPage() {
                       <div className="space-y-0.5 min-w-0 flex-1 sm:flex-initial">
                         <div className="flex items-center justify-between sm:justify-center gap-2">
                           <span
-                            className={`text-sm font-extrabold tracking-tight ${
-                              step.active
+                            className={`text-sm font-extrabold tracking-tight ${step.active
                                 ? "text-slate-900"
                                 : step.pending
                                   ? "text-slate-400"
                                   : "text-slate-800"
-                            }`}
+                              }`}
                           >
                             {step.title}
                           </span>
@@ -681,13 +679,12 @@ function ConfirmationPage() {
                           {step.desc}
                         </p>
                         <span
-                          className={`text-xs font-black uppercase tracking-wider block pt-0.5 ${
-                            step.active
+                          className={`text-xs font-black uppercase tracking-wider block pt-0.5 ${step.active
                               ? "text-cyan-600"
                               : step.done
                                 ? "text-emerald-600"
                                 : "text-slate-300"
-                          }`}
+                            }`}
                         >
                           {step.status}
                         </span>
@@ -893,7 +890,7 @@ function ConfirmationPage() {
 
                 <div className="text-left sm:text-right shrink-0">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold">
-                    <BadgeCheck className="size-3.5" /> 100% Authorized Distributor
+                    <BadgeCheck className="size-3.5" /> 100% Genuine OEM Inventory
                   </span>
                 </div>
               </motion.div>
@@ -932,7 +929,7 @@ function ConfirmationPage() {
                     <Phone className="size-3.5" /> (802) 265-0320
                   </a>
                   <a
-                    href="mailto:sales@poolsupplywholesalers.com"
+                    href="mailto:sales@psws.us"
                     className="inline-flex justify-center items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition-all border border-white/10 active:scale-95"
                   >
                     <Mail className="size-3.5" /> Email Support

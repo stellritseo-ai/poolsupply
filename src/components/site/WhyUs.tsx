@@ -38,10 +38,10 @@ const features = [
   {
     icon: ShieldCheck,
     badge: "100% Genuine",
-    title: "Factory OEM Warranties",
-    desc: "Every item is brand-new, factory-sealed, and fully covered under authorized manufacturer warranty terms.",
-    bullet1: "Direct manufacturer backing",
-    bullet2: "Authentic certified serials",
+    title: "Authentic OEM Equipment",
+    desc: "Every unit ships brand-new in factory packaging with manufacturer model numbers and warranty documentation.",
+    bullet1: "Factory-new OEM equipment",
+    bullet2: "Verified manufacturer part numbers",
   },
 ];
 
@@ -76,14 +76,15 @@ export function WhyUs() {
         <div className="max-w-5xl mb-12 sm:mb-16">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs uppercase tracking-[0.25em] text-cyan-700 font-extrabold bg-cyan-500/10 rounded-full mb-3 border border-cyan-500/20">
             <Sparkles className="size-3.5 text-cyan-600" />
-            The Poolsby Advantage
+            Why Choose Pool Supply Wholesalers
           </span>
           <h2 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-extrabold tracking-tight text-slate-900 leading-tight">
-            A wholesale supplier you can <span className="text-gradient">build a business on.</span>
+            Why Choose <span className="text-gradient">Pool Supply Wholesalers</span>
           </h2>
           <p className="mt-3 text-xs sm:text-sm lg:text-base text-muted-foreground leading-relaxed max-w-3xl">
-            Engineered specifically for pool contractors, service technicians, and commercial
-            facility managers demanding reliable supply chains and authentic equipment.
+            Built for commercial pool contractors, service technicians, facility managers, and
+            residential pool owners seeking direct wholesale pricing and reliable nationwide
+            fulfillment.
           </p>
         </div>
 

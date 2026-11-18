@@ -1,4 +1,12 @@
-import { createFileRoute, Link, useParams, redirect, notFound } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  useParams,
+  useNavigate,
+  redirect,
+  notFound,
+} from "@tanstack/react-router";
+import { CATEGORY_LANDINGS, LANDING_SLUGS, getCategoryLanding } from "@/lib/category-landing-content";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Header } from "@/components/site/Header";
@@ -22,49 +30,86 @@ import {
 } from "lucide-react";
 import { ProductCard } from "@/components/site/ProductCard";
 
-// Alias slugs → single canonical slug (prevents duplicate-content category pages)
+// Alias slugs → single canonical slug (prevents duplicate-content category pages while preserving Phase 5 landing pages)
 const CATEGORY_SLUG_ALIASES: Record<string, string> = {
-  "pool-pumps": "pumps",
-  "pool-lights": "lights",
-  "pool-cleaners": "cleaners",
-  "pool-heaters": "heaters",
-  "pool-filters": "filters",
-  "automation-systems": "automation",
+  // Legacy / generic slugs → the dedicated Phase 5 landing page that lists the same products
+  pumps: "commercial-pool-pumps",
+  "pool-pumps": "commercial-pool-pumps",
+  filters: "commercial-pool-filters",
+  "pool-filters": "commercial-pool-filters",
+  heaters: "pool-heaters",
+  lights: "pool-lights",
+  automation: "pool-automation-systems",
+  "automation-systems": "pool-automation-systems",
+  cleaners: "robotic-pool-cleaners",
+  "pool-cleaners": "robotic-pool-cleaners",
+  "salt-systems": "salt-chlorine-generators",
+  chemicals: "pool-chemicals",
+  motors: "pool-pump-motors",
+  "electric-heat-pumps": "pool-heat-pumps",
+  plumbing: "pool-plumbing-and-parts",
+  "parts-hardware": "pool-plumbing-and-parts",
+  "parts-and-hardware": "pool-plumbing-and-parts",
+  "safety-accessibility": "pool-safety-equipment",
+  "safety-and-accessibility": "pool-safety-equipment",
   "pool-and-spa": "pool-spa",
-  "parts-and-hardware": "parts-hardware",
   "maintenance-and-cleaning": "maintenance-cleaning",
-  "safety-and-accessibility": "safety-accessibility",
 };
 
 export const Route = createFileRoute("/shop/$category")({
-  // `q` must stay optional: a default of "" makes the router append `?q=` to every
-  // category URL, which robots.txt (`Disallow: /*?q=*`) then blocks from crawling.
-  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { q?: string; page?: number; p?: number } => {
     const q = typeof search.q === "string" ? search.q.trim() : "";
-    return q ? { q } : {};
+    const rawPage = Number(search.page);
+    const rawP = Number(search.p);
+    const out: { q?: string; page?: number; p?: number } = {};
+    if (q) out.q = q;
+    if (Number.isInteger(rawPage) && rawPage > 1) out.page = rawPage;
+    if (Number.isInteger(rawP) && rawP >= 1) out.p = rawP;
+    return out;
   },
-  beforeLoad: ({ params }) => {
+  beforeLoad: ({ params, search }) => {
     const slug = (params.category || "").toLowerCase();
     const canonical = CATEGORY_SLUG_ALIASES[slug];
+    // Normalize ?p= query parameter into canonical ?page= parameter (Phase 1 Requirement #6 & #10)
+    if (search.p !== undefined) {
+      const normalizedPage = search.p > 1 ? search.p : undefined;
+      throw redirect({
+        to: "/shop/$category",
+        params: { category: canonical || slug },
+        search: {
+          ...(search.q ? { q: search.q } : {}),
+          ...(normalizedPage ? { page: normalizedPage } : {}),
+        },
+        statusCode: 301,
+      });
+    }
     if (canonical || slug !== params.category) {
       throw redirect({
         to: "/shop/$category",
         params: { category: canonical || slug },
+        search: {
+          ...(search.q ? { q: search.q } : {}),
+          ...(search.page && search.page > 1 ? { page: search.page } : {}),
+        },
         statusCode: 301,
       });
     }
   },
-  loaderDeps: ({ search: { q } }) => ({ q: q as string | undefined }),
+  loaderDeps: ({ search: { q, page } }) => ({
+    q: q as string | undefined,
+    page: page as number | undefined,
+  }),
   loader: async ({ params, deps }) => {
-    // Fetch the exact first page the grid shows (same size + sort) so it can be
-    // server-rendered as real <a href="/products/..."> links for crawlers.
+    const activePage = deps.page && deps.page > 1 ? deps.page : 1;
     let initialResult: { products: Product[]; total: number; pages: number } | null = null;
     let fetchFailed = false;
     try {
       const res = await getShopProductsPagedDb({
         data: {
           category: params.category || "all",
-          page: 1,
+          page: activePage,
           limit: PAGE_SIZE,
           search: deps.q || undefined,
           sort: "rating-desc",
@@ -89,18 +134,26 @@ export const Route = createFileRoute("/shop/$category")({
       throw notFound();
     }
 
-    return { initialProducts, initialResult, searchQ: deps.q };
+    return { initialProducts, initialResult, searchQ: deps.q, initialPage: activePage };
   },
   head: (ctx) => {
     const params = ctx?.params;
     const loaderData = ctx?.loaderData;
     if (!params?.category) return { meta: [], links: [], scripts: [] };
     const name = getCategoryName(params.category);
+    const categoryContent = getCategoryContent(params.category);
+    const activePage = loaderData?.initialPage && loaderData.initialPage > 1 ? loaderData.initialPage : 1;
+    const pageSuffix = activePage > 1 ? ` (Page ${activePage})` : "";
     const isAll = params.category === "all";
-    const subject = isAll ? "Pool Supplies & Equipment" : name;
-    const title = `${subject} for Sale | Wholesale Prices & Free Shipping`;
-    const description = `Shop ${subject.toLowerCase()} at wholesale prices with free shipping nationwide. Genuine Pentair, Hayward, Jandy & Raypak from US distribution hubs — for pool pros and homeowners.`;
-    const categoryUrl = `https://poolsupplywholesalers.com/shop/${params.category}`;
+    const subject = isAll ? "Wholesale Pool Supplies & Equipment Catalog" : name;
+    const title = categoryContent?.seoTitle
+      ? `${categoryContent.seoTitle}${pageSuffix}`
+      : `${subject}${pageSuffix} | Wholesale Pool Equipment | Pool Supply Wholesalers`;
+    const description =
+      categoryContent?.metaDescription ||
+      `Shop ${subject.toLowerCase()} at wholesale pricing with free nationwide shipping from Pool Supply Wholesalers. Browse Pentair, Hayward, Jandy, Raypak, and Waterway equipment.`;
+    const baseCategoryUrl = `https://poolsupplywholesalers.com/shop/${params.category}`;
+    const categoryUrl = activePage > 1 ? `${baseCategoryUrl}?page=${activePage}` : baseCategoryUrl;
     const schemaProducts = (loaderData?.initialProducts || []).slice(0, 12);
 
     const breadcrumbLd = {
@@ -178,8 +231,6 @@ export const Route = createFileRoute("/shop/$category")({
       }))
     };
 
-    const categoryContent = getCategoryContent(params.category);
-
     const collectionPageLd = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
@@ -251,7 +302,22 @@ export const Route = createFileRoute("/shop/$category")({
         { name: "twitter:description", content: description },
         { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
       ],
-      links: [{ rel: "canonical", href: categoryUrl }],
+      links: (() => {
+        const totalPages = loaderData?.initialResult?.pages || 1;
+        const links: Array<{ rel: string; href: string }> = [
+          { rel: "canonical", href: categoryUrl },
+        ];
+        if (activePage > 1) {
+          links.push({
+            rel: "prev",
+            href: activePage - 1 > 1 ? `${baseCategoryUrl}?page=${activePage - 1}` : baseCategoryUrl,
+          });
+        }
+        if (activePage < totalPages) {
+          links.push({ rel: "next", href: `${baseCategoryUrl}?page=${activePage + 1}` });
+        }
+        return links;
+      })(),
       scripts,
     };
   },
@@ -267,10 +333,13 @@ const KNOWN_CATEGORY_SLUGS = new Set([
 ]);
 
 function isKnownCategory(slug: string): boolean {
-  return KNOWN_CATEGORY_SLUGS.has((slug || "").toLowerCase());
+  const s = (slug || "").toLowerCase();
+  return KNOWN_CATEGORY_SLUGS.has(s) || LANDING_SLUGS.includes(s);
 }
 
 function getCategoryName(slug: string): string {
+  const landing = getCategoryLanding(slug);
+  if (landing) return landing.name;
   switch (slug.toLowerCase()) {
     case "all":
       return "All Products";
@@ -360,6 +429,8 @@ export interface FacetGroup {
 
 export function getCategoryFacetGroups(categorySlug: string): FacetGroup[] {
   const slug = (categorySlug || "").toLowerCase();
+  const landing = getCategoryLanding(slug);
+  if (landing) return landing.facets;
   if (slug === "pumps" || slug === "pool-pumps") {
     return [
       {
@@ -485,7 +556,31 @@ export function getCategoryFacetGroups(categorySlug: string): FacetGroup[] {
   ];
 }
 
-function getCategoryContent(slug: string) {
+type CategoryContent = {
+  heading: string;
+  intro: string;
+  subcategories?: string[];
+  faqs?: Array<{ q: string; a: string }>;
+  seoTitle?: string;
+  metaDescription?: string;
+  buyingAdvice?: Array<{ title: string; body: string }>;
+  related?: string[];
+};
+
+function getCategoryContent(slug: string): CategoryContent | null {
+  const landing = getCategoryLanding(slug);
+  if (landing) {
+    return {
+      heading: landing.h1,
+      intro: landing.intro,
+      subcategories: landing.subcategories,
+      faqs: landing.faqs,
+      seoTitle: landing.seoTitle,
+      metaDescription: landing.metaDescription,
+      buyingAdvice: landing.buyingAdvice,
+      related: landing.related,
+    };
+  }
   const content = {
     "pool-pumps": {
       heading: "Wholesale Pool Pumps & Motors",
@@ -760,20 +855,33 @@ function getCategoryContent(slug: string) {
   if (normalizedSlug === "maintenance-cleaning") normalizedSlug = "maintenance-and-cleaning";
   if (normalizedSlug === "safety-accessibility") normalizedSlug = "safety-and-accessibility";
 
-  return content[normalizedSlug as keyof typeof content] || null;
+  return (content[normalizedSlug as keyof typeof content] as CategoryContent) || null;
 }
 
 const PAGE_SIZE = 35;
 
 function CategoryPage() {
   const { category } = useParams({ from: "/shop/$category" });
-  const { q: urlSearch } = Route.useSearch();
+  const { q: urlSearch, page: urlPage } = Route.useSearch();
+  const navigate = useNavigate({ from: "/shop/$category" });
   const loaderData = Route.useLoaderData();
   const categoryName = getCategoryName(category);
   const categoryContent = getCategoryContent(category);
 
-  // State: filters & pagination
-  const [page, setPage] = useState(1);
+  // State: filters & pagination. Page is URL-driven (?page=N) so every page is a crawlable link.
+  const page = urlPage && urlPage > 1 ? urlPage : 1;
+  const setPage = useCallback(
+    (n: number) => {
+      const next = n > 1 ? n : undefined;
+      if ((next ?? 1) === page) return;
+      navigate({
+        search: (prev: any) => ({ ...prev, page: next }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate, page],
+  );
   const [searchQuery, setSearchQuery] = useState(urlSearch || "");
   const [debouncedSearch, setDebouncedSearch] = useState(urlSearch || "");
   const [sortBy, setSortBy] = useState<"rating-desc" | "price-asc" | "price-desc" | "name-asc">(
@@ -817,9 +925,15 @@ function CategoryPage() {
     }, 500);
   }, []);
 
-  // Reset page when filters change
+  // Reset page when filters change (skip the initial mount so a deep-linked ?page=N survives)
+  const filtersMountedRef = useRef(false);
   useEffect(() => {
+    if (!filtersMountedRef.current) {
+      filtersMountedRef.current = true;
+      return;
+    }
     setPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category, debouncedSearch, sortBy, selectedBrands, inStockOnly, selectedFacets]);
 
   // Sync URL search param (also clears search when ?q is removed)
@@ -870,7 +984,7 @@ function CategoryPage() {
   // The default view (page 1, default sort, no filters) matches what the loader
   // fetched, so seed it — this makes the grid render during SSR for crawlers.
   const isDefaultView =
-    page === 1 &&
+    page === (loaderData?.initialPage || 1) &&
     sortBy === "rating-desc" &&
     selectedBrands.length === 0 &&
     selectedFacets.length === 0 &&
@@ -1085,11 +1199,11 @@ function CategoryPage() {
                 Wholesale Catalog
               </span>
               <h1 className="mt-1.5 text-3xl sm:text-4xl md:text-5xl font-black tracking-tight">
-                {categoryName}
+                {categoryContent?.heading || categoryName}
               </h1>
-              <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed font-medium">
-                Premium commercial-grade {categoryName.toLowerCase()} engineered for high
-                reliability, performance, and efficiency. Enjoy exclusive bulk wholesale rates.
+              <p className="category-intro mt-2 text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed font-medium">
+                {categoryContent?.intro ||
+                  `Browse ${categoryName.toLowerCase()} from leading pool equipment manufacturers at wholesale pricing with free nationwide shipping.`}
               </p>
             </div>
 
@@ -1124,7 +1238,7 @@ function CategoryPage() {
             {category !== "all" && availableBrands.length > 0 && (
               <div className="w-full mt-6 pt-6 border-t border-slate-200/80">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-                  Shop {categoryName} by Authorized Brand:
+                  Shop {categoryName} by Brand:
                 </div>
                 <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
                   {availableBrands.slice(0, 10).map((bName) => {
@@ -1435,15 +1549,24 @@ function CategoryPage() {
                     · {total.toLocaleString()} total products
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => handlePageChange(Math.max(1, page - 1))}
-                      disabled={page === 1 || isFetching}
-                      className="size-9 rounded-xl border border-slate-200 bg-white grid place-items-center text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
-                      aria-label="Previous page"
-                    >
-                      <ChevronLeft className="size-4" />
-                    </button>
+                  <nav aria-label="Pagination" className="flex items-center gap-1.5">
+                    {page > 1 ? (
+                      <Link
+                        to="/shop/$category"
+                        params={{ category }}
+                        search={(prev: any) => ({ ...prev, page: page - 1 > 1 ? page - 1 : undefined })}
+                        rel="prev"
+                        onClick={() => window.scrollTo({ top: 140, behavior: "smooth" })}
+                        className="size-9 rounded-xl border border-slate-200 bg-white grid place-items-center text-slate-700 hover:bg-slate-50 transition-all shadow-2xs"
+                        aria-label="Previous page"
+                      >
+                        <ChevronLeft className="size-4" />
+                      </Link>
+                    ) : (
+                      <span className="size-9 rounded-xl border border-slate-200 bg-white grid place-items-center text-slate-700 opacity-30">
+                        <ChevronLeft className="size-4" />
+                      </span>
+                    )}
 
                     {Array.from({ length: totalPages }, (_, i) => i + 1)
                       .filter(
@@ -1458,30 +1581,42 @@ function CategoryPage() {
                                 ...
                               </span>
                             )}
-                            <button
-                              onClick={() => handlePageChange(pNum)}
-                              disabled={isFetching}
-                              className={`size-9 rounded-xl text-xs font-extrabold transition-all cursor-pointer shadow-2xs ${
+                            <Link
+                              to="/shop/$category"
+                              params={{ category }}
+                              search={(s: any) => ({ ...s, page: pNum > 1 ? pNum : undefined })}
+                              aria-current={page === pNum ? "page" : undefined}
+                              onClick={() => window.scrollTo({ top: 140, behavior: "smooth" })}
+                              className={`size-9 rounded-xl text-xs font-extrabold transition-all shadow-2xs grid place-items-center ${
                                 page === pNum
                                   ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-cyan-500/25"
                                   : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                               }`}
                             >
                               {pNum}
-                            </button>
+                            </Link>
                           </div>
                         );
                       })}
 
-                    <button
-                      onClick={() => handlePageChange(Math.min(totalPages, page + 1))}
-                      disabled={page === totalPages || isFetching}
-                      className="size-9 rounded-xl border border-slate-200 bg-white grid place-items-center text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
-                      aria-label="Next page"
-                    >
-                      <ChevronRight className="size-4" />
-                    </button>
-                  </div>
+                    {page < totalPages ? (
+                      <Link
+                        to="/shop/$category"
+                        params={{ category }}
+                        search={(s: any) => ({ ...s, page: page + 1 })}
+                        rel="next"
+                        onClick={() => window.scrollTo({ top: 140, behavior: "smooth" })}
+                        className="size-9 rounded-xl border border-slate-200 bg-white grid place-items-center text-slate-700 hover:bg-slate-50 transition-all shadow-2xs"
+                        aria-label="Next page"
+                      >
+                        <ChevronRight className="size-4" />
+                      </Link>
+                    ) : (
+                      <span className="size-9 rounded-xl border border-slate-200 bg-white grid place-items-center text-slate-700 opacity-30">
+                        <ChevronRight className="size-4" />
+                      </span>
+                    )}
+                  </nav>
                 </div>
               )}
             </div>
@@ -1500,10 +1635,42 @@ function CategoryPage() {
               <div className="max-w-4xl mx-auto space-y-12">
                 <div className="space-y-4">
                   <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
-                    {categoryContent.heading}
+                    About {categoryName}
                   </h2>
-                  <p className="category-intro text-slate-600 leading-relaxed text-lg">{categoryContent.intro}</p>
+                  {!categoryContent.seoTitle && (
+                    <p className="category-intro text-slate-600 leading-relaxed text-lg">
+                      {categoryContent.intro}
+                    </p>
+                  )}
                 </div>
+
+                {categoryContent.buyingAdvice && categoryContent.buyingAdvice.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-xl font-bold text-slate-900">
+                      {categoryName} Buying Advice
+                    </h3>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      {categoryContent.buyingAdvice.map((tip) => (
+                        <div
+                          key={tip.title}
+                          className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm"
+                        >
+                          <h4 className="font-bold text-slate-900 mb-1.5 text-sm">{tip.title}</h4>
+                          <p className="text-slate-600 text-xs leading-relaxed">{tip.body}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Preliminary guidance only. Confirm specifications against the manufacturer's
+                      documentation and local code, and consult a qualified pool professional for
+                      installation. Use our{" "}
+                      <Link to="/finder" className="text-cyan-700 font-semibold hover:underline">
+                        Equipment Sizing Wizard
+                      </Link>{" "}
+                      for formula-based estimates.
+                    </p>
+                  </div>
+                )}
 
                 {categoryContent.subcategories && categoryContent.subcategories.length > 0 && (
                   <div className="space-y-4">
@@ -1536,6 +1703,30 @@ function CategoryPage() {
                       ))}
                     </div>
                   </div>
+                )}
+
+                {categoryContent.related && categoryContent.related.length > 0 && (
+                  <nav aria-label="Related categories" className="space-y-3">
+                    <h3 className="text-xl font-bold text-slate-900">Related Categories</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {categoryContent.related.map((rel) => (
+                        <Link
+                          key={rel}
+                          to="/shop/$category"
+                          params={{ category: rel }}
+                          className="bg-white border border-slate-200 hover:border-cyan-500 hover:text-cyan-700 px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 shadow-sm transition-colors"
+                        >
+                          {CATEGORY_LANDINGS[rel]?.name || getCategoryName(rel)}
+                        </Link>
+                      ))}
+                      <Link
+                        to="/guides"
+                        className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-cyan-600 transition-colors"
+                      >
+                        Buying Guides
+                      </Link>
+                    </div>
+                  </nav>
                 )}
               </div>
             </div>

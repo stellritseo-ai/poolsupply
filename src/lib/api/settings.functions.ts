@@ -75,7 +75,7 @@ const DEFAULT_SETTINGS: GlobalSettingsType = {
   store: {
     name: "Pool Supply Wholesalers",
     tagline: "Commercial Grade Pool Equipment & Supplies",
-    supportEmail: "support@poolsupplywholesalers.com",
+    supportEmail: "sales@psws.us",
     phone: "(802) 265-0320",
     address: "742 Evergreen Terrace, Suite 100, Phoenix, AZ 85001",
     supportHours: "Mon - Fri: 7:00 AM - 6:00 PM MST",
@@ -117,7 +117,7 @@ const DEFAULT_SETTINGS: GlobalSettingsType = {
     secure: true,
     user: "jitenksony@gmail.com",
     fromName: "Pool Supply Wholesalers Desk",
-    fromEmail: "orders@poolsupplywholesalers.com",
+    fromEmail: "sales@psws.us",
     adminAlertEmail: "jitenksony@gmail.com, pswelio@yahoo.com",
   },
   analytics: {

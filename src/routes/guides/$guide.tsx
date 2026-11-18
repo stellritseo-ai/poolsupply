@@ -384,7 +384,8 @@ function GuideDetailPage() {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
-                to={`/shop/${guide.category.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`}
+                to="/shop/$category"
+                params={{ category: guide.category.toLowerCase().replace(/[^a-z0-9-]/g, "-") }}
                 className="inline-flex items-center justify-center rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-6 py-3 text-sm font-extrabold shadow-lg shadow-cyan-500/30 transition-all"
               >
                 Browse All {guide.category} Catalog

@@ -226,48 +226,51 @@ function ArticleCard({ article, index }: { article: BlogArticle; index: number }
   return (
     <motion.article
       id={article.slug}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-      className="group bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-cyan-400/60 transition-all duration-300 overflow-hidden flex flex-col"
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.35, delay: index * 0.04 }}
+      className="group bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_18px_38px_-10px_rgba(2,132,199,0.14)] hover:border-cyan-500/40 hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
       aria-label={article.title}
     >
       {/* Card Image Strip */}
       <Link
         to="/blog/$slug"
         params={{ slug: article.slug }}
-        className="relative h-48 bg-slate-900 overflow-hidden shrink-0 block group/img"
+        className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden shrink-0 block group/img"
         tabIndex={-1}
         aria-hidden="true"
       >
         <img
           src={article.image}
           alt={article.title}
+          width={480}
+          height={300}
           loading="lazy"
-          className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+          decoding="async"
+          className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 ease-out"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
 
         {/* Category Badge */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/60 border border-white/20 backdrop-blur-md text-white text-xs font-extrabold uppercase tracking-wider">
-          <CategoryIcon className="size-3 text-cyan-300" />
+        <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/70 border border-white/15 backdrop-blur-md text-white text-[11px] font-extrabold uppercase tracking-wider shadow-2xs">
+          <CategoryIcon className="size-3 text-cyan-400" />
           <span>{article.categoryLabel}</span>
         </div>
 
         {/* Highlight Tag */}
         {article.highlight && (
-          <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow-sm">
+          <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-xs">
             {article.highlight}
           </div>
         )}
 
         {/* Date and Read Time in preview */}
         <div className="absolute bottom-0 left-0 right-0 p-3.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-white/90 drop-shadow-sm">
+          <div className="flex items-center gap-2 text-[11px] font-bold text-white/90 drop-shadow-xs">
             <Clock className="size-3 text-cyan-300" />
             <span>{article.readTime}</span>
-            <span className="mx-1 opacity-50">·</span>
+            <span className="mx-0.5 opacity-50">·</span>
             <Calendar className="size-3 text-cyan-300" />
             <span>
               {new Date(article.date).toLocaleDateString("en-US", {
@@ -282,7 +285,7 @@ function ArticleCard({ article, index }: { article: BlogArticle; index: number }
 
       {/* Card Body */}
       <div className="flex flex-col flex-1 p-5 space-y-3">
-        <h2 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-cyan-700 transition-colors line-clamp-2">
+        <h2 className="text-[15px] sm:text-base font-extrabold text-slate-900 leading-snug group-hover:text-cyan-700 transition-colors line-clamp-2">
           <Link to="/blog/$slug" params={{ slug: article.slug }} className="hover:underline">
             {article.title}
           </Link>
@@ -292,13 +295,13 @@ function ArticleCard({ article, index }: { article: BlogArticle; index: number }
         </p>
 
         {/* Tags */}
-        <div className="flex flex-wrap gap-1.5 pt-1">
+        <div className="flex flex-wrap [flex-wrap:balance] gap-1.5 pt-0.5">
           {article.tags.slice(0, 2).map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200/80"
             >
-              <Tag className="size-2.5 text-slate-400" />
+              <Tag className="size-2.5 text-cyan-600/80" />
               {tag}
             </span>
           ))}
@@ -306,14 +309,14 @@ function ArticleCard({ article, index }: { article: BlogArticle; index: number }
 
         {/* Footer */}
         <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-            <User className="size-3 text-cyan-600" />
-            <span>{article.author}</span>
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold truncate max-w-[60%]">
+            <User className="size-3 text-cyan-600 shrink-0" />
+            <span className="truncate">{article.author}</span>
           </div>
           <Link
             to="/blog/$slug"
             params={{ slug: article.slug }}
-            className="text-xs font-extrabold text-cyan-700 hover:text-cyan-800 flex items-center gap-1.5 group-hover:gap-2 transition-all"
+            className="text-xs font-extrabold text-cyan-700 hover:text-cyan-800 flex items-center gap-1 group-hover:gap-1.5 transition-all shrink-0"
           >
             Read Guide <ArrowRight className="size-3.5 transition-transform" />
           </Link>
@@ -329,80 +332,86 @@ function FeaturedCard({ article }: { article: BlogArticle }) {
   return (
     <motion.article
       id={article.slug}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="group relative bg-white rounded-3xl border border-slate-200/90 shadow-md hover:shadow-2xl hover:border-cyan-400/60 transition-all duration-300 overflow-hidden"
+      transition={{ duration: 0.45 }}
+      className="group relative bg-white rounded-3xl border border-slate-200/90 shadow-[0_8px_30px_-8px_rgba(15,23,42,0.07)] hover:shadow-[0_20px_44px_-12px_rgba(2,132,199,0.16)] hover:border-cyan-500/40 transition-all duration-300 overflow-hidden"
       aria-label={`Featured: ${article.title}`}
     >
-      <div className="grid lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid md:grid-cols-[1.08fr_1fr]">
         {/* Image Side */}
         <Link
           to="/blog/$slug"
           params={{ slug: article.slug }}
-          className="relative min-h-64 lg:min-h-72 bg-slate-900 overflow-hidden block group/img"
+          className="relative min-h-60 md:min-h-full aspect-[16/10] md:aspect-auto bg-slate-900 overflow-hidden block group/img"
           tabIndex={-1}
           aria-hidden="true"
         >
           <img
             src={article.image}
             alt={article.title}
+            width={640}
+            height={420}
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 absolute inset-0"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
 
           {/* Featured badge */}
-          <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-black uppercase tracking-wider shadow-md">
-            <Star className="size-3.5 fill-white" />
-            Featured Article
+          <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-[11px] font-black uppercase tracking-wider shadow-md">
+            <Star className="size-3 fill-white" />
+            Featured Guide
           </div>
 
           {/* Category */}
-          <div className="absolute bottom-4 left-4 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/60 border border-white/20 backdrop-blur-md text-white text-xs font-extrabold uppercase tracking-wider">
+          <div className="absolute bottom-3.5 left-3.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/70 border border-white/20 backdrop-blur-md text-white text-[11px] font-extrabold uppercase tracking-wider">
             <CategoryIcon className="size-3 text-cyan-300" />
             <span>{article.categoryLabel}</span>
           </div>
 
           {/* Read time top right */}
-          <div className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-black/60 border border-white/20 backdrop-blur-md text-xs font-bold text-white/90">
+          <div className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/60 border border-white/20 backdrop-blur-md text-[11px] font-bold text-white/90">
             {article.readTime}
           </div>
         </Link>
 
         {/* Content Side */}
-        <div className="p-7 sm:p-8 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-700 text-xs font-extrabold uppercase tracking-wider">
-              <TrendingUp className="size-3.5" />
-              Most Popular This Month
+        <div className="p-6 sm:p-7 flex flex-col justify-between">
+          <div className="space-y-3.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 text-[11px] font-extrabold uppercase tracking-wider">
+              <TrendingUp className="size-3 text-cyan-600" />
+              Editor's Technical Pick
             </div>
 
-            <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 leading-snug group-hover:text-cyan-700 transition-colors">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 leading-snug group-hover:text-cyan-700 transition-colors">
               <Link to="/blog/$slug" params={{ slug: article.slug }} className="hover:underline">
                 {article.title}
               </Link>
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed line-clamp-4">{article.excerpt}</p>
+            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-3">
+              {article.excerpt}
+            </p>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap [flex-wrap:balance] gap-1.5 pt-0.5">
               {article.tags.slice(0, 3).map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200/80"
                 >
-                  <Tag className="size-2.5 text-slate-400" />
+                  <Tag className="size-2.5 text-cyan-600/80" />
                   {tag}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
               <Calendar className="size-3.5 text-cyan-600" />
               <span>
                 {new Date(article.date).toLocaleDateString("en-US", {
-                  month: "long",
+                  month: "short",
                   day: "numeric",
                   year: "numeric",
                 })}
@@ -411,7 +420,7 @@ function FeaturedCard({ article }: { article: BlogArticle }) {
             <Link
               to="/blog/$slug"
               params={{ slug: article.slug }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-extrabold transition-all shadow-md shadow-cyan-600/20 active:scale-95 group-hover:gap-2.5"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-cyan-600 text-white text-xs font-extrabold transition-all shadow-xs active:scale-95 group-hover:gap-2"
             >
               Read Full Guide
               <ArrowRight className="size-3.5 transition-transform" />
@@ -457,89 +466,102 @@ function BlogPage() {
   }, [filteredArticles, featured]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-cyan-500 selection:text-white">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-cyan-500 selection:text-white">
       <Header alwaysDark />
 
       <main className="flex-1">
-        {/* ─── HERO ─── */}
-        <section className="relative pt-28 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-cyan-50/60 via-white to-slate-50 border-b border-slate-200/80 overflow-hidden">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[380px] bg-gradient-to-b from-cyan-500/10 via-blue-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
+        {/* ─── LUXURY EDITORIAL HERO ─── */}
+        <section className="relative pt-28 pb-12 sm:pt-32 sm:pb-14 lg:pt-36 lg:pb-16 bg-gradient-to-b from-[#030e1c] via-[#061a32] to-[#041223] border-b border-cyan-500/20 overflow-hidden text-white">
+          <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.07] pointer-events-none" />
+          <div
+            className="absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[320px] rounded-full pointer-events-none opacity-40"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(6,182,212,0.32) 0%, rgba(2,132,199,0.12) 55%, transparent 80%)",
+              filter: "blur(64px)",
+            }}
+          />
 
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-8">
-              <Link to="/" className="hover:text-cyan-600 transition-colors">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-6"
+            >
+              <Link to="/" className="hover:text-cyan-300 transition-colors">
                 Home
               </Link>
-              <ChevronRight className="size-3 text-slate-300" />
-              <span className="text-slate-800 font-bold">Pool Equipment Blog</span>
-            </div>
+              <ChevronRight className="size-3 text-slate-600" />
+              <span className="text-cyan-300 font-bold">Pool Equipment Resource Hub</span>
+            </nav>
 
-            <div className="grid lg:grid-cols-2 gap-10 items-center">
-              <div className="space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider text-cyan-700 bg-cyan-100/70 border border-cyan-300">
-                  <BookOpen className="size-3.5 text-cyan-600" />
-                  Pool Equipment Resource Hub
+            <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-12 items-center">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest text-cyan-300 bg-cyan-950/70 border border-cyan-500/35 shadow-inner">
+                  <BookOpen className="size-3 text-cyan-400" />
+                  Technical Engineering & Buying Guides
                 </div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                  Expert{" "}
-                  <span className="bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-600 bg-clip-text text-transparent">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.1]">
+                  Commercial & Residential{" "}
+                  <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-blue-400 bg-clip-text text-transparent">
                     Pool Equipment
                   </span>{" "}
                   Guides
                 </h1>
-                <p className="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed font-medium max-w-xl">
-                  Authoritative buying guides, brand comparisons, and contractor technical resources
-                  from America's leading commercial pool equipment distributor.
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-medium max-w-2xl">
+                  Hydraulic sizing formulas, DOE variable-speed pump comparisons, BTU heating
+                  calculators, and OEM replacement part guides from Pool Supply Wholesalers.
                 </p>
 
                 {/* Search Bar */}
-                <div className="relative max-w-md">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                <div className="relative max-w-xl pt-1">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
                   <input
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search pool equipment guides, pumps, heaters…"
+                    placeholder="Search pump sizing, Pentair vs Hayward, heaters…"
                     aria-label="Search blog articles"
-                    className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all shadow-sm"
+                    className="w-full pl-10 pr-9 h-12 rounded-xl bg-white/95 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 transition-all shadow-lg"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
                       aria-label="Clear search"
                     >
-                      <X className="size-4" />
+                      <X className="size-3.5" />
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Stats Block */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Refined Frosted Glass Stats Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 sm:gap-4">
                 {[
                   {
                     value: `${BLOG_ARTICLES.length} Guides`,
-                    label: "In-Depth Guides",
+                    label: "Technical Articles",
                     icon: BookOpen,
                   },
-                  { value: "5,000+", label: "Contractors Served", icon: User },
-                  { value: "40%", label: "Below Retail Prices", icon: TrendingUp },
-                  { value: "18+", label: "Years in Industry", icon: Star },
+                  { value: "5,000+", label: "Catalog SKUs", icon: Layers },
+                  { value: "80+", label: "Equipment Brands", icon: TrendingUp },
+                  { value: "100%", label: "OEM Specifications", icon: Star },
                 ].map((stat, i) => {
                   const Icon = stat.icon;
                   return (
                     <motion.div
                       key={stat.label}
-                      initial={{ opacity: 0, scale: 0.9 }}
+                      initial={{ opacity: 0, scale: 0.94 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: i * 0.08 + 0.2, duration: 0.4 }}
-                      className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs text-center space-y-1 hover:border-cyan-300 transition-colors"
+                      transition={{ delay: i * 0.06 + 0.1, duration: 0.35 }}
+                      className="p-4 sm:p-5 rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 text-center space-y-1.5 hover:border-cyan-400/40 hover:bg-white/[0.09] transition-all"
                     >
-                      <Icon className="size-5 text-cyan-600 mx-auto" />
-                      <div className="text-xl font-black text-slate-900">{stat.value}</div>
-                      <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      <Icon className="size-4.5 text-cyan-400 mx-auto" />
+                      <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                        {stat.value}
+                      </div>
+                      <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
                         {stat.label}
                       </div>
                     </motion.div>
@@ -548,8 +570,8 @@ function BlogPage() {
               </div>
             </div>
 
-            {/* Category Filter Tabs */}
-            <div className="mt-10 flex items-center gap-2 flex-wrap">
+            {/* Category Filter Tabs Dock */}
+            <div className="mt-8 pt-6 border-t border-white/10 flex items-center gap-2 flex-wrap [flex-wrap:balance]">
               {CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 const isSelected = selectedCategory === cat.value;
@@ -559,8 +581,8 @@ function BlogPage() {
                     onClick={() => setSelectedCategory(cat.value)}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-cyan-600 text-white shadow-md shadow-cyan-600/20"
-                        : "bg-white border border-slate-200 text-slate-600 hover:border-cyan-400 hover:text-cyan-700"
+                        ? "bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20 font-extrabold"
+                        : "bg-white/[0.07] border border-white/15 text-slate-200 hover:border-cyan-400/50 hover:text-white"
                     }`}
                     aria-pressed={isSelected}
                   >
@@ -575,38 +597,38 @@ function BlogPage() {
                     setSelectedCategory("all");
                     setSearchQuery("");
                   }}
-                  className="text-xs font-bold text-slate-400 hover:text-red-500 px-2 py-1 transition-colors flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-cyan-300 hover:text-rose-300 px-2.5 py-1.5 transition-colors flex items-center gap-1 cursor-pointer"
                 >
-                  <X className="size-3" /> Reset Filters
+                  <X className="size-3.5" /> Reset Filters
                 </button>
               )}
             </div>
           </div>
         </section>
 
-        {/* ─── MAIN CONTENT ─── */}
-        <section className="py-12 sm:py-16 bg-slate-50/70">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-[1fr_320px] gap-10 items-start">
+        {/* ─── MAIN CONTENT (Wide Full-Alignment Layout) ─── */}
+        <section className="py-10 sm:py-14">
+          <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+            <div className="grid lg:grid-cols-[1fr_320px] gap-8 items-start">
               {/* Articles Column */}
-              <div className="space-y-8">
+              <div className="space-y-8 min-w-0">
                 {/* Featured Post (shown if no active search or category filter) */}
                 {featured && (
                   <div>
-                    <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
-                      <Star className="size-3.5 text-cyan-600" /> Featured Guide
+                    <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3.5 flex items-center gap-2">
+                      <Star className="size-3.5 text-cyan-600" /> Featured Engineering Guide
                     </h2>
                     <FeaturedCard article={featured} />
                   </div>
                 )}
 
-                {/* Article Grid */}
+                {/* Article Grid (3 Spacious Columns Across 1536px Container) */}
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                    <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
                       <BookOpen className="size-3.5 text-cyan-600" />
                       {featured
-                        ? "All Equipment Guides"
+                        ? `All Equipment Guides (${gridArticles.length})`
                         : `Matching Guides (${filteredArticles.length})`}
                     </h2>
                     {searchQuery && (
@@ -617,7 +639,7 @@ function BlogPage() {
                   </div>
 
                   {gridArticles.length === 0 ? (
-                    <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
+                    <div className="p-10 text-center bg-white rounded-2xl border border-slate-200/80 space-y-3 shadow-2xs">
                       <Search className="size-8 text-slate-300 mx-auto" />
                       <h3 className="text-base font-black text-slate-800">
                         No matching articles found
@@ -631,13 +653,13 @@ function BlogPage() {
                           setSelectedCategory("all");
                           setSearchQuery("");
                         }}
-                        className="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-500 transition-all cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-cyan-600 transition-all cursor-pointer"
                       >
                         Show All Articles
                       </button>
                     </div>
                   ) : (
-                    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                       {gridArticles.map((article, i) => (
                         <ArticleCard key={article.slug} article={article} index={i} />
                       ))}
@@ -646,12 +668,12 @@ function BlogPage() {
                 </div>
 
                 {/* FAQ Section — AEO targeted */}
-                <div className="mt-8 pt-8 border-t border-slate-200">
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-6 flex items-center gap-2">
+                <div className="pt-8 border-t border-slate-200/80">
+                  <h2 className="text-lg sm:text-xl font-black text-slate-900 mb-5 flex items-center gap-2">
                     <Lightbulb className="size-5 text-cyan-600" />
-                    Pool Equipment FAQ — Answered by Wholesale Experts
+                    Pool Equipment FAQ — Answered by Wholesale Specialists
                   </h2>
-                  <div className="space-y-4">
+                  <div className="space-y-3.5">
                     {[
                       {
                         q: "How do I choose the right variable speed pool pump for a commercial pool?",
@@ -676,18 +698,18 @@ function BlogPage() {
                     ].map((faq, i) => (
                       <motion.div
                         key={i}
-                        initial={{ opacity: 0, y: 12 }}
+                        initial={{ opacity: 0, y: 10 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: i * 0.05 }}
-                        className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-cyan-300 transition-colors"
+                        transition={{ delay: i * 0.04 }}
+                        className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-cyan-300 transition-colors"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="size-7 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-center shrink-0 mt-0.5">
-                            <CheckCircle2 className="size-4 text-cyan-600" />
+                          <div className="size-6 rounded-lg bg-cyan-50 border border-cyan-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                            <CheckCircle2 className="size-3.5 text-cyan-600" />
                           </div>
-                          <div className="space-y-2">
-                            <h3 className="text-sm font-black text-slate-900 leading-snug">
+                          <div className="space-y-1.5">
+                            <h3 className="text-xs sm:text-sm font-black text-slate-900 leading-snug">
                               {faq.q}
                             </h3>
                             <p className="text-xs text-slate-600 leading-relaxed">{faq.a}</p>
@@ -699,20 +721,20 @@ function BlogPage() {
                 </div>
               </div>
 
-              {/* Sidebar */}
-              <aside className="space-y-5 lg:sticky lg:top-28">
+              {/* Sleek Sticky Right Sidebar (272px) */}
+              <aside className="space-y-4 lg:sticky lg:top-28">
                 {/* Popular Topics */}
-                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                    <TrendingUp className="size-4 text-cyan-600" />
+                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3.5">
+                  <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <TrendingUp className="size-3.5 text-cyan-600" />
                     Popular Topics
                   </h3>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap [flex-wrap:balance] gap-1.5">
                     {POPULAR_TOPICS.map((topic) => (
                       <button
                         key={topic}
                         onClick={() => setSearchQuery(topic)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 hover:border-cyan-400 hover:text-cyan-700 hover:bg-cyan-50/50 transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200/80 hover:border-cyan-400 hover:text-cyan-700 hover:bg-cyan-50/50 transition-all cursor-pointer"
                       >
                         <Tag className="size-2.5 text-cyan-600" />
                         {topic}
@@ -722,9 +744,9 @@ function BlogPage() {
                 </div>
 
                 {/* Categories */}
-                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                    <Layers className="size-4 text-cyan-600" />
+                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
+                  <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <Layers className="size-3.5 text-cyan-600" />
                     Browse by Category
                   </h3>
                   <nav className="space-y-1" aria-label="Blog categories">
@@ -738,8 +760,8 @@ function BlogPage() {
                           onClick={() => setSelectedCategory(cat.value)}
                           className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-cyan-50 text-cyan-700 font-bold border border-cyan-200"
-                              : "text-slate-600 hover:text-cyan-700 hover:bg-cyan-50/60"
+                              ? "bg-cyan-50 text-cyan-800 font-bold border border-cyan-200"
+                              : "text-slate-600 hover:text-cyan-700 hover:bg-slate-50"
                           }`}
                         >
                           <span className="flex items-center gap-2">
@@ -747,10 +769,10 @@ function BlogPage() {
                             {cat.label}
                           </span>
                           <span
-                            className={`size-5 rounded-full text-xs font-black flex items-center justify-center transition-colors ${
+                            className={`size-5 rounded-full text-[11px] font-black flex items-center justify-center transition-colors ${
                               isSelected
                                 ? "bg-cyan-600 text-white"
-                                : "bg-slate-100 text-slate-500 group-hover:bg-cyan-100 group-hover:text-cyan-700"
+                                : "bg-slate-100 text-slate-600"
                             }`}
                           >
                             {count}
@@ -762,39 +784,46 @@ function BlogPage() {
                 </div>
 
                 {/* CTA Widget */}
-                <div className="p-5 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 text-white space-y-3 shadow-md shadow-cyan-600/20">
-                  <h3 className="text-sm font-black leading-tight">
-                    Need equipment advice for your project?
+                <div className="p-5 rounded-2xl bg-gradient-to-br from-[#041223] via-[#07203c] to-[#06182c] border border-cyan-500/25 text-white space-y-3 shadow-md">
+                  <h3 className="text-sm font-black leading-snug">
+                    Need equipment sizing for your facility?
                   </h3>
-                  <p className="text-xs text-white/80 leading-relaxed">
-                    Our factory-certified technicians help contractors select the right equipment.
-                    Get a free commercial account and wholesale pricing.
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Our commercial equipment specialists help contractors and pool owners match OEM
+                    pumps, heaters, filters, and replacement parts.
                   </p>
                   <Link
+                    to="/finder"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs transition-all active:scale-95 shadow-xs w-full justify-center"
+                  >
+                    Open Sizing Calculator
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                  <Link
                     to="/contact"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-cyan-700 font-extrabold text-xs transition-all hover:bg-cyan-50 active:scale-95 shadow-sm w-full justify-center"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs transition-all w-full justify-center"
                   >
                     Talk to a Specialist
-                    <ArrowRight className="size-3.5" />
                   </Link>
                 </div>
 
-                {/* Trusted Brands */}
-                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                    <Shield className="size-4 text-cyan-600" />
-                    Authorized Brands
+                {/* Featured Brands */}
+                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
+                  <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <Shield className="size-3.5 text-cyan-600" />
+                    Featured Brands
                   </h3>
-                  <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-600">
+                  <div className="grid grid-cols-2 gap-1.5 text-xs font-bold text-slate-700">
                     {["Pentair", "Hayward", "Jandy", "Raypak", "Zodiac", "Waterway"].map(
                       (brand) => (
                         <Link
                           key={brand}
-                          to={`/brands/${brand.toLowerCase()}` as any}
-                          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-cyan-300 hover:text-cyan-700 transition-all"
+                          to="/brands/$brand"
+                          params={{ brand: brand.toLowerCase() }}
+                          className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-cyan-400 hover:text-cyan-700 transition-all"
                         >
-                          <CheckCircle2 className="size-3 text-cyan-500" />
-                          {brand}
+                          <CheckCircle2 className="size-3 text-cyan-600 shrink-0" />
+                          <span className="truncate">{brand}</span>
                         </Link>
                       ),
                     )}
@@ -806,11 +835,11 @@ function BlogPage() {
         </section>
 
         {/* ─── Bottom CTA ─── */}
-        <section className="py-12 sm:py-16 bg-white border-t border-slate-200">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider text-cyan-700 bg-cyan-100/70 border border-cyan-300">
-              <Star className="size-3.5 text-cyan-600" />
-              Ready to order? 5,000+ contractors trust us
+        <section className="py-12 sm:py-14 bg-white border-t border-slate-200/80">
+          <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider text-cyan-800 bg-cyan-50 border border-cyan-200">
+              <Star className="size-3 text-cyan-600" />
+              5,000+ Catalog SKUs · 100% Free Nationwide Shipping
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Shop Our Full Wholesale{" "}
@@ -818,24 +847,24 @@ function BlogPage() {
                 Equipment Catalog
               </span>
             </h2>
-            <p className="text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Everything you read about — Pentair, Hayward, Jandy, Raypak equipment — available at
-              up to 40% below retail MSRP, shipped same day from Nashville, LA, Dallas, and Orlando
-              hubs.
+            <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+              Pentair, Hayward, Jandy, Raypak, and Waterway equipment and OEM replacement parts —
+              shipped same business day from our Nashville, TN and regional distribution hubs.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <a
-                href="/shop/all"
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold text-sm transition-all shadow-md shadow-cyan-600/20 active:scale-95 flex items-center gap-2"
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+              <Link
+                to="/shop/$category"
+                params={{ category: "all" }}
+                className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-cyan-600 text-white font-extrabold text-xs sm:text-sm transition-all shadow-md active:scale-95 flex items-center gap-2"
               >
                 Browse All Equipment
                 <ArrowRight className="size-4" />
-              </a>
+              </Link>
               <Link
                 to="/contact"
-                className="px-6 py-3 rounded-xl bg-slate-100 border border-slate-200 hover:border-slate-300 text-slate-800 font-extrabold text-sm transition-all active:scale-95 flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-slate-100 border border-slate-200 hover:border-slate-300 text-slate-800 font-extrabold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2"
               >
-                Open Trade Account
+                Request Commercial Quote
                 <ArrowRight className="size-4" />
               </Link>
             </div>

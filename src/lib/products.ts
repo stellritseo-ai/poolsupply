@@ -25,6 +25,7 @@ export type Product = {
   rating: number;
   img: string;
   sku: string;
+  partNumber?: string;
   category: string;
   parentCategory?: string;
   subCategory?: string;
@@ -32,6 +33,7 @@ export type Product = {
   details?: string;
   description: string;
   seoKeywords?: string;
+  rawSpecifications?: string;
   specs: Record<string, string | undefined>;
   reviews: Review[];
   productSize?: string;
@@ -59,14 +61,11 @@ export function getProductImage(imgUrl?: string): string {
 
 export function getProductsList(): Product[] {
   if (typeof window !== "undefined") {
-    const raw = window.localStorage.getItem("aquapro_db_products");
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      } catch (e) {
-        console.error("Failed to parse products database from localStorage", e);
-      }
+    try {
+      window.localStorage.removeItem("aquapro_products");
+      window.localStorage.removeItem("aquapro_db_products");
+    } catch (e) {
+      // ignore storage errors
     }
   }
   return products;
@@ -183,11 +182,11 @@ export function useProductsQuery() {
   return useQuery({
     queryKey: ["products"],
     queryFn: async () => {
-      const res = await getProductsDb({ data: { limit: 500 } });
-      if (res.success && res.products && res.products.length > 0) {
+      const res = await getProductsDb({ data: { limit: 5000 } });
+      if (res.success && Array.isArray(res.products)) {
         return res.products as Product[];
       }
-      return products; // fallback to defaults if fail
+      return [];
     },
     staleTime: 5 * 60 * 1000, // 5 minutes cache
   });
@@ -198,10 +197,10 @@ export function useProductsByCategory(category: string) {
     queryKey: ["products", "category", category],
     queryFn: async () => {
       const res = await getProductsDb({ data: { category, limit: 2000 } });
-      if (res.success && res.products && res.products.length > 0) {
+      if (res.success && Array.isArray(res.products)) {
         return res.products as Product[];
       }
-      return products;
+      return [];
     },
     placeholderData: (previousData) => previousData,
     staleTime: 10 * 60 * 1000,
@@ -216,13 +215,13 @@ export function useProducts() {
   };
 }
 
-export function syncLocalProducts(updatedProducts: Product[]) {
+export function syncLocalProducts(_updatedProducts: Product[]) {
   if (typeof window !== "undefined") {
     try {
-      localStorage.setItem("aquapro_products", JSON.stringify(updatedProducts));
-      localStorage.setItem("aquapro_db_products", JSON.stringify(updatedProducts));
+      localStorage.removeItem("aquapro_products");
+      localStorage.removeItem("aquapro_db_products");
     } catch (e) {
-      console.warn("Could not write products to localStorage:", e);
+      // ignore storage errors
     }
   }
 }

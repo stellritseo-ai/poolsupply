@@ -264,72 +264,35 @@ export function Testimonials() {
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs">
                 <GoogleGIcon className="size-3.5 sm:size-4 shrink-0" />
                 <span className="text-xs sm:text-xs font-extrabold text-slate-800 tracking-wide">
-                  Google Verified Customer Reviews
+                  Verified Customer & Trade Feedback
                 </span>
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 shadow-2xs text-emerald-800 text-xs sm:text-xs font-extrabold">
                 <CheckCircle2 className="size-3 sm:size-3.5 text-emerald-600 shrink-0" />
-                <span>100% Authentic Trade Accounts</span>
+                <span>Commercial & Residential Buyers</span>
               </div>
             </div>
 
             <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-slate-900 tracking-tight leading-tight">
-              Rated 4.9 / 5.0 by <span className="text-gradient">5,000+ Pool Professionals</span>{" "}
-              Nationwide
+              Customer Reviews from <span className="text-gradient">Pool Contractors & Owners</span>
             </h2>
 
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-2xl font-medium">
-              Real reviews from licensed pool contractors, commercial resort operators, and service
-              technicians who rely on our wholesale pricing and same-day dispatch.
+              Feedback from pool contractors, commercial facility operators, and service
+              technicians ordering pumps, heaters, filters, and replacement parts.
             </p>
-          </div>
-
-          {/* Google 4.9 Star Aggregate Rating Card */}
-          <div className="flex items-center gap-3.5 sm:gap-4 bg-white p-3.5 sm:px-5 sm:py-4 rounded-2xl border border-slate-200/90 shadow-sm shrink-0 self-start md:self-auto">
-            <div className="flex items-center justify-center size-11 sm:size-12 rounded-xl bg-slate-50 border border-slate-100 shrink-0 shadow-2xs">
-              <GoogleGIcon className="size-6 sm:size-7" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-base sm:text-lg font-black text-slate-900">4.9</span>
-                <div className="flex items-center gap-0.5">
-                  {Array.from({ length: 5 }).map((_, k) => (
-                    <Star key={k} className="size-3.5 sm:size-4 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-              </div>
-              <div className="text-xs sm:text-xs font-bold text-slate-600 mt-0.5 flex items-center gap-1.5">
-                <span>480+ Google Reviews</span>
-                <span className="size-1 rounded-full bg-slate-300" />
-                <span className="text-emerald-600 font-extrabold">Excellent</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* 2-Row Dual-Direction Sliding Marquee */}
-      <div className="space-y-3 sm:space-y-4 relative w-full overflow-hidden">
-        {/* Left & Right Seamless Gradient Masks */}
-        <div className="pointer-events-none absolute top-0 bottom-0 left-0 w-16 sm:w-36 md:w-44 bg-gradient-to-r from-slate-50 via-slate-50/80 to-transparent z-20" />
-        <div className="pointer-events-none absolute top-0 bottom-0 right-0 w-16 sm:w-36 md:w-44 bg-gradient-to-l from-slate-50 via-slate-50/80 to-transparent z-20" />
-
-        {/* Row 1: Sliding Right to Left */}
-        <div className="relative w-full overflow-hidden">
-          <div className="flex gap-3 sm:gap-4 md:gap-5 w-max animate-marquee cursor-grab active:cursor-grabbing">
-            {infiniteRow1.map((review, i) => (
-              <ReviewCard key={`r1-${review.name}-${i}`} review={review} />
-            ))}
-          </div>
-        </div>
-
-        {/* Row 2: Sliding Left to Right */}
-        <div className="relative w-full overflow-hidden">
-          <div className="flex gap-3 sm:gap-4 md:gap-5 w-max animate-marquee-reverse cursor-grab active:cursor-grabbing">
-            {infiniteRow2.map((review, i) => (
-              <ReviewCard key={`r2-${review.name}-${i}`} review={review} />
-            ))}
-          </div>
+      {/* Non-duplicated Crawlable Review Grid */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {row1Reviews.map((review) => (
+            <div key={review.name} className="flex justify-center">
+              <ReviewCard review={review} />
+            </div>
+          ))}
         </div>
       </div>
     </section>

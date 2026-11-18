@@ -1,6 +1,7 @@
-import { Star, ShoppingBag, Eye } from "lucide-react";
+import { Star, ShoppingBag, Eye, Scale } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useCart, formatUSD } from "./cart-context";
+import { useCompare } from "./compare-context";
 import { Product, getProductImage } from "@/lib/products";
 
 interface ProductCardProps {
@@ -10,6 +11,8 @@ interface ProductCardProps {
 
 export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
   const { add } = useCart();
+  const { toggle: toggleCompare, has: isCompared } = useCompare();
+  const compared = isCompared(p.id);
   const effectivePrice = p.salePrice && p.salePrice > 0 ? p.salePrice : p.price;
   const savings = p.msrp && p.msrp > effectivePrice ? p.msrp - effectivePrice : 0;
   const savingsPercent =
@@ -26,8 +29,11 @@ export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
 
             <img
               src={getProductImage(p.img)}
-              alt={p.name}
+              alt={`${p.brand ? `${p.brand} ` : ""}${p.name}${p.sku ? ` (${p.sku})` : ""}`}
+              width={300}
+              height={300}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="size-[82%] object-contain p-1 group-hover:scale-108 transition-transform duration-500 ease-out drop-shadow-xs"
               onError={(e) => {
@@ -57,30 +63,36 @@ export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
 
             {/* Quick View Floating Action */}
             <span
-              aria-label="Quick view"
+              aria-label="View product details"
               className="absolute bottom-2 right-2 size-7 sm:size-8 grid place-items-center rounded-full bg-white/90 backdrop-blur text-slate-700 hover:text-cyan-600 hover:bg-white transition-all duration-300 shadow-sm opacity-0 group-hover:opacity-100 group-hover:scale-100 scale-90"
             >
               <Eye className="size-3.5 sm:size-4" />
             </span>
           </div>
 
-          {/* Brand & Rating Row */}
+          {/* Brand, SKU & Part Number Row */}
           <div className="flex items-center justify-between mb-1 gap-1">
-            <span className="text-xs sm:text-xs uppercase tracking-wider text-cyan-800/90 font-extrabold truncate max-w-[65%]">
-              {p.brand || "Commercial"}
+            <span className="text-xs sm:text-xs uppercase tracking-wider text-cyan-800/90 font-extrabold truncate max-w-[60%]">
+              {(p.brand || "Pool Supply Wholesalers").replace(
+                /Swim Distributors/gi,
+                "Pool Supply Wholesalers",
+              )}
             </span>
 
-            <div className="inline-flex items-center gap-1 bg-amber-50/80 px-1.5 py-0.5 rounded-md border border-amber-200/40 shrink-0">
-              <Star className="size-3 fill-amber-400 text-amber-400" />
-              <span className="text-xs font-bold text-amber-900 leading-none">
-                {(p.rating || 5).toFixed(1)}
+            {p.partNumber ? (
+              <span className="text-[10px] font-mono font-bold text-cyan-800 bg-cyan-50 border border-cyan-200/70 px-1.5 py-0.5 rounded shrink-0 truncate max-w-[40%]">
+                Part #{p.partNumber}
               </span>
-            </div>
+            ) : p.sku ? (
+              <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded shrink-0 truncate max-w-[40%]">
+                SKU: {p.sku}
+              </span>
+            ) : null}
           </div>
 
-          {/* Product Title */}
-          <h3 className="font-extrabold text-slate-900 text-xs sm:text-[13px] leading-snug min-h-[2.2rem] sm:min-h-[2.4rem] group-hover:text-cyan-700 transition-colors line-clamp-2 capitalize">
-            {p.name?.toLowerCase()}
+          {/* Product Title (Display Name from Excel) */}
+          <h3 className="font-extrabold text-slate-900 text-xs sm:text-[13px] leading-snug min-h-[2.2rem] sm:min-h-[2.4rem] group-hover:text-cyan-700 transition-colors line-clamp-2">
+            {p.displayName || p.name}
           </h3>
         </Link>
       </div>
@@ -99,20 +111,39 @@ export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
             )}
           </div>
           <span className="text-xs uppercase font-extrabold text-emerald-600 tracking-wider block">
-            Sale Price
+            {p.stock === undefined || p.stock > 0 ? "In Stock" : "Out of Stock"}
           </span>
         </div>
 
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            add({ ...p, price: effectivePrice }, 1);
-          }}
-          className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-cyan-600 active:scale-95 text-white text-xs sm:text-xs font-bold transition-all duration-200 shadow-2xs hover:shadow-cyan-500/20 cursor-pointer shrink-0"
-        >
-          <ShoppingBag className="size-3 sm:size-3.5" />
-          <span>Add</span>
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            title={compared ? "Remove from comparison" : "Compare equipment"}
+            aria-label={compared ? "Remove from comparison" : "Compare equipment"}
+            onClick={(e) => {
+              e.preventDefault();
+              toggleCompare(p);
+            }}
+            className={`p-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+              compared
+                ? "bg-cyan-50 border-cyan-400 text-cyan-700"
+                : "bg-slate-50 border-slate-200 text-slate-500 hover:text-cyan-700 hover:border-cyan-300"
+            }`}
+          >
+            <Scale className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              add({ ...p, price: effectivePrice }, 1);
+            }}
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-cyan-600 active:scale-95 text-white text-xs sm:text-xs font-bold transition-all duration-200 shadow-2xs hover:shadow-cyan-500/20 cursor-pointer shrink-0"
+          >
+            <ShoppingBag className="size-3 sm:size-3.5" />
+            <span>Add</span>
+          </button>
+        </div>
       </div>
     </article>
   );

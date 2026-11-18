@@ -51,25 +51,25 @@ export const Route = createFileRoute("/about")({
 
     return {
       meta: [
-        { title: "About Us — Pool Supply Wholesalers | Commercial Pool Equipment Distributor" },
+        { title: "About Us — Pool Supply Wholesalers | Wholesale & Commercial Pool Equipment" },
         {
           name: "description",
           content:
-            "Since 2008, Pool Supply Wholesalers has been America's trusted B2B distributor of commercial pool equipment. Serving 5,000+ pool builders and technicians with authorized Pentair, Hayward, Jandy & Raypak systems.",
+            "Learn about Pool Supply Wholesalers, a nationwide supplier of commercial and residential pool equipment, pumps, heaters, filters, automation, and OEM replacement parts headquartered in Nashville, TN.",
         },
         {
           name: "keywords",
           content:
-            "about pool supply wholesalers, commercial pool distributor, pool equipment distributor Nashville TN, wholesale pool supplies history",
+            "about pool supply wholesalers, commercial pool equipment supplier, pool equipment distributor Nashville TN, wholesale pool supplies",
         },
         {
           property: "og:title",
-          content: "About Pool Supply Wholesalers — Commercial Pool Distributor",
+          content: "About Pool Supply Wholesalers — Wholesale Pool Equipment Supplier",
         },
         {
           property: "og:description",
           content:
-            "The trusted wholesale partner for 5,000+ pool builders and service professionals nationwide. Fast shipping from Nashville, LA, Dallas, and Orlando.",
+            "Supplying commercial pool builders, facility managers, service technicians, and homeowners nationwide with 4,982+ pool equipment SKUs and replacement parts.",
         },
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
@@ -80,7 +80,7 @@ export const Route = createFileRoute("/about")({
         { property: "og:image:height", content: "630" },
         {
           property: "og:image:alt",
-          content: "About Pool Supply Wholesalers — Commercial Pool Equipment Distributor",
+          content: "About Pool Supply Wholesalers — Wholesale Pool Equipment Supplier",
         },
         { property: "og:locale", content: "en_US" },
         { name: "twitter:card", content: "summary_large_image" },
@@ -89,7 +89,7 @@ export const Route = createFileRoute("/about")({
         { name: "twitter:title", content: "About Pool Supply Wholesalers" },
         {
           name: "twitter:description",
-          content: "America's leading commercial pool equipment distributor.",
+          content: "Wholesale commercial and residential pool equipment supplier.",
         },
         { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
       ],
@@ -104,44 +104,44 @@ export const Route = createFileRoute("/about")({
 });
 
 const STATS = [
-  { value: "2008", label: "Founded in Nashville", suffix: "" },
-  { value: "5,000", label: "Active Contractor Accounts", suffix: "+" },
-  { value: "40", label: "Direct Wholesale Savings", suffix: "%" },
-  { value: "4", label: "National Fulfillment Hubs", suffix: "" },
-  { value: "24", label: "Avg. Dispatch Time", suffix: "hrs" },
-  { value: "100", label: "Factory-Sealed OEM Stock", suffix: "%" },
+  { value: "4,982", label: "Catalog Equipment SKUs", suffix: "+" },
+  { value: "80", label: "Pool Equipment Brands", suffix: "+" },
+  { value: "$0", label: "Continental US Shipping", suffix: "" },
+  { value: "30", label: "Day Return Window", suffix: "-Day" },
+  { value: "2:00", label: "Same-Day Dispatch Cutoff", suffix: " PM" },
+  { value: "100", label: "Genuine OEM Parts", suffix: "%" },
 ];
 
 const TIMELINE = [
   {
-    year: "2008",
-    title: "Founded in Nashville, TN",
-    desc: "Established by certified pool contractors to supply regional commercial builders with tier-1 Pentair equipment at direct wholesale pricing.",
+    year: "Commercial & Residential",
+    title: "Dual-Channel Wholesale Supply",
+    desc: "Supplying licensed pool builders, service professionals, aquatic facility directors, and residential pool owners with transparent wholesale pricing.",
   },
   {
-    year: "2012",
-    title: "Hayward & Jandy OEM Authorization",
-    desc: "Secured direct authorized distribution rights with Hayward and Jandy, expanding the catalog to over 3,000 commercial SKUs.",
+    year: "4,982+ SKUs",
+    title: "Comprehensive Equipment & Parts Catalog",
+    desc: "Curated inventory of variable speed pumps, gas and electric heaters, cartridge/DE/sand filters, salt chlorinators, automation, and OEM replacement parts.",
   },
   {
-    year: "2016",
-    title: "West Coast Fulfillment Hub (Los Angeles)",
-    desc: "Launched our California logistics center to cut transit times for west coast pool contractors to 24–48 hours.",
+    year: "Nashville HQ",
+    title: "Centralized Operations & Support Desk",
+    desc: "Headquartered at 412 Ezell Pike, Nashville, TN 37217 with dedicated order coordination, freight routing, and technical sizing support.",
   },
   {
-    year: "2019",
-    title: "5,000 Contractor Milestone",
-    desc: "Crossed 5,000 active trade partners and introduced our contractor digital ordering portal with real-time stock feeds.",
+    year: "Engineering Tools",
+    title: "Interactive Hydraulic & BTU Sizing",
+    desc: "Complimentary online Equipment Sizing Wizard and engineering guides for pool volume, turnover rate, GPM, Total Dynamic Head, and heater BTU calculations.",
   },
   {
-    year: "2022",
-    title: "Dallas & Orlando Strategic Expansion",
-    desc: "Opened state-of-the-art logistics hubs in Texas and Florida to support the booming sunbelt pool construction industry.",
+    year: "Freight & Parcel",
+    title: "Nationwide Carrier Fulfillment",
+    desc: "Small-parcel ground shipping for replacement parts and palletized LTL freight with optional liftgate delivery for heavy commercial heaters and filtration systems.",
   },
   {
-    year: "2026",
-    title: "Enterprise Digital Wholesale Platform",
-    desc: "Deployed our next-generation wholesale architecture with live hydraulic sizing, volume tier pricing, and direct technical advisory.",
+    year: "Trade Accounts",
+    title: "Commercial Purchasing & Net-30 Terms",
+    desc: "Streamlined commercial account registration for multi-property operators, pool contractors, municipalities, and hospitality facilities.",
   },
 ];
 
@@ -149,103 +149,107 @@ const VALUES = [
   {
     icon: ShieldCheck,
     title: "100% Genuine OEM Equipment",
-    desc: "Every pump, heater, and automation unit is sourced directly from manufacturer production lines. Zero liquidation, zero gray-market units, and full factory warranty protection.",
-    tag: "Factory Direct",
+    desc: "We supply genuine OEM equipment and replacement components from leading manufacturers. Warranty coverage is governed by each manufacturer's published factory policy.",
+    tag: "Genuine OEM",
   },
   {
     icon: Award,
-    title: "Commercial & Pro-Tier Focus",
-    desc: "We curate industrial-grade variable speed pumps, commercial ASME gas heaters, and multi-element filtration systems engineered for high-duty cycles.",
+    title: "Commercial & Residential Spec",
+    desc: "We stock variable speed pumps, commercial ASME and residential gas heaters, heat pumps, and filtration systems engineered for demanding aquatic environments.",
     tag: "Pro Spec",
   },
   {
     icon: Truck,
-    title: "4-Hub Rapid Freight Logistics",
-    desc: "Four strategically positioned fulfillment centers in TN, CA, TX, and FL guarantee same-day freight dispatch on orders placed before 2:00 PM EST.",
-    tag: "Same-Day Dispatch",
+    title: "Nationwide Parcel & LTL Freight",
+    desc: "In-stock orders placed before 2:00 PM EST are processed for rapid dispatch, with palletized LTL freight coordination for heavy commercial equipment.",
+    tag: "Fast Dispatch",
   },
   {
     icon: Zap,
-    title: "CPO-Certified Technical Engineering",
-    desc: "Our in-house advisory staff consists of former pool technicians and master hydraulic specifiers ready to verify flow calculations and BTU requirements.",
-    tag: "Master Techs",
+    title: "Technical Sizing & Part Lookup",
+    desc: "Our support team assists buyers with schematic part verification, Total Dynamic Head (TDH) flow estimates, and heater BTU sizing before purchase.",
+    tag: "Sizing Support",
   },
 ];
 
 const BRANDS = [
   {
     name: "Pentair",
-    role: "Variable Speed Pumps, Filters & IntelliCenter",
-    spec: "Authorized Master Distributor",
+    role: "IntelliFlo3 VSF Pumps, MasterTemp Heaters & IntelliCenter",
+    spec: "OEM Equipment & Parts",
   },
   {
     name: "Hayward",
-    role: "Universal H-Series, TriStar & Salt Systems",
-    spec: "Direct OEM Partner",
+    role: "TriStar VS Pumps, Universal H-Series & OmniLogic",
+    spec: "OEM Equipment & Parts",
   },
   {
     name: "Jandy",
-    role: "JXi Heaters, TruClear & AquaLink Automation",
-    spec: "Authorized Wholesale Partner",
+    role: "VS FloPro Pumps, JXi Heaters & AquaLink Automation",
+    spec: "OEM Equipment & Parts",
   },
   {
     name: "Raypak",
-    role: "Commercial ASME & Digital Gas Heaters",
-    spec: "Authorized Master Distributor",
+    role: "Digital Low-NOx, ASME Commercial & Heat Pump Heaters",
+    spec: "OEM Equipment & Parts",
   },
-  { name: "Zodiac", role: "Robotic Commercial Cleaners & Valves", spec: "Authorized Partner" },
+  {
+    name: "Zodiac",
+    role: "Cleaners, Salt Chlorination & Valve Components",
+    spec: "OEM Equipment & Parts",
+  },
   {
     name: "Waterway",
-    role: "Commercial Filters, Manifolds & Plastics",
-    spec: "Authorized OEM Supplier",
+    role: "Crystal Water Filters, Champion Pumps & Unions",
+    spec: "OEM Equipment & Parts",
   },
 ];
 
 const HUBS = [
   {
     city: "Nashville, TN",
-    region: "Corporate HQ & Southeast Hub",
+    region: "Corporate Headquarters & Operations",
     address: "412 Ezell Pike, Nashville, TN 37217",
-    coverage: "Midwest, East Coast & Mid-Atlantic",
-    leadTime: "1-2 Business Days",
+    coverage: "Order Processing, Technical Support & Southeast Logistics",
+    leadTime: "Primary Facility",
   },
   {
-    city: "Los Angeles, CA",
-    region: "West Coast Logistics Center",
-    address: "Fulfillment Center West",
-    coverage: "California, Nevada, Arizona & Pacific NW",
-    leadTime: "1-2 Business Days",
+    city: "West Coast Routing",
+    region: "Western Freight & Parcel Network",
+    address: "Regional Carrier Fulfillment",
+    coverage: "California, Nevada, Arizona & Pacific Northwest",
+    leadTime: "Standard Ground",
   },
   {
-    city: "Dallas, TX",
-    region: "Southwest Distribution Hub",
-    address: "Fulfillment Center Central",
+    city: "South Central Routing",
+    region: "Central Freight & Parcel Network",
+    address: "Regional Carrier Fulfillment",
     coverage: "Texas, Oklahoma, Louisiana & Central Plains",
-    leadTime: "1-2 Business Days",
+    leadTime: "Standard Ground",
   },
   {
-    city: "Orlando, FL",
-    region: "Florida & Gulf Coast Hub",
-    address: "Fulfillment Center Southeast",
-    coverage: "Florida, Georgia & Coastal Southeast",
-    leadTime: "1-2 Business Days",
+    city: "Southeast Routing",
+    region: "Coastal Freight & Parcel Network",
+    address: "Regional Carrier Fulfillment",
+    coverage: "Florida, Georgia & Atlantic Coast",
+    leadTime: "Standard Ground",
   },
 ];
 
 const LEADERSHIP = [
   {
     quote:
-      "We built this company because we spent years working on equipment pads ourselves. We know the cost of a delayed freight truck or a mismatched pump flange. We engineered our supply chain to never let a contractor down.",
-    name: "Michael Reynolds",
-    title: "Co-Founder & Chief Executive Officer",
-    role: "20+ Years Commercial Pool Construction",
+      "Every equipment pad requires accurate hydraulic matching—from suction and return pipe velocity to filter design flow rate and heater BTU output. Our goal is to make technical specifications, OEM part numbers, and transparent wholesale pricing accessible in one place.",
+    name: "Technical Equipment & Sizing Desk",
+    title: "Hydraulic, Heating & Filtration Support",
+    role: "sales@psws.us",
   },
   {
     quote:
-      "Our technical support desk is staffed by experienced technicians who understand total dynamic head, electrical draw, and heater sizing. When you call us, you speak directly with an expert.",
-    name: "Sarah Thornton, CPO",
-    title: "VP of Technical Engineering & Operations",
-    role: "Certified Pool Operator & Hydraulic Specialist",
+      "Whether you are replacing a single manifold assembly or procuring variable speed pumps and ASME heaters for a commercial aquatic facility, our logistics team coordinates secure parcel and palletized LTL freight delivery nationwide.",
+    name: "Commercial & Trade Fulfillment Desk",
+    title: "Order Processing & Freight Coordination",
+    role: "+1 (802) 265-0320",
   },
 ];
 
@@ -286,7 +290,7 @@ function AboutPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
                 </span>
-                Wholesale Pool Equipment Distributor · Est. 2008
+                Wholesale Pool Equipment & OEM Parts Supplier
               </motion.div>
 
               <motion.h1
@@ -295,9 +299,9 @@ function AboutPage() {
                 transition={{ duration: 0.5, delay: 0.1 }}
                 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white"
               >
-                The Supply Chain Backbone for{" "}
+                Wholesale Pool Supplies &{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-white">
-                  Pool Professionals
+                  Commercial Pool Equipment
                 </span>
               </motion.h1>
 
@@ -307,9 +311,9 @@ function AboutPage() {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-medium"
               >
-                Since 2008, Pool Supply Wholesalers has supplied over 5,000 commercial pool
-                builders, service companies, and municipality facilities with authorized OEM
-                equipment, nationwide 24-hour freight, and dedicated wholesale pricing.
+                Pool Supply Wholesalers supplies commercial pool builders, facility operators,
+                service technicians, and residential pool owners nationwide with genuine OEM
+                equipment, replacement parts, and transparent wholesale pricing.
               </motion.p>
 
               <motion.div
@@ -378,49 +382,51 @@ function AboutPage() {
                 className="lg:col-span-6 space-y-5"
               >
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest text-cyan-800 bg-cyan-500/10 border border-cyan-500/20">
-                  <Sparkles className="size-3 text-cyan-600" /> Authorized Distributor Story
+                  <Sparkles className="size-3 text-cyan-600" /> Company Profile & Operations
                 </span>
 
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                  Built by Licensed Contractors,{" "}
+                  Dedicated to Commercial & Residential{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-700">
-                    Engineered for the Trade
+                    Pool Equipment Supply
                   </span>
                 </h2>
 
                 <div className="space-y-3.5 text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
                   <p>
-                    Pool Supply Wholesalers was founded in 2008 by commercial pool builders who
-                    experienced the daily friction of fragmented supply chains, inflated equipment
-                    markups, and uncertain lead times.
+                    Pool Supply Wholesalers is an online wholesale supplier of commercial and
+                    residential swimming pool equipment, replacement parts, and aquatic facility
+                    components, headquartered at <strong>412 Ezell Pike, Nashville, TN 37217</strong>.
                   </p>
                   <p>
-                    Starting with our primary distribution facility in Nashville, Tennessee, we
-                    forged direct manufacturer relationships with the premier names in aquatic
-                    engineering: <strong>Pentair, Hayward, Jandy, and Raypak</strong>.
+                    We stock and supply equipment from leading aquatic engineering manufacturers
+                    including <strong>Pentair, Hayward, Jandy, Raypak, Zodiac, Waterway, Maytronics, and Polaris</strong>,
+                    covering variable speed pumps, gas and heat pump heaters, cartridge/DE/sand
+                    filters, salt chlorine generators, and automation controllers.
                   </p>
                   <p>
-                    Today, we operate four nationwide logistics centers spanning over 250,000 square
-                    feet of fulfillment space, stocking over 8,000 commercial SKUs and providing
-                    pool professionals with uninterrupted access to essential equipment.
+                    Our catalog spans <strong>4,982+ verified SKUs</strong>, backed by transparent
+                    online pricing, complimentary hydraulic and BTU sizing tools, a 30-day return
+                    policy on unused items in original packaging, and nationwide parcel and LTL
+                    freight shipping.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
                     <div className="flex items-center gap-2 text-cyan-700 font-extrabold text-xs">
-                      <CheckCircle2 className="size-4" /> Direct OEM Warranty
+                      <CheckCircle2 className="size-4" /> Manufacturer Warranty
                     </div>
                     <div className="text-xs text-slate-500 mt-1">
-                      Full factory warranty registration support
+                      Covered per manufacturer factory policy
                     </div>
                   </div>
                   <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
                     <div className="flex items-center gap-2 text-cyan-700 font-extrabold text-xs">
-                      <Truck className="size-4" /> Liftgate Freight Delivery
+                      <Truck className="size-4" /> Parcel & LTL Freight
                     </div>
                     <div className="text-xs text-slate-500 mt-1">
-                      Commercial job site & warehouse drop-off
+                      Commercial job site & residential delivery
                     </div>
                   </div>
                 </div>
@@ -577,19 +583,18 @@ function AboutPage() {
           </div>
         </section>
 
-        {/* ─── AUTHORIZED BRAND PARTNERS ─── */}
+        {/* ─── MAJOR BRANDS CARRIED ─── */}
         <section className="py-[50px] bg-background">
           <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest text-cyan-800 bg-cyan-500/10 border border-cyan-500/20">
-                Direct Partnerships
+                Leading Manufacturers
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Authorized Master Distribution
+                Brands We Carry & Support
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                Direct manufacturer agreements guaranteeing genuine equipment and complete warranty
-                validity.
+                Genuine OEM equipment and replacement components from major swimming pool manufacturers.
               </p>
             </div>
 
@@ -629,19 +634,18 @@ function AboutPage() {
           </div>
         </section>
 
-        {/* ─── 16-YEAR JOURNEY TIMELINE ─── */}
+        {/* ─── CAPABILITIES & SERVICE PILLARS ─── */}
         <section className="py-[50px] bg-slate-50/70 border-y border-slate-200/80">
           <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest text-cyan-800 bg-cyan-500/10 border border-cyan-500/20">
-                Milestones
+                Platform Capabilities
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                18 Years of Continuous Growth
+                How We Serve Commercial & Residential Buyers
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                From a single regional warehouse in Tennessee to a nationwide commercial
-                distribution network.
+                From single replacement parts to complete commercial mechanical room packages.
               </p>
             </div>
 
@@ -761,7 +765,7 @@ function AboutPage() {
                     params={{ category: "all" }}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs sm:text-sm backdrop-blur-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
                   >
-                    <span>Browse 8,000+ SKUs</span>
+                    <span>Browse 4,982+ SKUs</span>
                   </Link>
                 </div>
 

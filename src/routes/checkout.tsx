@@ -26,6 +26,7 @@ import { computeShipping, computeShippingAsync, type ShippingResult } from "@/li
 import { useAuth } from "@/components/site/auth-context";
 import { createOrderDb } from "@/lib/api/orders.functions";
 import { createStripePaymentIntentDb } from "@/lib/api/stripe.functions";
+import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -200,6 +201,13 @@ function CheckoutPage() {
     setForm((f) => ({ ...f, [k]: v }));
 
   // Initialize official Stripe Elements on Mount — lazy to avoid SSR null resolution
+  useEffect(() => {
+    if (items.length > 0) {
+      trackBeginCheckout(items, total);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
 
@@ -406,6 +414,14 @@ function CheckoutPage() {
     try {
       await createOrderDb({ data: order as any });
       window.localStorage.setItem("aquapro_last_order", JSON.stringify(order));
+      trackPurchase({
+        transactionId: orderId,
+        value: total,
+        tax,
+        shipping,
+        coupon: appliedPromo,
+        items,
+      });
     } catch (err) {
       console.error("Failed to save order:", err);
     }

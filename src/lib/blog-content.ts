@@ -2773,6 +2773,381 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "how-to-choose-variable-speed-pool-pump-commercial",
     ],
   },
+  {
+    slug: "how-to-calculate-pool-pump-gpm",
+    title: "How to Calculate Pool Pump GPM & Total Dynamic Head (TDH)",
+    metaTitle: "How to Calculate Pool Pump GPM & Total Dynamic Head | Pool Supply Wholesalers",
+    metaDescription:
+      "Step-by-step engineering guide to calculating pool volume, turnover flow rate (GPM), PVC pipe velocity limits, and Total Dynamic Head (TDH) for variable speed pool pumps.",
+    keywords: [
+      "how to calculate pool pump gpm",
+      "pool pump gpm calculator formula",
+      "total dynamic head pool pump",
+      "pool pipe flow rate chart",
+      "commercial pool gpm calculation",
+    ],
+    category: "pumps",
+    categoryLabel: "Pool Pumps",
+    author: "Pool Supply Wholesalers Technical Desk",
+    authorTitle: "Hydraulic & Equipment Specifiers",
+    date: "2026-10-02",
+    dateModified: "2026-11-01",
+    readTime: "9 min read",
+    tags: ["GPM Calculator", "Hydraulics", "Total Dynamic Head", "Variable Speed Pumps"],
+    highlight: "Hydraulic Formula Guide",
+    excerpt:
+      "Selecting a pool pump by horsepower alone often leads to cavitation, noisy plumbing, and wasted electricity. Learn the exact three-step engineering method to calculate required Gallons Per Minute (GPM) and Total Dynamic Head (TDH).",
+    image: "/images/blog/how-to-calculate-pool-pump-gpm.jpg",
+    content: [
+      {
+        type: "paragraph",
+        text: "Sizing a swimming pool circulation pump requires matching two hydraulic variables: the required flow rate in Gallons Per Minute (GPM) to achieve your target water turnover cycle, and the Total Dynamic Head (TDH) in feet of water resistance produced by your suction/return plumbing and pad equipment.",
+      },
+      { type: "h2", text: "Step 1: Calculate Pool Volume in US Gallons" },
+      {
+        type: "paragraph",
+        text: "Before calculating flow rate, determine total water volume using average depth ((Shallow Depth + Deep Depth) ÷ 2):",
+      },
+      {
+        type: "bullets",
+        items: [
+          "Rectangular Pools: Length (ft) × Width (ft) × Average Depth (ft) × 7.5 = US Gallons",
+          "Freeform / Kidney Pools: Length (ft) × Width (ft) × Average Depth (ft) × 6.5 = US Gallons",
+          "Round / Oval Pools: Length (ft) × Width (ft) × Average Depth (ft) × 5.9 = US Gallons",
+        ],
+      },
+      { type: "h2", text: "Step 2: Calculate Target Flow Rate (GPM)" },
+      {
+        type: "paragraph",
+        text: "Divide your total pool volume by the turnover time in minutes (Turnover Hours × 60). Standard residential pools target an 8-hour turnover, whereas commercial public pools typically mandate a 6-hour turnover (360 minutes) under state health codes.",
+      },
+      {
+        type: "table",
+        headers: ["Pool Volume (Gal)", "8-Hr Residential GPM", "6-Hr Commercial GPM", "Min Suction PVC (≤6 ft/s)"],
+        rows: [
+          ["15,000 Gallons", "31 GPM", "42 GPM", '1.5" – 2.0" Sch 40'],
+          ["25,000 Gallons", "52 GPM", "69 GPM", '2.0" – 2.5" Sch 40'],
+          ["40,000 Gallons", "83 GPM", "111 GPM", '2.5" – 3.0" Sch 40'],
+          ["60,000 Gallons", "125 GPM", "167 GPM", '3.0" – 4.0" Sch 40'],
+        ],
+      },
+      { type: "h2", text: "Step 3: Estimate Total Dynamic Head (TDH)" },
+      {
+        type: "paragraph",
+        text: "Total Dynamic Head (TDH) measures the total equivalent feet of water resistance the pump must overcome. Every 1 PSI of filter pressure equals 2.31 feet of head, and every inch of mercury (inHg) on a vacuum gauge equals 1.13 feet of head. On a typical residential/light-commercial pad with 2-inch PVC plumbing, TDH ranges between 45 and 65 feet of head. Always verify that your chosen pump's performance curve delivers your required GPM at your system's TDH.",
+      },
+    ],
+    faqs: [
+      {
+        q: "What is the formula for pool pump GPM?",
+        a: "GPM = Total Pool Volume (in Gallons) ÷ (Turnover Hours × 60). For a 24,000-gallon pool on an 8-hour turnover cycle, GPM = 24,000 ÷ 480 = 50 GPM.",
+      },
+      {
+        q: "What is the maximum safe GPM for 2-inch PVC pool pipe?",
+        a: "Under ANSI/APSP/ICC-15 hydraulic standards, 2-inch Schedule 40 PVC pipe should not exceed 63 GPM on the suction side (6 ft/sec velocity limit) and 84 GPM on the return side (8 ft/sec velocity limit).",
+      },
+    ],
+    relatedSlugs: [
+      "swimming-pool-turnover-rate-explained",
+      "commercial-pool-pump-sizing-guide",
+      "how-to-choose-variable-speed-pool-pump-commercial",
+    ],
+  },
+  {
+    slug: "swimming-pool-turnover-rate-explained",
+    title: "Swimming Pool Turnover Rate Explained: Commercial & Residential Standards",
+    metaTitle: "Swimming Pool Turnover Rate Explained | Code & Sizing Guide",
+    metaDescription:
+      "Understand swimming pool turnover rate requirements for commercial, HOA, spa, and residential pools, including how variable speed 24-hour circulation improves filtration.",
+    keywords: [
+      "swimming pool turnover rate explained",
+      "commercial pool turnover rate code",
+      "how many turnovers per day pool",
+      "spa turnover rate minutes",
+    ],
+    category: "commercial",
+    categoryLabel: "Commercial",
+    author: "Pool Supply Wholesalers Technical Desk",
+    authorTitle: "Hydraulic & Equipment Specifiers",
+    date: "2026-10-08",
+    dateModified: "2026-11-01",
+    readTime: "8 min read",
+    tags: ["Turnover Rate", "Commercial Compliance", "Filtration", "Hydraulics"],
+    highlight: "Health Code Reference",
+    excerpt:
+      "Turnover rate defines how many hours it takes to circulate 100% of your pool's water volume through the filtration and sanitation system. Learn the exact commercial and residential benchmarks.",
+    image: "/images/blog/swimming-pool-turnover-rate-explained.jpg",
+    content: [
+      {
+        type: "paragraph",
+        text: "A swimming pool's turnover rate is the time required (in hours or minutes) to pump a volume of water equal to the entire capacity of the pool through the filter and chemical treatment loop. Because filtered water mixes continuously with unfiltered water in the pool basin, a single turnover actually filters roughly 63% of the water particles; three turnovers per day filter approximately 95% of all water in the basin.",
+      },
+      { type: "h2", text: "Standard Turnover Cycles by Pool Classification" },
+      {
+        type: "table",
+        headers: ["Facility Type", "Standard Turnover Cycle", "Turnovers Per 24 Hours", "Design Notes"],
+        rows: [
+          ["Residential Swimming Pool", "8 to 12 Hours", "2 to 3× daily", "Variable speed low-RPM continuous filtration recommended"],
+          ["Commercial / Hotel / HOA Pool", "6 Hours (max)", "4× daily", "Required by most state public health codes (NSF/ANSI 50)"],
+          ["High-Bather Wading / Activity Pool", "1 to 2 Hours", "12 to 24× daily", "Dedicated circulation pump and sanitizer loop required"],
+          ["Commercial Spa / Hydrotherapy", "30 Minutes (0.5 Hr)", "48× daily", "High bather load and elevated temperature require rapid turnover"],
+        ],
+      },
+      { type: "h2", text: "Why 24-Hour Variable Speed Circulation Beats Short High-Speed Runs" },
+      {
+        type: "paragraph",
+        text: "By programming a DOE-compliant variable speed pump (such as the Pentair IntelliFlo3 VSF or Hayward TriStar VS) to run 18 to 24 hours per day at a lower RPM during off-peak hours, you reduce filter loading pressure (PSI), eliminate dead zones, keep salt chlorine generators producing steadily, and cut electricity consumption by up to 70%.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How many times a day should a commercial pool turn over?",
+        a: "Most US state and municipal health codes require a minimum 6-hour turnover rate (4 complete turnovers per 24-hour day) for standard commercial swimming pools, and a 30-minute turnover rate for commercial spas.",
+      },
+      {
+        q: "Does running a pool pump 8 hours guarantee all water is filtered?",
+        a: "Due to hydraulic mixing in the pool basin, one turnover filters about 63% of the water, two turnovers filter 86%, and three turnovers filter 95%.",
+      },
+    ],
+    relatedSlugs: [
+      "how-to-calculate-pool-pump-gpm",
+      "commercial-pool-pump-sizing-guide",
+      "pool-equipment-energy-savings-report-2026",
+    ],
+  },
+  {
+    slug: "commercial-pool-pump-sizing-guide",
+    title: "Commercial Pool Pump Sizing Guide: GPM, TDH & NSF/ANSI 50 Curves",
+    metaTitle: "Commercial Pool Pump Sizing Guide | GPM, TDH & NSF Standards",
+    metaDescription:
+      "Complete commercial pool pump sizing guide covering NSF/ANSI 50 certification, pump curve selection, three-phase vs single-phase motors, and strainer basket sizing.",
+    keywords: [
+      "commercial pool pump sizing guide",
+      "NSF 50 commercial pool pump",
+      "how to size a commercial pool pump",
+      "commercial variable speed pool pump",
+    ],
+    category: "pumps",
+    categoryLabel: "Pool Pumps",
+    author: "Pool Supply Wholesalers Technical Desk",
+    authorTitle: "Hydraulic & Equipment Specifiers",
+    date: "2026-10-12",
+    dateModified: "2026-11-01",
+    readTime: "10 min read",
+    tags: ["Commercial Pumps", "Pump Sizing", "NSF/ANSI 50", "Pentair", "Hayward"],
+    highlight: "Commercial Engineering",
+    excerpt:
+      "Commercial aquatic facilities require continuous 24/7 duty cycles, NSF/ANSI 50 compliance, and precise pump curve matching. Here is how engineers and facility managers size commercial pool pumps.",
+    image: "/images/blog/commercial-pool-pump-sizing-guide.jpg",
+    content: [
+      {
+        type: "paragraph",
+        text: "Unlike residential pools that can tolerate approximate sizing, commercial pools at hotels, apartment complexes, fitness clubs, and municipalities must pass health department flow-meter inspections. If your pump cannot maintain the mandated 6-hour turnover GPM even when the filter media is dirty (which adds 15–23 feet of head), the facility risks closure.",
+      },
+      { type: "h2", text: "1. Design for the 'Dirty Filter' TDH Point" },
+      {
+        type: "paragraph",
+        text: "When reading a Pentair IntelliFloXF, Pentair EQ Series, or Hayward TriStar/HCP commercial pump curve, always add 10 PSI (23.1 feet of head) to your clean-system Total Dynamic Head. A variable speed pump with integrated flow-sensing (such as the Pentair IntelliFlo3 VSF) automatically ramps motor RPM upward as filter pressure rises to hold constant GPM.",
+      },
+      { type: "h2", text: "2. Verify Filter Media Maximum Design Flow" },
+      {
+        type: "paragraph",
+        text: "Never install a pump whose maximum programmed flow rate exceeds the NSF/ANSI 50 maximum design flow rate of your filter tank or main drain covers. Oversizing a pump without current-limiting or flow-limiting causes filter channeling, media damage, and VGB suction entrapment hazards.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can I use a 3 HP variable speed pump on a commercial hotel or HOA pool?",
+        a: "Yes. High-efficiency 3.0 THP variable speed pumps like the Pentair IntelliFlo3 VSF 3.0HP and Hayward TriStar VS 950 are NSF/ANSI 50 certified and widely used on semi-commercial HOA, hotel, and lap pools requiring 60 to 130 GPM.",
+      },
+      {
+        q: "When do I need a Pentair EQ Series or bronze/cast-iron commercial pump?",
+        a: "For pools over 60,000 gallons or systems requiring 150 to 500+ GPM through 3-inch to 6-inch schedule 80 headers, step up to heavy commercial flanged pumps with 5 HP to 15 HP motors.",
+      },
+    ],
+    relatedSlugs: [
+      "how-to-calculate-pool-pump-gpm",
+      "swimming-pool-turnover-rate-explained",
+      "how-to-choose-variable-speed-pool-pump-commercial",
+    ],
+  },
+  {
+    slug: "how-to-find-genuine-pentair-replacement-parts",
+    title: "How to Find Genuine Pentair Replacement Parts by Schematic & SKU",
+    metaTitle: "How to Find Genuine Pentair Replacement Parts | OEM Part Lookup Guide",
+    metaDescription:
+      "Learn how to identify and order genuine Pentair OEM replacement parts for IntelliFlo pumps, MasterTemp heaters, Clean & Clear filters, and IntelliChlor salt cells.",
+    keywords: [
+      "genuine pentair replacement parts",
+      "pentair part number lookup",
+      "pentair mastertemp replacement parts",
+      "pentair intelliflo seal plate kit",
+    ],
+    category: "commercial",
+    categoryLabel: "OEM Parts",
+    author: "Pool Supply Wholesalers Parts Desk",
+    authorTitle: "OEM Parts Specialists",
+    date: "2026-10-15",
+    dateModified: "2026-11-01",
+    readTime: "7 min read",
+    tags: ["Pentair Parts", "OEM Replacement Parts", "MasterTemp", "IntelliFlo"],
+    highlight: "OEM Part Identification",
+    excerpt:
+      "Ordering the wrong O-ring, manifold kit, or thermal regulator can stall a repair job for days. Use this guide to match Pentair data-plate serial numbers and 6-digit OEM SKUs accurately.",
+    image: "/images/blog/how-to-find-genuine-pentair-replacement-parts.jpg",
+    content: [
+      {
+        type: "paragraph",
+        text: "Pentair aquatic equipment uses standardized 6-digit numeric part numbers (for example, 070387 for a WhisperFlo trap basket or 42002-0024S for a MasterTemp stack flue sensor) and alphanumeric kit codes. Because subtle revisions occur across manufacturing generations, always verify the equipment model and manufacturing date on the silver rating plate before ordering internal parts.",
+      },
+      { type: "h2", text: "Most Frequently Replaced Pentair OEM Service Parts" },
+      {
+        type: "table",
+        headers: ["Equipment Series", "Component Type", "Inspection Interval", "Why Genuine OEM Matters"],
+        rows: [
+          ["IntelliFlo / WhisperFlo Pumps", "Shaft Seal (PS-1000 / Viton), Volute O-Ring, Strainer Basket", "Annually or at motor service", "Silicon-carbide/Viton seals prevent salt/chemical water intrusion into motor bearings"],
+          ["MasterTemp & Max-E-Therm Heaters", "Thermal Regulator, High-Limit Switch, Manifold Bypass Valve, Igniter", "Every 6–12 months", "Safety sensors must trip at exact factory °F thresholds to prevent heat exchanger scaling or boiling"],
+          ["Clean & Clear Plus / FNS Plus Filters", "Air Bleed Screen, Bulkhead O-Rings, Tension Clamp Spring, Cartridges/Grids", "Every filter breakdown", "Factory bulkhead O-rings and clamps are pressure-tested to 50 PSI working pressure"],
+        ],
+      },
+      { type: "h2", text: "How to Search Our Catalog by Pentair Part Number" },
+      {
+        type: "paragraph",
+        text: "Enter the exact Pentair part number or SKU directly into the search bar at the top of Pool Supply Wholesalers, or browse our Pentair brand hub (/brands/pentair) and Pool Plumbing and Parts category (/shop/pool-plumbing-and-parts) to view live inventory and specifications.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Why should I avoid generic aftermarket sensors on Pentair MasterTemp heaters?",
+        a: "Non-OEM thermistors, stack flue sensors, and high-limit switches often have inaccurate resistance curves or slower thermal response times, which can cause nuisance E05/E06 lockouts or unsafe overheating of the copper/cupronickel heat exchanger.",
+      },
+      {
+        q: "Can your support desk help cross-reference an older PacFab or Sta-Rite part number?",
+        a: "Yes. Pentair acquired PacFab and Sta-Rite, and many legacy part numbers supersede to current 6-digit Pentair OEM SKUs. Email sales@psws.us with a photo of your equipment data plate for assistance.",
+      },
+    ],
+    relatedSlugs: [
+      "top-10-signs-pool-pump-motor-needs-replacement",
+      "commercial-pool-equipment-maintenance",
+      "pentair-intellifloxf-complete-buying-guide-price-specs",
+    ],
+  },
+  {
+    slug: "commercial-pool-equipment-maintenance",
+    title: "Commercial Pool Equipment Maintenance Schedule & Checklist",
+    metaTitle: "Commercial Pool Equipment Maintenance Checklist | Facility Guide",
+    metaDescription:
+      "Prevent costly downtime with this daily, weekly, quarterly, and annual commercial pool mechanical room maintenance schedule for pumps, filters, heaters, and chemical feeders.",
+    keywords: [
+      "commercial pool equipment maintenance",
+      "pool mechanical room checklist",
+      "commercial pool heater maintenance",
+      "pool filter pressure differential cleaning",
+    ],
+    category: "commercial",
+    categoryLabel: "Commercial",
+    author: "Pool Supply Wholesalers Technical Desk",
+    authorTitle: "Hydraulic & Equipment Specifiers",
+    date: "2026-10-18",
+    dateModified: "2026-11-01",
+    readTime: "9 min read",
+    tags: ["Commercial Maintenance", "Preventive Maintenance", "Mechanical Room", "CPO Checklist"],
+    highlight: "Facility SOP Checklist",
+    excerpt:
+      "Unplanned equipment failure at a commercial hotel, HOA, or municipal pool leads to immediate health-code shutdowns. Implement this preventive maintenance schedule across your pump room.",
+    image: "/images/blog/commercial-pool-equipment-maintenance.jpg",
+    content: [
+      {
+        type: "paragraph",
+        text: "Commercial pool mechanical rooms operate under harsh conditions: high ambient humidity, corrosive sanitizer vapors, and 24/7 continuous hydraulic load. A structured preventive maintenance log extends equipment life by 40% and prevents emergency mid-season shutdowns.",
+      },
+      { type: "h2", text: "Commercial Mechanical Room Preventive Maintenance Schedule" },
+      {
+        type: "table",
+        headers: ["Interval", "Equipment", "Required Maintenance Action"],
+        rows: [
+          ["Daily", "Pumps, Flow Meter & Gauges", "Record influent/effluent filter PSI and flow meter GPM; empty pump hair/lint strainer basket if vacuum rises"],
+          ["Weekly", "Filters & Skimmers", "Backwash sand/DE filters or degrease cartridges when pressure rises 8–10 PSI above clean starting pressure"],
+          ["Monthly", "Salt Cells, ORP/pH Probes & Valves", "Inspect electrolytic cell plates for calcium scale; clean ORP/pH glass sensors; check actuator rotation"],
+          ["Quarterly", "Gas Heaters & Heat Pumps", "Inspect burner tray, flame current, thermal regulator, and header bypass; clear evaporator coils and condensate drains"],
+          ["Annually", "Motors, Seals & Hydrostatic Relief", "Replace mechanical shaft seals and lid O-rings; megger-test motor windings; verify VGB main drain cover expiration dates"],
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "At what PSI increase should a commercial pool filter be cleaned or backwashed?",
+        a: "Clean or backwash any commercial cartridge, DE, or sand filter when the pressure gauge reads 8 to 10 PSI above the recorded clean-startup baseline, or whenever system flow drops below the minimum required health-code turnover GPM.",
+      },
+      {
+        q: "What causes premature heat exchanger failure in commercial gas pool heaters?",
+        a: "The two primary causes are low pH / corrosive Langelier Saturation Index (LSI < -0.3) stripping copper from the heat exchanger tubes, and excessive water flow or a failed internal bypass valve causing velocity erosion.",
+      },
+    ],
+    relatedSlugs: [
+      "commercial-pool-equipment-checklist-complete-build-supply-list",
+      "how-to-find-genuine-pentair-replacement-parts",
+      "top-10-signs-pool-pump-motor-needs-replacement",
+    ],
+  },
+  {
+    slug: "raypak-vs-pentair-pool-heaters",
+    title: "Raypak vs Pentair Pool Heaters: ASME Commercial & Residential Comparison",
+    metaTitle: "Raypak vs Pentair Pool Heaters (2026) | Atmospheric vs Forced-Draft",
+    metaDescription:
+      "Compare Raypak Digital Low-NOx / ASME heaters and Pentair MasterTemp / Max-E-Therm heaters across thermal design, cupronickel exchangers, footprint, and commercial serviceability.",
+    keywords: [
+      "raypak vs pentair pool heaters",
+      "raypak vs pentair mastertemp",
+      "commercial pool heater comparison",
+      "atmospheric vs fan assisted pool heater",
+    ],
+    category: "heaters",
+    categoryLabel: "Heaters",
+    author: "Pool Supply Wholesalers Technical Desk",
+    authorTitle: "Hydraulic & Equipment Specifiers",
+    date: "2026-10-22",
+    dateModified: "2026-11-01",
+    readTime: "10 min read",
+    tags: ["Raypak", "Pentair MasterTemp", "Gas Pool Heaters", "ASME Commercial"],
+    highlight: "Head-to-Head Comparison",
+    excerpt:
+      "Should you specify a Raypak Digital atmospheric heater or a Pentair MasterTemp forced-draft heater? We compare combustion architecture, heat exchanger longevity, and mechanical room venting.",
+    image: "/images/blog/raypak-vs-pentair-pool-heaters.jpg",
+    content: [
+      {
+        type: "paragraph",
+        text: "Raypak and Pentair dominate the North American gas pool heater market, but they use fundamentally different engineering architectures. Raypak's classic Digital series (206A–406A) uses an atmospheric natural-draft burner tray with fewer moving parts and a galvanized metal cabinet, while Pentair's MasterTemp (125–400 HD) uses a fan-assisted pre-mixed combustion blower inside a compact, corrosion-proof composite enclosure.",
+      },
+      { type: "h2", text: "Technical Comparison: Raypak Digital / ASME vs. Pentair MasterTemp HD" },
+      {
+        type: "table",
+        headers: ["Feature", "Raypak Digital / ASME (206A–406A)", "Pentair MasterTemp / HD (200–400)"],
+        rows: [
+          ["Combustion Design", "Atmospheric (natural draft, no combustion blower on standard models)", "Premix fan-assisted forced draft with sealed blower"],
+          ["Heat Exchanger Options", "Copper or Cupronickel fin-tube with bronze/cast-iron ASME headers", "Copper or Heavy-Duty (HD) Cupronickel with composite headers"],
+          ["Cabinet Footprint", "Vertical tower cabinet; easy slide-out burner tray access", "Ultra-compact low-profile composite housing"],
+          ["Commercial ASME Availability", "Full ASME Section IV commercial line up to 2,000,000+ BTU", "ASME-certified commercial MasterTemp & Max-E-Therm models up to 400k BTU"],
+          ["Best Application", "Outdoor pads, commercial hotel/HOA facilities, easy technician service", "Compact equipment pads, indoor/vented rooms, Pentair IntelliCenter automation pads"],
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Which heater is better for a commercial hotel or HOA pool: Raypak or Pentair?",
+        a: "For heavy commercial facilities requiring ASME bronze/cast-iron headers and simple open-architecture serviceability, Raypak ASME heaters are an industry staple. For compact equipment pads or facilities standardized on Pentair IntelliCenter automation, the Pentair MasterTemp 400 HD ASME provides seamless RS-485 digital integration.",
+      },
+      {
+        q: "Do both Raypak and Pentair offer cupronickel heat exchangers for saltwater pools?",
+        a: "Yes. Raypak offers factory Cupronickel fin-tube models (e.g., 266A/406A CuNi), and Pentair offers the MasterTemp HD (Heavy Duty Cupronickel) series specifically for salt-chlorinated and high-use commercial pools.",
+      },
+    ],
+    relatedSlugs: [
+      "pentair-vs-hayward-vs-jandy-pool-heater-comparison-2026",
+      "pool-heater-btu-calculator-sizing-guide-commercial-residential",
+      "commercial-pool-equipment-maintenance",
+    ],
+  },
 ];
 
 export function getArticleBySlug(slug: string): BlogArticle | undefined {

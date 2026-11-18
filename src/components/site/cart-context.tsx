@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { computeShipping } from "@/lib/shipping";
+import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics";
 
 export type CartItem = {
   id: string;
@@ -64,9 +65,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
             );
           return [...prev, { ...normalizedItem, qty }];
         });
+        trackAddToCart(
+          {
+            id: item.id,
+            name: item.name,
+            brand: item.brand,
+            price: effectivePrice,
+          },
+          qty,
+        );
         setIsOpen(true);
       },
-      remove: (id) => setItems((prev) => prev.filter((p) => p.id !== id)),
+      remove: (id) =>
+        setItems((prev) => {
+          const removed = prev.find((p) => p.id === id);
+          if (removed) {
+            trackRemoveFromCart(
+              {
+                id: removed.id,
+                name: removed.name,
+                brand: removed.brand,
+                price: removed.price,
+              },
+              removed.qty,
+            );
+          }
+          return prev.filter((p) => p.id !== id);
+        }),
       setQty: (id, qty) =>
         setItems((prev) =>
           qty <= 0

@@ -14,6 +14,124 @@ function toQueryId(id: string): any {
   }
 }
 
+/**
+ * Maps any category slug (including Phase 5 specialized SEO category landing pages)
+ * to an accurate MongoDB filter query.
+ */
+function buildCategoryMongoFilter(rawSlug?: string): any {
+  if (!rawSlug || rawSlug.toLowerCase() === "all") return {};
+  const slug = rawSlug.toLowerCase().trim();
+
+  const SPECIALIZED_MAP: Record<string, any> = {
+    "commercial-pool-pumps": {
+      category: { $regex: /^pumps$/i },
+    },
+    "variable-speed-pool-pumps": {
+      category: { $regex: /^pumps$/i },
+      $or: [
+        { name: { $regex: /variable|vs|intelliflo|tristar|superflo|whisperflo|flopro|max-e-pro|pump/i } },
+        { description: { $regex: /variable speed|vsf|vsp/i } },
+      ],
+    },
+    "pool-pump-motors": {
+      $or: [
+        { category: { $regex: /^motors$/i } },
+        {
+          category: { $regex: /^pumps$/i },
+          name: { $regex: /motor|impeller|seal|drive|keypad|almond/i },
+        },
+      ],
+    },
+    "pool-heaters": {
+      category: { $regex: /^(heaters|electric heat pumps)$/i },
+    },
+    "gas-pool-heaters": {
+      category: { $regex: /^heaters$/i },
+    },
+    "pool-heat-pumps": {
+      $or: [
+        { category: { $regex: /^electric heat pumps$/i } },
+        {
+          category: { $regex: /^heaters$/i },
+          name: { $regex: /heat pump|ultratemp|thermaflo|electric|titanium/i },
+        },
+      ],
+    },
+    "commercial-pool-filters": {
+      category: { $regex: /^filters$/i },
+    },
+    "cartridge-pool-filters": {
+      category: { $regex: /^filters$/i },
+      $or: [
+        { name: { $regex: /cartridge|clean|swimclear|star|element|pleatco|filter/i } },
+        { description: { $regex: /cartridge/i } },
+      ],
+    },
+    "de-pool-filters": {
+      category: { $regex: /^filters$/i },
+      $or: [
+        { name: { $regex: /d\.?e\.?|diatomaceous|fns|grid|quad|dev|manifold|filter/i } },
+        { description: { $regex: /d\.?e\.?|diatomaceous/i } },
+      ],
+    },
+    "pool-lights": {
+      category: { $regex: /^lights$/i },
+    },
+    "led-pool-lights": {
+      category: { $regex: /^lights$/i },
+    },
+    "pool-automation-systems": {
+      category: { $regex: /^automation$/i },
+    },
+    "salt-chlorine-generators": {
+      category: { $regex: /^(salt systems|chlorine feeders)$/i },
+    },
+    "robotic-pool-cleaners": {
+      category: { $regex: /^cleaners$/i },
+    },
+    "pool-chemicals": {
+      category: { $regex: /^(chemicals|balancers|algaecides|cal-hypo|dichlor)$/i },
+    },
+    "pool-plumbing-and-parts": {
+      category: { $regex: /^(plumbing|parts & hardware)$/i },
+    },
+    "pool-safety-equipment": {
+      category: { $regex: /^(ladders and rails|safety & accessibility|deck products)$/i },
+    },
+  };
+
+  if (SPECIALIZED_MAP[slug]) {
+    return SPECIALIZED_MAP[slug];
+  }
+
+  const baseName = slug
+    .replace(/^pool-/, "")
+    .replace(/-systems?$/, "")
+    .trim();
+  const variants = Array.from(
+    new Set(
+      [
+        slug.replace(/-/g, " "),
+        slug.replace(/-and-/g, " & ").replace(/-/g, " "),
+        slug.replace(/-/g, " & "),
+        slug.replace(/-or-/g, " / ").replace(/-/g, " "),
+        slug,
+        baseName,
+        baseName.replace(/-/g, " "),
+      ].filter(Boolean),
+    ),
+  );
+  const escaped = variants.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const catRegex = new RegExp(escaped.join("|"), "i");
+  return {
+    $or: [
+      { category: { $regex: catRegex } },
+      { parentCategory: { $regex: catRegex } },
+      { subCategory: { $regex: catRegex } },
+    ],
+  };
+}
+
 // Builds a regex that tolerates optional separators between every character, so
 // "PLPS4" matches "PL-PS-4" and "6614LDG" matches "6614-LDG" (and vice versa).
 function buildFlexiblePartRegex(str: string): RegExp | null {
@@ -26,10 +144,10 @@ function buildFlexiblePartRegex(str: string): RegExp | null {
 
 function partNumberOf(product: any): string {
   return (
-    product?.specs?.["Official SKU / Part Number"] ||
-    product?.specs?.["Part Number"] ||
-    product?.specs?.["Official SKU"] ||
     product?.partNumber ||
+    product?.specs?.["Part Number"] ||
+    product?.specs?.["Official SKU / Part Number"] ||
+    product?.specs?.["Official SKU"] ||
     ""
   ).toString();
 }
@@ -43,7 +161,7 @@ function scoreProductMatch(product: any, queryStr: string): number {
   const part = partNumberOf(product).toLowerCase();
   const skuAlnum = sku.replace(/[^a-z0-9]/g, "");
   const partAlnum = part.replace(/[^a-z0-9]/g, "");
-  const name = (product.name || "").toLowerCase();
+  const name = (`${product.displayName || ""} ${product.name || ""}`).toLowerCase();
   const brand = (product.brand || "").toLowerCase();
 
   let score = 0;
@@ -91,34 +209,7 @@ export const getProductsDb = createServerFn({ method: "POST" })
           $or: [{ id: { $in: data.ids } }, { _id: { $in: queryIds } }, { sku: { $in: skus } }],
         };
       } else if (data?.category && data.category !== "all") {
-        // Build multiple slug variants to match DB values like "Ladders & Rails", "Pumps", "Pool & Spa", etc.
-        const slug = data.category.toLowerCase();
-        const baseName = slug
-          .replace(/^pool-/, "")
-          .replace(/-systems?$/, "")
-          .trim();
-        const variants = [
-          slug.replace(/-/g, " "), // "pool pumps", "parts hardware"
-          slug.replace(/-and-/g, " & ").replace(/-/g, " "), // "ladders & rails"
-          slug.replace(/-/g, " & "), // "parts & hardware", "pool & spa"
-          slug.replace(/-or-/g, " / ").replace(/-/g, " "), // for slash variants
-          slug, // "pool-pumps"
-          baseName, // "pumps", "heaters", "automation"
-          baseName.replace(/-/g, " "),
-        ];
-        // Escape regex special chars then join as alternation
-        const escapedVariants = Array.from(new Set(variants.filter(Boolean))).map((v) =>
-          v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-        );
-        const combinedPattern = escapedVariants.join("|");
-        const catRegex = new RegExp(combinedPattern, "i");
-        query = {
-          $or: [
-            { category: { $regex: catRegex } },
-            { parentCategory: { $regex: catRegex } },
-            { subCategory: { $regex: catRegex } },
-          ],
-        };
+        query = buildCategoryMongoFilter(data.category);
       }
 
       const rawProducts = await productsCol.find(query).limit(limit).toArray();
@@ -167,7 +258,12 @@ export const getProductByIdDb = createServerFn({ method: "POST" })
         if (db) {
           const productsCol = db.collection("products");
 
-          const orConditions: any[] = [{ id: cleanId }, { _id: cleanId as any }, { sku: cleanId }];
+          const orConditions: any[] = [
+            { id: cleanId },
+            { _id: cleanId as any },
+            { sku: cleanId },
+            { partNumber: cleanId },
+          ];
 
           if (ObjectId.isValid(cleanId) && String(new ObjectId(cleanId)) === cleanId) {
             orConditions.push({ _id: new ObjectId(cleanId) });
@@ -176,6 +272,7 @@ export const getProductByIdDb = createServerFn({ method: "POST" })
           const escaped = cleanId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           orConditions.push({ id: { $regex: new RegExp(`^${escaped}$`, "i") } });
           orConditions.push({ sku: { $regex: new RegExp(`^${escaped}$`, "i") } });
+          orConditions.push({ partNumber: { $regex: new RegExp(`^${escaped}$`, "i") } });
 
           // If cleanId starts with "p-", also match without prefix or extracted SKU
           if (cleanId.startsWith("p-")) {
@@ -211,7 +308,12 @@ export const getProductByIdDb = createServerFn({ method: "POST" })
             }
           }
 
-          const raw = await productsCol.findOne({ $or: orConditions });
+          let raw = await productsCol.findOne({
+            $or: [{ _id: cleanId as any }, { id: cleanId }],
+          });
+          if (!raw) {
+            raw = await productsCol.findOne({ $or: orConditions });
+          }
           if (raw) {
             const { _id, ...rest } = raw as any;
             const item = { ...rest, id: rest.id || _id?.toString() };
@@ -233,37 +335,6 @@ export const getProductByIdDb = createServerFn({ method: "POST" })
         }
       } catch (dbErr) {
         console.error("DB error in getProductByIdDb:", dbErr);
-      }
-
-      // Check defaultProducts static catalog fallback
-      const lower = cleanId.toLowerCase();
-      const coreLower = lower.replace(/^p-/, "").replace(/-\d{10,}.*$/, "");
-      const defaultFound = defaultProducts.find((p) => {
-        if (!p) return false;
-        const pId = (p.id || "").toLowerCase();
-        const pSku = (p.sku || "").toLowerCase();
-        if (pId === lower || pSku === lower) return true;
-        if (coreLower && (pId === coreLower || pSku === coreLower || pId === `p-${coreLower}`)) return true;
-        if (pSku && `p-${pSku.replace(/[^a-z0-9]/g, "-")}` === lower) return true;
-        if (pId && pId.length >= 4 && (lower.includes(pId) || lower === pId)) return true;
-        if (pSku && pSku.length >= 4 && (lower.includes(pSku) || lower === pSku)) return true;
-        return false;
-      });
-
-      if (defaultFound) {
-        const item = { ...defaultFound };
-        if (!item.img || typeof item.img !== "string" || !item.img.startsWith("http")) {
-          item.img = "/assets/commingsoon.png";
-        }
-        const rawPrice = Number(item.price) || 0;
-        const rawSale =
-          item.salePrice != null && Number(item.salePrice) > 0 ? Number(item.salePrice) : undefined;
-        if (rawSale) {
-          item.wholesalePrice = rawPrice;
-          item.salePrice = rawSale;
-          item.price = rawSale;
-        }
-        return { success: true, product: item as Product };
       }
 
       return { success: false, product: null };
@@ -291,32 +362,7 @@ export const getShopCategoryBrandsDb = createServerFn({ method: "POST" })
       let query: any = {};
 
       if (data?.category && data.category.toLowerCase() !== "all") {
-        const slug = data.category.toLowerCase();
-        const baseName = slug
-          .replace(/^pool-/, "")
-          .replace(/-systems?$/, "")
-          .trim();
-        const variants = Array.from(
-          new Set(
-            [
-              slug.replace(/-/g, " "),
-              slug.replace(/-and-/g, " & ").replace(/-/g, " "),
-              slug.replace(/-/g, " & "),
-              slug,
-              baseName,
-              baseName.replace(/-/g, " "),
-            ].filter(Boolean),
-          ),
-        );
-        const escaped = variants.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-        const catRegex = new RegExp(escaped.join("|"), "i");
-        query = {
-          $or: [
-            { category: { $regex: catRegex } },
-            { parentCategory: { $regex: catRegex } },
-            { subCategory: { $regex: catRegex } },
-          ],
-        };
+        query = buildCategoryMongoFilter(data.category);
       }
 
       const distinctBrands = await productsCol.distinct("brand", query);
@@ -339,12 +385,12 @@ export const getShopCategoryBrandsDb = createServerFn({ method: "POST" })
 export const getCategoryCountsDb = createServerFn({ method: "POST" }).handler(async () => {
   // Verified fallback counts from product catalog
   const fallbackCounts: Record<string, number> = {
-    "pool-pumps": 56,
-    "pool-heaters": 57,
-    "pool-lights": 99,
-    "pool-filters": 56,
-    "pool-cleaners": 22,
-    "automation-systems": 28,
+    "pool-pumps": 0,
+    "pool-heaters": 0,
+    "pool-lights": 0,
+    "pool-filters": 0,
+    "pool-cleaners": 0,
+    "automation-systems": 0,
   };
 
   try {
@@ -437,32 +483,7 @@ export const getShopProductsPagedDb = createServerFn({ method: "POST" })
 
       // Category filter
       if (data?.category && data.category.toLowerCase() !== "all") {
-        const slug = data.category.toLowerCase();
-        const baseName = slug
-          .replace(/^pool-/, "")
-          .replace(/-systems?$/, "")
-          .trim();
-        const variants = Array.from(
-          new Set(
-            [
-              slug.replace(/-/g, " "),
-              slug.replace(/-and-/g, " & ").replace(/-/g, " "),
-              slug.replace(/-/g, " & "),
-              slug,
-              baseName,
-              baseName.replace(/-/g, " "),
-            ].filter(Boolean),
-          ),
-        );
-        const escaped = variants.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-        const catRegex = new RegExp(escaped.join("|"), "i");
-        conditions.push({
-          $or: [
-            { category: { $regex: catRegex } },
-            { parentCategory: { $regex: catRegex } },
-            { subCategory: { $regex: catRegex } },
-          ],
-        });
+        conditions.push(buildCategoryMongoFilter(data.category));
       }
 
       // Full-text search (including Part Numbers & SKUs)
@@ -475,6 +496,7 @@ export const getShopProductsPagedDb = createServerFn({ method: "POST" })
           const termFlex = buildFlexiblePartRegex(term);
           const orClauses: any[] = [
             { name: { $regex: tReg } },
+            { displayName: { $regex: tReg } },
             { sku: { $regex: tReg } },
             { brand: { $regex: tReg } },
             { category: { $regex: tReg } },
@@ -553,7 +575,9 @@ export const getShopProductsPagedDb = createServerFn({ method: "POST" })
       // ── Projection: only fields needed by ProductCard ─────────────────
       const projection = {
         name: 1,
+        displayName: 1,
         sku: 1,
+        partNumber: 1,
         brand: 1,
         price: 1,
         salePrice: 1,
@@ -565,6 +589,7 @@ export const getShopProductsPagedDb = createServerFn({ method: "POST" })
         subCategory: 1,
         stock: 1,
         id: 1,
+        details: 1,
         seoKeywords: 1,
         productSize: 1,
       };
@@ -635,7 +660,9 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
         query = {
           $or: [
             { name: { $regex: regex } },
+            { displayName: { $regex: regex } },
             { sku: { $regex: regex } },
+            { partNumber: { $regex: regex } },
             { brand: { $regex: regex } },
             { category: { $regex: regex } },
           ],
@@ -658,7 +685,9 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
           .find(query, {
             projection: {
               name: 1,
+              displayName: 1,
               sku: 1,
+              partNumber: 1,
               brand: 1,
               price: 1,
               salePrice: 1,
@@ -670,6 +699,12 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
               parentCategory: 1,
               subCategory: 1,
               id: 1,
+              details: 1,
+              description: 1,
+              seoKeywords: 1,
+              rawSpecifications: 1,
+              specs: 1,
+              reviews: 1,
               productSize: 1,
             },
           })
@@ -712,13 +747,13 @@ export const getAllProductsForExportDb = createServerFn({ method: "POST" }).hand
   try {
     const db = await connectDB();
     if (!db) {
-      return { success: true, products: defaultProducts };
+      return { success: true, products: [] };
     }
     const productsCol = db.collection("products");
     const rawProducts = await productsCol.find({}).sort({ name: 1 }).toArray();
 
     if (!rawProducts || rawProducts.length === 0) {
-      return { success: true, products: defaultProducts };
+      return { success: true, products: [] };
     }
 
     const formatted = rawProducts.map((p: any) => {
@@ -733,7 +768,7 @@ export const getAllProductsForExportDb = createServerFn({ method: "POST" }).hand
     return { success: true, products: formatted };
   } catch (e: any) {
     console.error("Failed to fetch all products for export from DB:", e);
-    return { success: true, products: defaultProducts };
+    return { success: true, products: [] };
   }
 });
 
@@ -762,6 +797,7 @@ export const searchProductsDb = createServerFn({ method: "POST" })
           const termFlex = buildFlexiblePartRegex(term);
           const orList: any[] = [
             { name: { $regex: regex } },
+            { displayName: { $regex: regex } },
             { brand: { $regex: regex } },
             { sku: { $regex: regex } },
             { category: { $regex: regex } },
@@ -835,53 +871,7 @@ export const searchProductsDb = createServerFn({ method: "POST" })
         formatted.sort((a, b) => scoreProductMatch(b, queryStr) - scoreProductMatch(a, queryStr));
         formatted = formatted.slice(0, 24);
       } catch (dbErr) {
-        console.error("DB Search failed, attempting fallback:", dbErr);
-      }
-
-      // If DB returned 0 results (e.g. database empty or no matches in DB), search in default products catalog
-      if (formatted.length === 0) {
-        const defaultMatched = defaultProducts
-          .filter((p) => {
-            const name = (p.name || "").toLowerCase();
-            const brand = (p.brand || "").toLowerCase();
-            const sku = (p.sku || "").toLowerCase();
-            const partNum = partNumberOf(p).toLowerCase();
-            const category = (p.category || "").toLowerCase();
-            const parentCategory = (p.parentCategory || "").toLowerCase();
-            const description = (p.description || "").toLowerCase();
-            const details = (p.details || "").toLowerCase();
-            const seoKeywords = (p.seoKeywords || "").toLowerCase();
-            const specsStr = p.specs
-              ? Object.values(p.specs).filter(Boolean).join(" ").toLowerCase()
-              : "";
-
-            if (flexSearchReg && (flexSearchReg.test(sku) || flexSearchReg.test(partNum))) return true;
-
-            const fullText = `${name} ${brand} ${sku} ${partNum} ${category} ${parentCategory} ${description} ${details} ${seoKeywords} ${specsStr}`;
-
-            return terms.every((term) => {
-              const termFlex = buildFlexiblePartRegex(term);
-              if (termFlex && (termFlex.test(sku) || termFlex.test(partNum))) return true;
-              return fullText.includes(term.toLowerCase());
-            });
-          })
-          .sort((a, b) => scoreProductMatch(b, queryStr) - scoreProductMatch(a, queryStr))
-          .slice(0, 24);
-
-        formatted = defaultMatched.map((p: any) => {
-          const item = { ...p };
-          const rawPrice = Number(item.price) || 0;
-          const rawSale =
-            item.salePrice != null && Number(item.salePrice) > 0
-              ? Number(item.salePrice)
-              : undefined;
-          if (rawSale) {
-            item.wholesalePrice = rawPrice;
-            item.salePrice = rawSale;
-            item.price = rawSale;
-          }
-          return item as Product;
-        });
+        console.error("DB Search failed:", dbErr);
       }
 
       return { success: true, products: formatted };
@@ -918,6 +908,7 @@ export const saveProductDb = createServerFn({ method: "POST" })
       product.stock = Number(product.stock) || 0;
       product.rating = Number(product.rating) || 5.0;
       product.productSize = product.productSize ? String(product.productSize).trim() : "";
+      product.partNumber = product.partNumber ? String(product.partNumber).trim() : "";
 
       const queryId = toQueryId(product.id);
       const doc = { ...product, _id: queryId };
@@ -983,8 +974,9 @@ export const bulkSaveProductsDb = createServerFn({ method: "POST" })
 export const bulkAdjustPricesDb = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
-      scope: z.enum(["all", "category", "selected"]),
+      scope: z.enum(["all", "category", "size", "selected"]),
       category: z.string().optional(),
+      productSize: z.string().optional(),
       selectedIds: z.array(z.string()).optional(),
       mode: z.enum(["percent_increase", "percent_decrease", "fixed_increase", "fixed_decrease"]),
       value: z.number().min(0),
@@ -1002,6 +994,13 @@ export const bulkAdjustPricesDb = createServerFn({ method: "POST" })
         const queryIds = data.selectedIds.map(toQueryId);
         filter = {
           $or: [{ _id: { $in: queryIds } }, { id: { $in: data.selectedIds } }],
+        };
+      } else if (data.scope === "size" && data.productSize) {
+        const cleanSize = data.productSize.trim();
+        filter = {
+          productSize: {
+            $regex: new RegExp(`(^|\\b)${cleanSize.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
+          },
         };
       } else if (data.scope === "category" && data.category && data.category !== "all") {
         const catRegex = new RegExp(

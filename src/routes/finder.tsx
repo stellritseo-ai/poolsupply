@@ -131,6 +131,14 @@ function FinderPage() {
   const [climate, setClimate] = useState<"warm" | "moderate" | "cold">("moderate");
   const [bundleAdded, setBundleAdded] = useState(false);
 
+  // Advanced Hydraulic / TDH / Heater / Filter inputs
+  const [pipeLengthFt, setPipeLengthFt] = useState(120);
+  const [elbows90Count, setElbows90Count] = useState(8);
+  const [elevationFt, setElevationFt] = useState(3);
+  const [tempRiseF, setTempRiseF] = useState(15);
+  const [heatUpHours, setHeatUpHours] = useState(24);
+  const [filterMedia, setFilterMedia] = useState<"cartridge" | "de" | "sand">("cartridge");
+
   // Dimension calculator state
   const [length, setLength] = useState(32);
   const [width, setWidth] = useState(16);
@@ -156,27 +164,77 @@ function FinderPage() {
   const productsList = allProducts.length > 0 ? allProducts : defaultProducts;
   const { add } = useCart();
 
-  // Dynamic Hydraulic Calculations
+  // Dynamic Hydraulic, TDH, Pipe, Filter & BTU Calculations
   const turnoverHours = poolType === "commercial" ? 6 : poolType === "spa" ? 2 : 8;
   const gpm = Math.max(15, Math.round(gallons / (turnoverHours * 60)));
+
+  // Pipe Sizing Guidance based on ANSI/APSP-15 max suction velocity (6 ft/s) & return velocity (8 ft/s)
+  const pipeGuidance = useMemo(() => {
+    if (gpm <= 38) {
+      return { suctionIn: '1.5"', returnIn: '1.5"', maxSuctionGpm: 38, maxReturnGpm: 50 };
+    }
+    if (gpm <= 63) {
+      return { suctionIn: '2.0"', returnIn: '1.5" - 2.0"', maxSuctionGpm: 63, maxReturnGpm: 84 };
+    }
+    if (gpm <= 90) {
+      return { suctionIn: '2.5"', returnIn: '2.0"', maxSuctionGpm: 90, maxReturnGpm: 119 };
+    }
+    if (gpm <= 138) {
+      return { suctionIn: '3.0"', returnIn: '2.5" - 3.0"', maxSuctionGpm: 138, maxReturnGpm: 184 };
+    }
+    return { suctionIn: '4.0" Dual/Header', returnIn: '3.0" - 4.0"', maxSuctionGpm: 238, maxReturnGpm: 317 };
+  }, [gpm]);
+
+  // Total Dynamic Head (TDH) Calculation in Feet of Water
+  // Equivalent length of 90-deg PVC elbow ~ 5.5 ft; friction loss ~ 4.2 ft per 100 ft at design velocity + equipment head loss (filter 10 ft + heater 12 ft + valves/fittings 6 ft)
+  const tdhFt = useMemo(() => {
+    const equivFittingFt = elbows90Count * 5.5;
+    const totalEquivPipeFt = pipeLengthFt + equivFittingFt;
+    const pipeFrictionHead = (totalEquivPipeFt / 100) * 4.5;
+    const equipmentHead = 26; // Clean filter (~10 ft) + Heater (~10 ft) + Check/diverter valves (~6 ft)
+    return Math.round(elevationFt + pipeFrictionHead + equipmentHead);
+  }, [pipeLengthFt, elbows90Count, elevationFt]);
+
+  // Filter Minimum Surface Area Calculation
+  const filterAreaSqFt = useMemo(() => {
+    if (filterMedia === "cartridge") {
+      // 0.375 GPM per sq. ft. commercial/pro standard
+      return Math.ceil(gpm / 0.375);
+    }
+    if (filterMedia === "de") {
+      // 1.5 GPM per sq. ft. commercial DE standard
+      return Math.ceil(gpm / 1.5);
+    }
+    // High-rate sand filter @ 15 GPM per sq. ft.
+    return Math.max(2.2, +(gpm / 15).toFixed(1));
+  }, [gpm, filterMedia]);
+
+  // Heater BTU Calculation: BTU/hr = (Gallons * 8.34 lbs/gal * TempRiseF) / (HeatUpHours * 0.84 thermal efficiency)
+  const calculatedBtu = useMemo(() => {
+    const climateMultiplier = climate === "cold" ? 1.25 : climate === "moderate" ? 1.1 : 1.0;
+    const rawBtu = ((gallons * 8.34 * tempRiseF) / Math.max(4, heatUpHours)) * climateMultiplier;
+    const standardSizes = [150000, 200000, 250000, 300000, 400000];
+    return standardSizes.find((s) => s >= rawBtu) || 400000;
+  }, [gallons, tempRiseF, heatUpHours, climate]);
+
   const hpSpec =
-    gpm < 45
+    gpm < 45 && tdhFt < 55
       ? "1.5 HP Variable-Speed"
-      : gpm < 75
-        ? "2.0 HP Variable-Speed"
+      : gpm < 75 && tdhFt < 65
+        ? "2.0 - 2.7 HP Variable-Speed"
         : "3.0 HP Commercial VS";
   const btuSpec =
-    climate === "cold"
+    climate === "cold" || calculatedBtu >= 350000
       ? "400,000 BTU High-Output Gas"
-      : climate === "moderate"
-        ? "250,000 - 300,000 BTU Hybrid"
-        : "140,000 - 200,000 BTU Heat Pump";
+      : climate === "moderate" || calculatedBtu >= 250000
+        ? "250,000 - 300,000 BTU Gas/Hybrid"
+        : "140,000 - 200,000 BTU Heat Pump / Gas";
   const filterSpec =
-    gallons < 18000
-      ? "150 - 200 Sq. Ft. Cartridge"
-      : gallons < 32000
-        ? "320 - 420 Sq. Ft. Quad-Cartridge"
-        : "520 Sq. Ft. Commercial Grid";
+    filterMedia === "cartridge"
+      ? `${filterAreaSqFt} Sq. Ft. Min Cartridge`
+      : filterMedia === "de"
+        ? `${filterAreaSqFt} Sq. Ft. Min DE Grid`
+        : `${filterAreaSqFt} Sq. Ft. Sand Bed`;
   const annualSavings = Math.round((gallons / 1000) * 32 + 350);
 
   // Match real products from catalog
@@ -330,6 +388,70 @@ function FinderPage() {
     toast.success(`Applied ${calculatedGallons.toLocaleString()} Gallons to the sizing engine!`);
   };
 
+  const handleDownloadReport = () => {
+    const reportLines = [
+      "======================================================================",
+      "POOL SUPPLY WHOLESALERS — PRELIMINARY EQUIPMENT SIZING REPORT",
+      "Website: https://poolsupplywholesalers.com/finder",
+      "Address: 412 Ezell Pike, Nashville, TN 37217 | Phone: +1 (802) 265-0320",
+      `Generated: ${new Date().toISOString().split("T")[0]}`,
+      "======================================================================",
+      "",
+      "1. POOL & HYDRAULIC INPUT PARAMETERS",
+      `   - Pool Water Volume: ${gallons.toLocaleString()} US Gallons`,
+      `   - Application / Duty Cycle: ${poolType.toUpperCase()} (${turnoverHours}-Hour Turnover)`,
+      `   - Climate Zone: ${climate.toUpperCase()}`,
+      `   - Total Pipe Run Length: ${pipeLengthFt} ft`,
+      `   - 90-Degree Elbows / Fittings: ${elbows90Count}`,
+      `   - Equipment Pad Elevation Above Water: ${elevationFt} ft`,
+      `   - Desired Temperature Rise: +${tempRiseF}°F in ${heatUpHours} hours`,
+      `   - Preferred Filter Media: ${filterMedia.toUpperCase()}`,
+      "",
+      "2. CALCULATED HYDRAULIC & THERMAL SPECIFICATIONS",
+      `   - Minimum Design Flow Rate: ${gpm} GPM [Formula: Gallons / (Turnover Hours * 60)]`,
+      `   - Estimated Total Dynamic Head (TDH): ${tdhFt} ft of H2O (2.31 ft H2O = 1 PSI)`,
+      `   - Recommended Pump Class: ${hpSpec}`,
+      `   - Minimum Suction PVC Pipe Size (<= 6 ft/sec): ${pipeGuidance.suctionIn} Schedule 40 PVC`,
+      `   - Minimum Return PVC Pipe Size (<= 8 ft/sec): ${pipeGuidance.returnIn} Schedule 40 PVC`,
+      `   - Minimum Filter Surface Area: ${filterSpec}`,
+      `   - Recommended Heater Output: ${calculatedBtu.toLocaleString()} BTU/hr (${btuSpec})`,
+      "",
+      "3. RECOMMENDED CATALOG EQUIPMENT",
+      matchedPump
+        ? `   - PUMP: ${matchedPump.name} (${matchedPump.brand} | SKU: ${matchedPump.sku}) — ${formatUSD(matchedPump.price)}`
+        : "   - PUMP: Contact sales@psws.us",
+      matchedHeater
+        ? `   - HEATER: ${matchedHeater.name} (${matchedHeater.brand} | SKU: ${matchedHeater.sku}) — ${formatUSD(matchedHeater.price)}`
+        : "   - HEATER: Contact sales@psws.us",
+      matchedFilter
+        ? `   - FILTER: ${matchedFilter.name} (${matchedFilter.brand} | SKU: ${matchedFilter.sku}) — ${formatUSD(matchedFilter.price)}`
+        : "   - FILTER: Contact sales@psws.us",
+      `   - PACKAGE TOTAL: ${formatUSD(bundleTotal)}`,
+      "",
+      "4. ENGINEERING ASSUMPTIONS & PRELIMINARY ESTIMATE DISCLAIMER",
+      "   This calculation report is a preliminary sizing estimate based on standard",
+      "   industry formulas (ANSI/APSP/ICC-15 velocity targets and 0.375 GPM/sq.ft.",
+      "   cartridge filtration rates). It does NOT constitute licensed professional",
+      "   engineering (PE) advice or local health department code certification.",
+      "   Commercial aquatic facilities must verify final pipe schedules, VGB drain",
+      "   compliance, and TDH curves with a licensed engineer or local code official.",
+      "======================================================================",
+    ].join("\n");
+
+    if (typeof window !== "undefined") {
+      const blob = new Blob([reportLines], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pool-sizing-report-${gallons}gal-${gpm}gpm.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("Downloaded Preliminary Equipment Sizing Report (.TXT)!");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       <Header alwaysDark />
@@ -434,6 +556,12 @@ function FinderPage() {
                         setGallons(20000);
                         setPoolType("residential");
                         setClimate("moderate");
+                        setPipeLengthFt(120);
+                        setElbows90Count(8);
+                        setElevationFt(3);
+                        setTempRiseF(15);
+                        setHeatUpHours(24);
+                        setFilterMedia("cartridge");
                       }}
                       className="text-xs font-bold text-slate-400 hover:text-cyan-700 flex items-center gap-1 cursor-pointer transition-colors"
                     >
@@ -573,6 +701,115 @@ function FinderPage() {
                     </div>
                   </div>
 
+                  {/* 4. Total Dynamic Head (TDH) & Piping Inputs */}
+                  <div className="space-y-3 pt-3 border-t border-slate-100">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-black text-slate-700 uppercase tracking-wider">
+                        Total Dynamic Head (TDH) Inputs
+                      </label>
+                      <span className="text-xs font-extrabold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+                        Est. {tdhFt} ft Head
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                          Pipe Run (ft)
+                        </label>
+                        <input
+                          type="number"
+                          min={20}
+                          max={600}
+                          value={pipeLengthFt}
+                          onChange={(e) => setPipeLengthFt(Math.max(10, Number(e.target.value)))}
+                          className="w-full h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50/60"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                          90° Elbows
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={40}
+                          value={elbows90Count}
+                          onChange={(e) => setElbows90Count(Math.max(0, Number(e.target.value)))}
+                          className="w-full h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50/60"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                          Pad Lift (ft)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={25}
+                          value={elevationFt}
+                          onChange={(e) => setElevationFt(Math.max(0, Number(e.target.value)))}
+                          className="w-full h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50/60"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 5. Filter Media & Heater Temperature Rise */}
+                  <div className="space-y-3 pt-3 border-t border-slate-100">
+                    <label className="text-xs font-black text-slate-700 uppercase tracking-wider block">
+                      Filter Media & Thermal Target
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { id: "cartridge", label: "Cartridge", sub: "0.375 GPM/ft²" },
+                        { id: "de", label: "DE Grid", sub: "1.5 GPM/ft²" },
+                        { id: "sand", label: "High-Rate Sand", sub: "15 GPM/ft²" },
+                      ].map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setFilterMedia(m.id as any)}
+                          className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                            filterMedia === m.id
+                              ? "bg-cyan-50/70 border-cyan-500 text-cyan-950 font-bold"
+                              : "bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          <div className="text-xs font-extrabold">{m.label}</div>
+                          <div className="text-[10px] text-slate-400">{m.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                          Desired Temp Rise (°F)
+                        </label>
+                        <input
+                          type="number"
+                          min={5}
+                          max={40}
+                          value={tempRiseF}
+                          onChange={(e) => setTempRiseF(Math.max(1, Number(e.target.value)))}
+                          className="w-full h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50/60"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                          Target Heat-Up (Hours)
+                        </label>
+                        <input
+                          type="number"
+                          min={4}
+                          max={72}
+                          value={heatUpHours}
+                          onChange={(e) => setHeatUpHours(Math.max(4, Number(e.target.value)))}
+                          className="w-full h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50/60"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Real-time Engineering HUD Summary Box */}
                   <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 text-white border border-slate-800 shadow-md">
                     <div className="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
@@ -580,16 +817,18 @@ function FinderPage() {
                         Calculated Engineering Specs
                       </span>
                       <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-                        ANSI Compliant
+                        ANSI/APSP-15
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div>
                         <div className="text-slate-400 text-xs uppercase font-bold">
-                          Required Flow Rate
+                          Design Flow & TDH
                         </div>
-                        <div className="font-black text-cyan-300 text-sm">{gpm} GPM</div>
+                        <div className="font-black text-cyan-300 text-sm">
+                          {gpm} GPM @ {tdhFt} ft Head
+                        </div>
                       </div>
                       <div>
                         <div className="text-slate-400 text-xs uppercase font-bold">
@@ -599,29 +838,31 @@ function FinderPage() {
                       </div>
                       <div>
                         <div className="text-slate-400 text-xs uppercase font-bold">
-                          Hydraulic Pump Spec
+                          Min PVC Pipe Size
                         </div>
                         <div className="font-extrabold text-white text-xs truncate">
-                          {hpSpec}
+                          Suction {pipeGuidance.suctionIn} / Return {pipeGuidance.returnIn}
                         </div>
                       </div>
                       <div>
                         <div className="text-slate-400 text-xs uppercase font-bold">
-                          Thermal Output
+                          Filter & Heater Spec
                         </div>
                         <div className="font-extrabold text-white text-xs truncate">
-                          {btuSpec.split(" ")[0]} BTU
+                          {filterAreaSqFt} ft² · {(calculatedBtu / 1000).toFixed(0)}k BTU
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="text-xs text-slate-300 font-bold">
-                        Estimated Annual Energy Savings:
-                      </span>
-                      <span className="text-xs font-black text-emerald-400">
-                        ~${annualSavings}/yr
-                      </span>
+                    <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={handleDownloadReport}
+                        className="w-full py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-extrabold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <ArrowRight className="size-3.5" />
+                        <span>Download Calculation Report (.TXT)</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -634,14 +875,51 @@ function FinderPage() {
                         Matched 3-Piece OEM Equipment Package
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Factory authorized Pentair, Hayward, Jandy, and Raypak components matching
-                        your hydraulic specs.
+                        Genuine Pentair, Hayward, Jandy, and Raypak components matched to your{" "}
+                        {gpm} GPM @ {tdhFt} ft TDH hydraulic profile.
                       </p>
                     </div>
 
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-extrabold">
-                      <ShieldCheck className="size-3.5" /> Full Factory Warranty
+                      <ShieldCheck className="size-3.5" /> Genuine OEM Equipment
                     </span>
+                  </div>
+
+                  {/* Pipe Sizing & Hydraulic Compatibility Guidance Box */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 grid sm:grid-cols-3 gap-3 text-xs">
+                    <div>
+                      <div className="font-black text-slate-800 uppercase tracking-wider text-[11px]">
+                        Suction Pipe Guidance
+                      </div>
+                      <div className="text-cyan-700 font-extrabold mt-0.5">
+                        Min {pipeGuidance.suctionIn} Sch 40 PVC
+                      </div>
+                      <div className="text-slate-500 text-[11px]">
+                        Maintains ≤ 6.0 ft/sec velocity (VGB / ANSI-15)
+                      </div>
+                    </div>
+                    <div>
+                      <div className="font-black text-slate-800 uppercase tracking-wider text-[11px]">
+                        Return Pipe Guidance
+                      </div>
+                      <div className="text-cyan-700 font-extrabold mt-0.5">
+                        Min {pipeGuidance.returnIn} Sch 40 PVC
+                      </div>
+                      <div className="text-slate-500 text-[11px]">
+                        Maintains ≤ 8.0 ft/sec return line velocity
+                      </div>
+                    </div>
+                    <div>
+                      <div className="font-black text-slate-800 uppercase tracking-wider text-[11px]">
+                        System Compatibility
+                      </div>
+                      <div className="text-emerald-700 font-extrabold mt-0.5">
+                        Filter ≥ {gpm} GPM Rated
+                      </div>
+                      <div className="text-slate-500 text-[11px]">
+                        Filter design flow exceeds pump turnover GPM
+                      </div>
+                    </div>
                   </div>
 
                   {/* 3 Matched Product Cards */}
@@ -941,25 +1219,42 @@ function FinderPage() {
 
         {/* ─── ENGINEERING FORMULA & SPEC STANDARDS ─── */}
         <section className="py-[50px] bg-slate-50/80 border-t border-slate-200/80">
-          <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest text-cyan-800 bg-cyan-500/10 border border-cyan-500/20">
-                Hydraulic Standards
+                Hydraulic Standards & Formulas
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Engineering Calibrations & Sizing Formulas
+                Engineering Calibrations, Formulas & Assumptions
               </h2>
+              <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                Transparent mathematical models used by our Equipment Sizing Wizard.
+              </p>
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-2">
                 <div className="size-9 rounded-xl bg-cyan-50 text-cyan-700 grid place-items-center font-black text-xs">
-                  GPM
+                  VOL
                 </div>
-                <h3 className="font-extrabold text-sm text-slate-900">Flow Rate Formula</h3>
+                <h3 className="font-extrabold text-sm text-slate-900">Pool Volume & Turnover</h3>
                 <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                  <strong>GPM = Gallons ÷ (Turnover Hours × 60)</strong>. Sized to maintain minimum
-                  velocity without exceeding maximum pipe friction head loss.
+                  <strong>Gallons = Length × Width × Avg Depth × Multiplier</strong> (7.5 Rect, 6.5
+                  Freeform, 5.9 Round/Oval).{" "}
+                  <strong>GPM = Gallons ÷ (Turnover Hours × 60)</strong> using 6-hr commercial or
+                  8-hr residential cycles.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-2">
+                <div className="size-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center font-black text-xs">
+                  TDH
+                </div>
+                <h3 className="font-extrabold text-sm text-slate-900">Total Dynamic Head (TDH)</h3>
+                <p className="text-xs text-slate-500 leading-relaxed font-medium">
+                  <strong>TDH (ft H₂O) = Elevation Lift + Pipe Friction Loss + Equipment Head Loss</strong>.
+                  Assumes 5.5 equivalent feet per 90° elbow and ~26 ft combined clean filter, heater,
+                  and valve head loss (1 PSI = 2.31 ft H₂O).
                 </p>
               </div>
 
@@ -967,10 +1262,11 @@ function FinderPage() {
                 <div className="size-9 rounded-xl bg-amber-50 text-amber-700 grid place-items-center font-black text-xs">
                   BTU
                 </div>
-                <h3 className="font-extrabold text-sm text-slate-900">Thermal Output Calcs</h3>
+                <h3 className="font-extrabold text-sm text-slate-900">Heater BTU Output</h3>
                 <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                  <strong>BTU/hr = Gallons × 8.33 × Desired Temp Rise ÷ Hours</strong>. Ensures
-                  rapid recovery during cold nighttime ambient temperature drops.
+                  <strong>BTU/hr = (Gallons × 8.34 lbs/gal × ΔT°F ÷ Hours) × Climate Factor</strong>.
+                  Accounts for water thermal mass and ambient surface heat loss during initial
+                  recovery.
                 </p>
               </div>
 
@@ -978,11 +1274,102 @@ function FinderPage() {
                 <div className="size-9 rounded-xl bg-emerald-50 text-emerald-700 grid place-items-center font-black text-xs">
                   SQ FT
                 </div>
-                <h3 className="font-extrabold text-sm text-slate-900">Filtration Surface Area</h3>
+                <h3 className="font-extrabold text-sm text-slate-900">Filter Media Sizing</h3>
                 <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                  Calculated at 0.375 GPM/sq. ft. commercial design rate to minimize operating PSI,
-                  extend cartridge lifespan, and reduce backwashing.
+                  <strong>Filter Area = Design GPM ÷ Media Design Rate</strong> (0.375 GPM/ft²
+                  Cartridge, 1.5 GPM/ft² Commercial DE, 15 GPM/ft² High-Rate Sand) to prevent media
+                  channeling and excessive PSI.
                 </p>
+              </div>
+            </div>
+
+            {/* Preliminary Estimate vs Professional Engineering Disclaimer */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-amber-50/90 border border-amber-200 text-amber-950 space-y-2">
+              <div className="text-xs font-black uppercase tracking-wider text-amber-800">
+                Important Engineering & Code Compliance Notice
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed font-medium">
+                The calculations generated by this wizard provide{" "}
+                <strong>preliminary equipment sizing estimates</strong> based on industry-standard
+                hydraulic and thermal formulas (ANSI/APSP/ICC-15 pipe velocity guidelines and NSF/ANSI
+                50 filtration loading rates). They do not replace site-specific hydraulic plans
+                prepared by a licensed Professional Engineer (PE) or local health department code
+                requirements. Commercial, municipal, and public pools must verify VGB main drain
+                compliance, exact fitting loss schedules, and state health code turnover mandates
+                prior to installation.
+              </p>
+            </div>
+
+            {/* Educational Calculator Guides Links */}
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-black text-slate-900">
+                    Detailed Pool Equipment Sizing & Engineering Guides
+                  </h3>
+                  <p className="text-xs text-slate-500 font-medium">
+                    Explore step-by-step tutorials on GPM calculations, turnover rates, pump head
+                    curves, and heater sizing.
+                  </p>
+                </div>
+                <Link
+                  to="/guides"
+                  className="text-xs font-extrabold text-cyan-700 hover:underline inline-flex items-center gap-1"
+                >
+                  <span>View All Buying Guides</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <Link
+                  to="/blog/$slug"
+                  params={{ slug: "how-to-calculate-pool-pump-gpm" }}
+                  className="p-3.5 rounded-xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/80 hover:border-cyan-300 transition flex items-center justify-between font-bold text-slate-800"
+                >
+                  <span>How to Calculate Pool Pump GPM</span>
+                  <ArrowRight className="size-3.5 text-cyan-600 shrink-0" />
+                </Link>
+                <Link
+                  to="/blog/$slug"
+                  params={{ slug: "swimming-pool-turnover-rate-explained" }}
+                  className="p-3.5 rounded-xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/80 hover:border-cyan-300 transition flex items-center justify-between font-bold text-slate-800"
+                >
+                  <span>Swimming Pool Turnover Rate Explained</span>
+                  <ArrowRight className="size-3.5 text-cyan-600 shrink-0" />
+                </Link>
+                <Link
+                  to="/blog/$slug"
+                  params={{ slug: "commercial-pool-pump-sizing-guide" }}
+                  className="p-3.5 rounded-xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/80 hover:border-cyan-300 transition flex items-center justify-between font-bold text-slate-800"
+                >
+                  <span>Commercial Pool Pump Sizing Guide</span>
+                  <ArrowRight className="size-3.5 text-cyan-600 shrink-0" />
+                </Link>
+                <Link
+                  to="/guides/$guide"
+                  params={{ guide: "pool-pump-buying-guide" }}
+                  className="p-3.5 rounded-xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/80 hover:border-cyan-300 transition flex items-center justify-between font-bold text-slate-800"
+                >
+                  <span>Variable Speed Pump Buying Guide</span>
+                  <ArrowRight className="size-3.5 text-cyan-600 shrink-0" />
+                </Link>
+                <Link
+                  to="/guides/$guide"
+                  params={{ guide: "pool-heater-buying-guide" }}
+                  className="p-3.5 rounded-xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/80 hover:border-cyan-300 transition flex items-center justify-between font-bold text-slate-800"
+                >
+                  <span>Pool Heater BTU Sizing Guide</span>
+                  <ArrowRight className="size-3.5 text-cyan-600 shrink-0" />
+                </Link>
+                <Link
+                  to="/guides/$guide"
+                  params={{ guide: "pool-filter-buying-guide" }}
+                  className="p-3.5 rounded-xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-200/80 hover:border-cyan-300 transition flex items-center justify-between font-bold text-slate-800"
+                >
+                  <span>Cartridge vs Sand vs DE Filter Guide</span>
+                  <ArrowRight className="size-3.5 text-cyan-600 shrink-0" />
+                </Link>
               </div>
             </div>
           </div>

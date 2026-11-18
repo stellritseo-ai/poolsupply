@@ -64,11 +64,27 @@ fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap-pages.xml"), pagesXml);
 console.log(`Saved sitemap-pages.xml (${pages.length} URLs)`);
 
 // 2. Read catalog & generate categories and brands
+const SITEMAP_IDS_PATH = path.join(process.cwd(), "scripts/catalog-sitemap-ids.json");
 let products = [];
 try {
-  const rawData = fs.readFileSync(CATALOG_PATH, "utf-8");
-  products = JSON.parse(rawData);
-  console.log(`Loaded ${products.length} products`);
+  const productMap = new Map();
+  if (fs.existsSync(CATALOG_PATH)) {
+    const localData = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf-8"));
+    for (const p of localData) {
+      if (p && p.id) productMap.set(String(p.id), p);
+    }
+  }
+  if (fs.existsSync(SITEMAP_IDS_PATH)) {
+    const dbData = JSON.parse(fs.readFileSync(SITEMAP_IDS_PATH, "utf-8"));
+    for (const p of dbData) {
+      if (p && p.id) {
+        const existing = productMap.get(String(p.id));
+        productMap.set(String(p.id), existing ? { ...existing, ...p } : p);
+      }
+    }
+  }
+  products = Array.from(productMap.values());
+  console.log(`Loaded ${products.length} total canonical products for sitemap & Merchant Center generation`);
 } catch (err) {
   console.error("Failed to read catalog products:", err);
 }
@@ -103,10 +119,31 @@ products.forEach((p) => {
 });
 
 categories.add("all"); // Master catalog category
-// Parent category hubs linked from the main navigation (canonical slugs only)
-["pool-spa", "chemicals", "parts-hardware", "maintenance-cleaning", "safety-accessibility"].forEach(
-  (s) => categories.add(s),
-);
+// Parent category hubs linked from the main navigation + all 17 Phase 5 SEO Category Landing Pages
+[
+  "pool-spa",
+  "chemicals",
+  "parts-hardware",
+  "maintenance-cleaning",
+  "safety-accessibility",
+  "commercial-pool-pumps",
+  "variable-speed-pool-pumps",
+  "pool-pump-motors",
+  "pool-heaters",
+  "gas-pool-heaters",
+  "pool-heat-pumps",
+  "commercial-pool-filters",
+  "cartridge-pool-filters",
+  "de-pool-filters",
+  "pool-lights",
+  "led-pool-lights",
+  "pool-automation-systems",
+  "salt-chlorine-generators",
+  "robotic-pool-cleaners",
+  "pool-chemicals",
+  "pool-plumbing-and-parts",
+  "pool-safety-equipment",
+].forEach((s) => categories.add(s));
 
 const catBrandXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -270,3 +307,64 @@ const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
 
 fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), sitemapIndex);
 console.log("Master sitemap index generated successfully!");
+
+// 6. Generate Google Merchant Center RSS 2.0 XML Product Feed (Phase 10)
+const merchantEligibleProducts = products.filter((p) => {
+  const priceNum = Number(p.price || 0);
+  const hasValidImage =
+    p.img &&
+    typeof p.img === "string" &&
+    !p.img.toLowerCase().includes("commingsoon") &&
+    !p.img.toLowerCase().includes("comingsoon");
+  return p.id && p.name && priceNum > 0 && hasValidImage;
+});
+
+const merchantXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Pool Supply Wholesalers Product Feed</title>
+    <link>${BASE_URL}</link>
+    <description>Commercial and residential pool equipment, pumps, heaters, filters, automation, and genuine OEM replacement parts from Pool Supply Wholesalers.</description>
+${merchantEligibleProducts
+  .map((p) => {
+    const imgUrl = p.img.startsWith("http")
+      ? p.img
+      : `${BASE_URL}${p.img.startsWith("/") ? "" : "/"}${p.img}`;
+    const brandName = p.brand || "Pool Supply Wholesalers";
+    const mpn = p.sku || p.id;
+    const rawDesc =
+      p.description ||
+      `${p.name} (${brandName} ${mpn}) — Genuine ${p.category || "Pool Equipment"} available from Pool Supply Wholesalers.`;
+    const cleanDesc = String(rawDesc).replace(/\s+/g, " ").trim().slice(0, 4900);
+    const availability = Number(p.stock || 0) > 0 ? "in_stock" : "out_of_stock";
+    const gtinTag = p.gtin
+      ? `      <g:gtin>${escapeXml(p.gtin)}</g:gtin>\n      <g:identifier_exists>yes</g:identifier_exists>`
+      : `      <g:identifier_exists>no</g:identifier_exists>`;
+    return `    <item>
+      <g:id>${escapeXml(p.id)}</g:id>
+      <g:title>${escapeXml(`${p.name} - ${brandName} ${mpn}`.slice(0, 150))}</g:title>
+      <g:description>${escapeXml(cleanDesc)}</g:description>
+      <g:link>${BASE_URL}/products/${escapeXml(p.id)}</g:link>
+      <g:image_link>${escapeXml(imgUrl)}</g:image_link>
+      <g:brand>${escapeXml(brandName)}</g:brand>
+      <g:mpn>${escapeXml(mpn)}</g:mpn>
+${gtinTag}
+      <g:condition>new</g:condition>
+      <g:availability>${availability}</g:availability>
+      <g:price>${Number(p.price).toFixed(2)} USD</g:price>
+      <g:product_type>${escapeXml(p.category || "Pool & Spa Equipment")}</g:product_type>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:service>Standard Ground / LTL Freight</g:service>
+        <g:price>0.00 USD</g:price>
+      </g:shipping>
+    </item>`;
+  })
+  .join("\n")}
+  </channel>
+</rss>`;
+
+fs.writeFileSync(path.join(PUBLIC_DIR, "merchant-center-feed.xml"), merchantXml);
+console.log(
+  `Saved merchant-center-feed.xml (${merchantEligibleProducts.length} eligible products out of ${products.length}; ${products.length - merchantEligibleProducts.length} excluded due to placeholder image or $0 price)`,
+);

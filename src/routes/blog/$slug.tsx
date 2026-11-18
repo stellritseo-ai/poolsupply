@@ -416,7 +416,7 @@ function ArticlePage() {
           <div className="absolute inset-0 bg-[radial-gradient(#0891b2_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-900/40 pointer-events-none" />
 
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-xs font-semibold text-white/50 mb-6 flex-wrap">
               <Link to="/" className="hover:text-white/80 transition-colors">
@@ -495,8 +495,8 @@ function ArticlePage() {
 
         {/* ─── ARTICLE BODY ─── */}
         <section className="py-10 sm:py-14 bg-slate-50">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-[1fr_280px] gap-10 items-start">
+          <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+            <div className="grid lg:grid-cols-[1fr_320px] gap-8 items-start">
               {/* Article Content */}
               <article className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 {/* Featured Article Image */}
@@ -666,7 +666,7 @@ function ArticlePage() {
                       Equipment Sourced in This Guide
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl">
-                      Direct factory-authorized inventory available at wholesale trade pricing with same-day nationwide freight dispatch.
+                      Genuine OEM inventory available at wholesale pricing with nationwide parcel and LTL freight dispatch.
                     </p>
                   </div>
 

@@ -116,7 +116,8 @@ function ComparisonsIndexPage() {
             {COMPARISONS.map((comp) => (
               <Link
                 key={comp.slug}
-                to={`/comparisons/${comp.slug}`}
+                to="/comparisons/$comparison"
+                params={{ comparison: comp.slug }}
                 className="group flex flex-col sm:flex-row bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 hover:-translate-y-1"
               >
                 <div className="p-8 flex flex-col justify-center flex-1">

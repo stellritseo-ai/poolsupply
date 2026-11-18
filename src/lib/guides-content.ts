@@ -320,5 +320,10 @@ export const BUYING_GUIDES: GuideContent[] = [
 ];
 
 export function getGuideBySlug(slug: string): GuideContent | undefined {
-  return BUYING_GUIDES.find((g) => g.slug === slug);
+  const aliases: Record<string, string> = {
+    "pool-heater-sizing-guide": "pool-heater-buying-guide",
+    "pool-filter-comparison-guide": "pool-filter-buying-guide",
+  };
+  const resolved = aliases[slug] || slug;
+  return BUYING_GUIDES.find((g) => g.slug === resolved);
 }

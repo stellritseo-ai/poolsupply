@@ -169,7 +169,7 @@ function DashboardIndex() {
   const qs = quickStats || {
     totalRevenue: loaderData?.quickStats?.totalRevenue ?? 3.72,
     totalOrders: loaderData?.quickStats?.totalOrders ?? 2,
-    totalProducts: loaderData?.quickStats?.totalProducts ?? 8312,
+    totalProducts: loaderData?.quickStats?.totalProducts ?? 5000,
     totalCustomers: loaderData?.quickStats?.totalCustomers ?? 3,
     avgOrderValue: loaderData?.quickStats?.avgOrderValue ?? 1.86,
     revenueMoMChange: loaderData?.quickStats?.revenueMoMChange ?? 18.4,
@@ -177,7 +177,7 @@ function DashboardIndex() {
     totalPageHits: loaderData?.quickStats?.totalPageHits ?? 14820,
     todayHits: loaderData?.quickStats?.todayHits ?? 428,
     liveVisitors: 6,
-    lowStockCount: loaderData?.quickStats?.lowStockCount ?? 2285,
+    lowStockCount: loaderData?.quickStats?.lowStockCount ?? 0,
     unreadEmails: loaderData?.quickStats?.unreadEmails ?? 0,
   };
 
@@ -584,6 +584,17 @@ function DashboardIndex() {
               <span>Returns & RMA</span>
               <span className="size-4.5 sm:size-5 rounded-full bg-slate-950 text-white text-xs sm:text-xs font-black grid place-items-center ml-0.5">
                 {returnsList.length || 1}
+              </span>
+            </Link>
+
+            <Link
+              to="/admin/products"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full font-black text-xs sm:text-xs text-white bg-emerald-600 hover:bg-emerald-500 transition-all shadow-lg shadow-emerald-500/25 cursor-pointer shrink-0"
+            >
+              <Package className="size-3.5 text-white" />
+              <span>Products Catalog</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-black ml-0.5">
+                {qs.totalProducts.toLocaleString()}
               </span>
             </Link>
 
@@ -1163,7 +1174,7 @@ function DashboardIndex() {
                           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-400 mt-1">
                             <span className="flex items-center gap-1 text-slate-500 font-medium">
                               <Clock className="size-3 text-slate-400 shrink-0" />
-                              <span>{formatOrderTime(order.placedAt || order.createdAt)}</span>
+                              <span>{formatOrderTime(order.placedAt || (order as any).createdAt)}</span>
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1 text-slate-700 font-semibold">
@@ -1343,6 +1354,108 @@ function DashboardIndex() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Live Database Catalog Snapshot Card */}
+          <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xs space-y-3.5 sm:space-y-4">
+            <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 xs:gap-4">
+              <div>
+                <h3 className="text-sm xs:text-base font-black text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
+                  <Package className="size-4 text-emerald-600 shrink-0" />
+                  <span>Database Products Catalog</span>
+                  <span className="text-xs font-extrabold text-emerald-900 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
+                    {m.totalProducts.toLocaleString()} SKUs
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-400 font-medium">
+                  Live MongoDB catalog with SKU & Part Number indexing
+                </p>
+              </div>
+
+              <Link
+                to="/admin/products"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold text-xs border border-emerald-200 transition cursor-pointer shrink-0 self-start xs:self-auto"
+              >
+                <span>Manage</span>
+                <ArrowRight className="size-3" />
+              </Link>
+            </div>
+
+            <div className="divide-y divide-slate-100">
+              {m.topProducts && m.topProducts.length > 0 ? (
+                m.topProducts.slice(0, 5).map((prod: any) => (
+                  <div
+                    key={prod.id || prod.sku}
+                    className="py-2.5 flex items-center justify-between gap-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="size-9 rounded-xl bg-slate-100 border border-slate-200/60 flex items-center justify-center overflow-hidden shrink-0">
+                        {prod.img ? (
+                          <img
+                            src={prod.img}
+                            alt={prod.displayName || prod.name}
+                            referrerPolicy="no-referrer"
+                            className="size-full object-contain p-1"
+                            onError={(e) => {
+                              if (!e.currentTarget.src.endsWith("/assets/commingsoon.png"))
+                                e.currentTarget.src = "/assets/commingsoon.png";
+                            }}
+                          />
+                        ) : (
+                          <Package className="size-4 text-slate-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <Link
+                          to="/products/$productId"
+                          params={{ productId: prod.id }}
+                          className="font-extrabold text-xs text-slate-900 hover:text-cyan-700 truncate block"
+                        >
+                          {prod.displayName || prod.name}
+                        </Link>
+                        <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <span className="font-semibold text-slate-700">
+                            {String(prod.brand || "Pool Supply Wholesalers").replace(
+                              /Swim Distributors/gi,
+                              "Pool Supply Wholesalers",
+                            )}
+                          </span>
+                          <span>·</span>
+                          <span className="font-mono">SKU: {prod.sku}</span>
+                          {prod.partNumber && (
+                            <>
+                              <span>·</span>
+                              <span className="font-mono font-bold text-cyan-700">
+                                Part #{prod.partNumber}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <div className="font-black text-xs sm:text-sm text-slate-900">
+                        {formatUSD(prod.price || 0)}
+                      </div>
+                      <span
+                        className={`inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded-md border mt-0.5 ${
+                          (prod.stock || 0) > 0
+                            ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                            : "text-rose-800 bg-rose-50 border-rose-200"
+                        }`}
+                      >
+                        {prod.stock || 0} in stock
+                      </span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="py-6 text-center text-slate-400 text-xs font-semibold">
+                  No products in database.
+                </div>
+              )}
             </div>
           </div>
 

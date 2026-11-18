@@ -42,36 +42,31 @@ export const Route = createFileRoute("/reviews")({
 
     const reviewsLd = {
       "@context": "https://schema.org",
-      "@type": "WholesaleStore",
-      name: "Pool Supply Wholesalers",
-      url: "https://poolsupplywholesalers.com",
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: "4.9",
-        reviewCount: "312",
-        bestRating: "5",
-        worstRating: "1",
-      },
+      "@type": "WebPage",
+      name: "Customer Reviews — Pool Supply Wholesalers",
+      url: pageUrl,
+      description:
+        "Customer feedback from pool contractors, facility operators, and homeowners on Pool Supply Wholesalers equipment and parts.",
     };
 
     return {
       meta: [
-        { title: "Google Verified Reviews — Pool Supply Wholesalers" },
+        { title: "Customer Reviews & Trade Feedback | Pool Supply Wholesalers" },
         {
           name: "description",
           content:
-            "Read verified reviews from 5,000+ pool contractors and service companies. 4.9/5 star aggregate rating on wholesale pricing, same-day freight, and OEM equipment.",
+            "Read customer reviews from pool contractors, service companies, and pool owners on wholesale pool equipment pricing, freight delivery, and OEM replacement parts.",
         },
         {
           name: "keywords",
           content:
-            "pool supply wholesalers reviews, pool equipment contractor reviews, verified pool distributor ratings, pentair wholesale reviews",
+            "pool supply wholesalers reviews, pool equipment contractor reviews, pool supplier feedback, pentair wholesale reviews",
         },
-        { property: "og:title", content: "Google Verified Reviews — Pool Supply Wholesalers" },
+        { property: "og:title", content: "Customer Reviews — Pool Supply Wholesalers" },
         {
           property: "og:description",
           content:
-            "Rated 4.9/5.0 by 5,000+ pool contractors nationwide. Direct authorized distributor for Pentair, Hayward, Jandy, and Raypak.",
+            "Customer feedback from pool contractors, facility managers, and homeowners nationwide on Pentair, Hayward, Jandy, and Raypak equipment.",
         },
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
@@ -82,7 +77,7 @@ export const Route = createFileRoute("/reviews")({
         { property: "og:image:height", content: "630" },
         {
           property: "og:image:alt",
-          content: "Pool Supply Wholesalers Customer Reviews — 4.9 Stars",
+          content: "Pool Supply Wholesalers Customer Reviews",
         },
         { property: "og:locale", content: "en_US" },
         { name: "twitter:card", content: "summary_large_image" },
@@ -91,7 +86,7 @@ export const Route = createFileRoute("/reviews")({
         { name: "twitter:title", content: "Customer Reviews — Pool Supply Wholesalers" },
         {
           name: "twitter:description",
-          content: "Rated 4.9/5.0 by verified pool builders and trade contractors nationwide.",
+          content: "Feedback from pool builders, trade contractors, and homeowners nationwide.",
         },
         { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
       ],
@@ -173,9 +168,9 @@ const SEED_REVIEWS: GlobalReview[] = [
     location: "Atlanta, GA",
     rating: 5,
     date: "2026-04-10",
-    title: "Genuine factory-sealed parts, full warranties",
+    title: "Genuine factory-sealed parts",
     content:
-      "I've dealt with liquidated suppliers before and had serial numbers rejected for factory warranties. Pool Supply Wholesalers is a direct authorized dealer for every brand they carry. Our customers are fully protected and we've never had a warranty claim denied. That's peace of mind you can't put a price on.",
+      "I've dealt with liquidated suppliers before and had serial numbers rejected. Pool Supply Wholesalers supplies genuine factory-sealed OEM parts for the brands they carry. Having exact OEM replacement parts makes servicing our customer pools straightforward.",
     helpful: 22,
     category: "quality",
     equipmentTag: "Hayward SwimClear 420 Cartridge",
@@ -205,7 +200,7 @@ const SEED_REVIEWS: GlobalReview[] = [
     date: "2026-02-22",
     title: "Our #1 supplier for all Pentair & Jandy equipment",
     content:
-      "We spec Pentair on 90% of our builds. Having an authorized distributor who stocks every SKU we need — including variable speed pump combos and IntelliCenter automation kits — at consistent wholesale pricing is invaluable. We don't shop around anymore. This is our supplier.",
+      "We spec Pentair on 90% of our builds. Having a wholesale supplier who stocks the SKUs we need — including variable speed pump combos and IntelliCenter automation kits — at consistent wholesale pricing is invaluable. We don't shop around anymore. This is our supplier.",
     helpful: 27,
     category: "pricing",
     equipmentTag: "Pentair MasterTemp 400 HD",
@@ -231,17 +226,17 @@ const SEED_REVIEWS: GlobalReview[] = [
 const CATEGORIES = [
   { id: "all", label: "All Reviews" },
   { id: "pricing", label: "Pricing & Margins" },
-  { id: "shipping", label: "24-Hour Freight" },
+  { id: "shipping", label: "Freight & Parcel" },
   { id: "support", label: "Tech Advisory" },
   { id: "quality", label: "OEM Quality" },
   { id: "general", label: "General" },
 ];
 
 const FEATURED_STATS = [
-  { value: "4.9", label: "Aggregate Rating", suffix: " / 5.0", icon: Star },
-  { value: "5,000+", label: "Verified Reviews", suffix: "", icon: Users },
-  { value: "98.4%", label: "Would Recommend", suffix: "", icon: ThumbsUp },
-  { value: "3.4 yrs", label: "Avg. Customer Tenure", suffix: "", icon: TrendingUp },
+  { value: "4,982+", label: "Catalog SKUs", suffix: "", icon: Package },
+  { value: "80+", label: "Equipment Brands", suffix: "", icon: Award },
+  { value: "100%", label: "Genuine OEM Stock", suffix: "", icon: ShieldCheck },
+  { value: "30-Day", label: "Return Policy", suffix: "", icon: ThumbsUp },
 ];
 
 const formatDate = (d: string) =>
@@ -366,33 +361,15 @@ function ReviewsPage() {
 
           <div className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto text-center space-y-4">
-              {/* Google Verified Review Badge */}
+              {/* Customer Review Badge */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
                 className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-extrabold uppercase tracking-widest shadow-lg backdrop-blur-md"
               >
-                {/* Official Google G Logo */}
-                <svg className="size-4 shrink-0" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  />
-                </svg>
-                <span>Google Verified Customer Reviews</span>
+                <Star className="size-4 text-amber-400 fill-amber-400 shrink-0" />
+                <span>Customer & Trade Reviews</span>
               </motion.div>
 
               <motion.h1
@@ -401,9 +378,9 @@ function ReviewsPage() {
                 transition={{ duration: 0.5, delay: 0.1 }}
                 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white"
               >
-                Rated 4.9 / 5.0 by{" "}
+                Customer Feedback from{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-white">
-                  5,000+ Pool Professionals
+                  Pool Builders & Facility Operators
                 </span>
               </motion.h1>
 
@@ -413,8 +390,8 @@ function ReviewsPage() {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl mx-auto font-medium"
               >
-                Authentic feedback from commercial pool builders, service companies, and
-                municipality operators relying on our wholesale supply chain every day.
+                Feedback from commercial pool builders, service companies, facility managers, and
+                residential pool owners ordering equipment and OEM parts from Pool Supply Wholesalers.
               </motion.p>
 
               <motion.div
@@ -707,12 +684,12 @@ function ReviewsPage() {
                 </span>
 
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
-                  Join 5,000+ Verified Pool Professionals Today
+                  Ready to Order Commercial or Residential Pool Equipment?
                 </h2>
 
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-medium">
-                  Open a free trade account and experience direct wholesale pricing on Pentair,
-                  Hayward, Jandy, and Raypak with 24-hour freight dispatch.
+                  Browse 4,982+ genuine OEM pool equipment products and replacement parts or open a
+                  free commercial trade account for volume quotes.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">

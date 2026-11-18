@@ -49,7 +49,7 @@ export const Route = createFileRoute("/brands/$brand/$category")({
     if (!params?.brand || !params?.category) return { meta: [], links: [], scripts: [] };
     const brandName = getBrandName(params.brand);
     const categoryName = getCategoryName(params.category);
-    const title = `${brandName} ${categoryName} Wholesale | Authorized Distributor Trade Pricing`;
+    const title = `${brandName} ${categoryName} Wholesale | Pool Supply Wholesalers`;
     const description = `Shop authentic commercial & residential ${brandName} ${categoryName.toLowerCase()} at direct contractor wholesale pricing. Fast nationwide shipping on ${brandName} from US distribution hubs.`;
     const pageUrl = `https://poolsupplywholesalers.com/brands/${params.brand}/${params.category}`;
 
@@ -122,7 +122,7 @@ export const Route = createFileRoute("/brands/$brand/$category")({
         { name: "description", content: description },
         {
           name: "keywords",
-          content: `${brandName} ${categoryName}, buy ${brandName} ${categoryName} wholesale, ${brandName} commercial pool equipment, authorized ${brandName} dealer`,
+          content: `${brandName} ${categoryName}, buy ${brandName} ${categoryName} wholesale, ${brandName} commercial pool equipment`,
         },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
@@ -423,7 +423,7 @@ function BrandCategoryPage() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div>
                 <span className="text-xs sm:text-xs uppercase tracking-[0.25em] text-[oklch(0.50_0.14_232)] font-bold">
-                  Authorized {brandName} Line
+                  {brandName} Line
                 </span>
                 <h1 className="mt-1.5 text-3xl sm:text-4xl md:text-5xl font-black tracking-tight">
                   {brandName} {categoryName}
@@ -636,7 +636,7 @@ function BrandCategoryPage() {
           <div className="mt-16 pt-10 border-t border-slate-200">
             <div className="max-w-3xl mb-8">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold uppercase tracking-wider mb-2">
-                <ShieldCheck className="size-3.5 text-cyan-600" /> Authorized Technical Guidance
+                <ShieldCheck className="size-3.5 text-cyan-600" /> Technical Guidance
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                 Frequently Asked Questions About {brandName} {categoryName}

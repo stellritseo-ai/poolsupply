@@ -97,7 +97,7 @@ export function SystemSettings() {
   const [storeProfile, setStoreProfile] = useState({
     name: "Pool Supply Wholesalers",
     tagline: "Commercial Grade Pool Equipment & Supplies",
-    supportEmail: "support@poolsupplywholesalers.com",
+    supportEmail: "sales@psws.us",
     phone: "(802) 265-0320",
     address: "742 Evergreen Terrace, Suite 100, Phoenix, AZ 85001",
     supportHours: "Mon - Fri: 7:00 AM - 6:00 PM MST",
@@ -127,7 +127,7 @@ export function SystemSettings() {
     secure: true,
     user: "jitenksony@gmail.com",
     fromName: "Pool Supply Wholesalers Desk",
-    fromEmail: "orders@poolsupplywholesalers.com",
+    fromEmail: "sales@psws.us",
     adminAlertEmail: "jitenksony@gmail.com, pswelio@yahoo.com",
   });
   const [analyticsConfig, setAnalyticsConfig] = useState({
@@ -2753,7 +2753,7 @@ export function SystemSettings() {
                     type="email"
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder="e.g. jiten@poolsupplywholesalers.com"
+                    placeholder="e.g. sales@psws.us"
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition"
                   />
                 </div>

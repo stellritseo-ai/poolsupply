@@ -298,7 +298,7 @@ function ReturnsManagerPage() {
   </div>
 
   <div class="footer">
-    <div>Pool Supply Wholesalers · RMA Support: sales@poolsupplywholesalers.com</div>
+    <div>Pool Supply Wholesalers · RMA Support: sales@psws.us</div>
     <div>Printed: ${new Date().toLocaleString()}</div>
   </div>
 

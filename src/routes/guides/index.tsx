@@ -118,7 +118,8 @@ function GuidesIndexPage() {
             {BUYING_GUIDES.map((guide) => (
               <Link
                 key={guide.slug}
-                to={`/guides/${guide.slug}`}
+                to="/guides/$guide"
+                params={{ guide: guide.slug }}
                 className="group flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 hover:-translate-y-1"
               >
                 <div className="p-8 flex flex-col h-full">

@@ -16,13 +16,14 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { ProductCard } from "@/components/site/ProductCard";
+import { getBrandProfile, brandSlug, titleCaseSlug } from "@/lib/brand-content";
 
 export const Route = createFileRoute("/brands/$brand")({
   head: ({ params } = {} as any) => {
     if (!params?.brand) return { meta: [], links: [], scripts: [] };
     const brandName = getBrandName(params.brand);
-    const title = `${brandName} Pool Equipment Wholesale | Authorized Distributor`;
-    const description = `Shop authentic ${brandName} pool pumps, gas heaters, cartridge filters, and automation systems at direct contractor wholesale pricing. Fast shipping nationwide from Pool Supply Wholesalers.`;
+    const title = `${brandName} Pool Equipment & Replacement Parts | Pool Supply Wholesalers`;
+    const description = `Shop ${brandName} pool equipment and replacement parts at wholesale pricing from Pool Supply Wholesalers. Browse available models, compare specifications and order with free nationwide shipping.`;
     const brandUrl = `https://poolsupplywholesalers.com/brands/${params.brand}`;
 
     const breadcrumbLd = {
@@ -50,7 +51,7 @@ export const Route = createFileRoute("/brands/$brand")({
       "@type": "Brand",
       name: brandName,
       url: brandUrl,
-      description: `Authorized commercial distributor of genuine ${brandName} pool equipment and replacement parts.`,
+      description: getBrandOverview(params.brand),
     };
 
     const faqs = getBrandFaqs(brandName);
@@ -86,7 +87,7 @@ export const Route = createFileRoute("/brands/$brand")({
         { name: "description", content: description },
         {
           name: "keywords",
-          content: `${brandName} pool equipment USA, buy ${brandName} wholesale USA, ${brandName} pool supplies United States, authorized ${brandName} distributor USA, commercial pool equipment trade pricing`,
+          content: `${brandName} pool equipment USA, buy ${brandName} wholesale USA, ${brandName} pool supplies United States, ${brandName} replacement parts, commercial pool equipment trade pricing`,
         },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
@@ -121,54 +122,39 @@ export const Route = createFileRoute("/brands/$brand")({
 });
 
 function getBrandName(slug: string): string {
-  switch (slug.toLowerCase()) {
-    case "pentair":
-      return "Pentair";
-    case "hayward":
-      return "Hayward";
-    case "jandy":
-      return "Jandy";
-    default:
-      return slug.charAt(0).toUpperCase() + slug.slice(1);
-  }
+  return getBrandProfile(slug)?.name || titleCaseSlug(slug);
 }
 
 function getBrandOverview(brand: string): string {
-  switch (brand.toLowerCase()) {
-    case "pentair":
-      return "Pentair is an industry leader in smart, sustainable water solutions. Known for the high efficiency of their IntelliFlo variable speed pumps and advanced IntelliCenter automation, Pentair equipment is the choice of pool professionals worldwide.";
-    case "hayward":
-      return "For over 80 years, Hayward has been helping pool owners enjoy the pleasures of pool ownership by manufacturing cutting-edge, technologically advanced pool equipment, including Universal H-Series heaters and ColorLogic LED lights.";
-    case "jandy":
-      return "Jandy professional-grade equipment is engineered to exceed expectations. With a full line of pumps, filters, heaters, lights, and heat pumps, Jandy products offer superior durability and are built to withstand the toughest pool environments.";
-    default:
-      return "Authorized dealer of high-performance pool equipment. Engineered for long-term durability and efficiency.";
-  }
+  const profile = getBrandProfile(brand);
+  if (profile) return profile.overview;
+  return `Pool Supply Wholesalers lists ${getBrandName(brand)} pool equipment and parts currently in our catalog. Match the manufacturer model or part number before ordering.`;
 }
 
 function getBrandFaqs(brandName: string) {
   return [
     {
-      q: `Is Pool Supply Wholesalers an authorized distributor for ${brandName}?`,
-      a: `Yes. Pool Supply Wholesalers is a direct commercial wholesale distributor supplying authentic, factory-sealed ${brandName} pool equipment, replacement parts, and accessories with full manufacturer warranty authorization.`
+      q: `Is Pool Supply Wholesalers an authorized ${brandName} dealer?`,
+      a: `Pool Supply Wholesalers is an independent pool equipment seller. We do not claim manufacturer endorsement or authorized-dealer status on this page. Brand names are trademarks of their respective owners. For warranty questions on a specific model, consult the manufacturer's published warranty terms.`,
     },
     {
-      q: `Does ${brandName} pool equipment come with factory warranty coverage?`,
-      a: `All new ${brandName} products purchased through Pool Supply Wholesalers are 100% genuine and qualify for complete factory warranty coverage when installed in accordance with manufacturer specifications and local codes.`
+      q: `How do I find the right ${brandName} replacement part?`,
+      a: `Start with the manufacturer part or model number printed on the original component or shown in the exploded parts diagram for your exact equipment model. Dimensions alone are often not enough to confirm fit. If you are unsure, contact us at sales@psws.us or +1 (802) 265-0320 with your model and serial number.`,
     },
     {
-      q: `How fast does ${brandName} equipment ship?`,
-      a: `Most in-stock ${brandName} pumps, filters, heaters, and accessories ship same-day or within 24 business hours from our strategically located US distribution hubs in Tennessee, Florida, Texas, and California.`
+      q: `Does ${brandName} equipment ship for free?`,
+      a: `Yes. Orders placed through our website qualify for free nationwide shipping in the continental United States. In-stock orders placed before 2:00 PM Central on business days are processed the same day.`,
     },
     {
-      q: `Do you offer trade and contractor discounts on ${brandName} products?`,
-      a: `Yes. Licensed pool contractors, builders, service professionals, and commercial facility operators qualify for direct wholesale trade pricing, tier discounts, and dedicated account support.`
-    }
+      q: `Can commercial accounts order ${brandName} products in volume?`,
+      a: `Yes. Contractors, service companies and facility managers can request volume quotes, tax-exempt purchasing and Net-30 terms (subject to approval) through our commercial desk.`,
+    },
   ];
 }
 
 function BrandPage() {
   const { brand } = useParams({ from: "/brands/$brand" });
+  const profile = getBrandProfile(brand);
   const brandName = getBrandName(brand);
   const overview = getBrandOverview(brand);
   const { add } = useCart();
@@ -195,17 +181,18 @@ function BrandPage() {
   // Get products matching this brand
   const filteredProducts = useMemo(() => {
     // Filter matching brand
-    let items = dbProducts.filter((p) => p.brand.toLowerCase() === brandName.toLowerCase());
+    let items = dbProducts.filter((p) => brandSlug(p.brand) === brandSlug(brand));
 
     // Search query filter
     if (searchQuery.trim() !== "") {
       const terms = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
       items = items.filter((p) => {
-        const name = (p.name || "").toLowerCase();
+        const name = (`${p.displayName || ""} ${p.name || ""}`).toLowerCase();
         const sku = (p.sku || "").toLowerCase();
+        const partNumber = (p.partNumber || "").toLowerCase();
         const category = (p.category || "").toLowerCase();
         const description = (p.description || "").toLowerCase();
-        const fullText = `${name} ${sku} ${category} ${description}`;
+        const fullText = `${name} ${sku} ${partNumber} ${category} ${description}`;
         return terms.every((term) => fullText.includes(term));
       });
     }
@@ -226,7 +213,7 @@ function BrandPage() {
       if (sortBy === "price-desc") return b.price - a.price;
       return b.rating - a.rating; // default or rating-desc
     });
-  }, [dbProducts, brandName, sortBy, selectedCategories, inStockOnly, searchQuery]);
+  }, [dbProducts, brand, sortBy, selectedCategories, inStockOnly, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const paginatedProducts = useMemo(() => {
@@ -244,10 +231,10 @@ function BrandPage() {
   // Extract all categories in this brand for filtering options
   const brandCategories = useMemo(() => {
     const all = dbProducts
-      .filter((p) => p.brand.toLowerCase() === brandName.toLowerCase())
+      .filter((p) => brandSlug(p.brand) === brandSlug(brand))
       .map((p) => p.category);
     return Array.from(new Set(all));
-  }, [dbProducts, brandName]);
+  }, [dbProducts, brand]);
 
   const toggleCategory = (cat: string) => {
     const lower = cat.toLowerCase();
@@ -265,43 +252,44 @@ function BrandPage() {
         <section className="bg-gradient-to-b from-surface to-background border-b border-border/50 py-8 md:py-10 mb-6 md:mb-8">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-              <span className="text-xs sm:text-xs uppercase tracking-[0.25em] text-[oklch(0.50_0.14_232)] font-bold">
-                Authorized Brand Dealer
-              </span>
-              <h1 className="mt-1.5 text-3xl sm:text-4xl md:text-5xl font-black tracking-tight">
-                {brandName} Equipment
-              </h1>
-              <p className="brand-overview mt-2 text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed font-medium">
-                {overview}
-              </p>
-            </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-xs sm:text-xs uppercase tracking-[0.25em] text-[oklch(0.50_0.14_232)] font-bold">
+                  Manufacturer Brand Page
+                </span>
+                <h1 className="mt-1.5 text-3xl sm:text-4xl md:text-5xl font-black tracking-tight">
+                  {brandName} Pool Equipment & Parts
+                </h1>
+                <p className="brand-overview mt-2 text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed font-medium">
+                  {overview}
+                </p>
+              </div>
 
-            {/* Top Right Search Bar */}
-            <div className="w-full md:w-[440px] lg:w-[480px] shrink-0">
-              <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder={`Search ${brandName} products...`}
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full pl-10 pr-9 h-11 border border-slate-200 bg-white shadow-2xs rounded-2xl text-xs sm:text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 transition-all"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => {
-                      setSearchQuery("");
+              {/* Top Right Search Bar */}
+              <div className="w-full md:w-[380px] lg:w-[440px] shrink-0">
+                <div className="relative">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder={`Search ${brandName} products...`}
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
                       setPage(1);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
-                  >
-                    Clear
-                  </button>
-                )}
+                    className="w-full pl-10 pr-9 h-11 border border-slate-200 bg-white shadow-2xs rounded-2xl text-xs sm:text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 transition-all"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => {
+                        setSearchQuery("");
+                        setPage(1);
+                      }}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -311,7 +299,7 @@ function BrandPage() {
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
                   Browse {brandName} Equipment Lines:
                 </div>
-                <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                <div className="flex flex-wrap items-center gap-2">
                   {brandCategories.map((cat) => {
                     const catSlug = cat
                       .toLowerCase()
@@ -320,7 +308,7 @@ function BrandPage() {
                       .replace(/[^a-z0-9-]/g, "");
                     const count = dbProducts.filter(
                       (p) =>
-                        p.brand.toLowerCase() === brandName.toLowerCase() &&
+                        brandSlug(p.brand) === brandSlug(brand) &&
                         p.category.toLowerCase() === cat.toLowerCase(),
                     ).length;
 
@@ -342,8 +330,7 @@ function BrandPage() {
               </div>
             )}
           </div>
-        </div>
-      </section>
+        </section>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid lg:grid-cols-[240px_1fr] gap-8 items-start">
@@ -546,18 +533,142 @@ function BrandPage() {
         </div>
       </main>
 
-      {/* Brand FAQs & Authorized Dealer Section */}
+      {/* Manufacturer profile: product lines, documentation, warranty, replacement parts, guides */}
+      {profile && (
+        <section className="border-t border-slate-200 bg-white py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <div>
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                  {brandName} Product Lines We List
+                </h2>
+                <p className="text-sm text-slate-600 mt-2">
+                  Model-series names below are commonly associated with {brandName}. Availability
+                  changes — use the product grid above for current items, and always confirm the
+                  exact model number before ordering.
+                </p>
+                <div className="mt-4 overflow-hidden border border-slate-200 rounded-2xl">
+                  <table className="w-full text-left text-sm">
+                    <caption className="sr-only">{brandName} product categories and model series</caption>
+                    <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                      <tr>
+                        <th scope="col" className="px-4 py-3">Category</th>
+                        <th scope="col" className="px-4 py-3">Model series</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {profile.productLines.map((line) => (
+                        <tr key={line.category} className="border-t border-slate-100">
+                          <th scope="row" className="px-4 py-3 font-bold text-slate-900">{line.category}</th>
+                          <td className="px-4 py-3 text-slate-700">{line.series.join(", ")}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-xl font-black text-slate-900 tracking-tight">
+                  Finding {brandName} Replacement Parts
+                </h2>
+                <ul className="mt-3 space-y-2 text-sm text-slate-700 list-disc pl-5">
+                  {profile.replacementPartTips.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h2 className="text-xl font-black text-slate-900 tracking-tight">
+                  Shop {brandName} by Category
+                </h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {profile.categories.map((c) => (
+                    <Link
+                      key={c}
+                      to="/shop/$category"
+                      params={{ category: c }}
+                      className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-cyan-500 hover:text-cyan-700 text-xs font-bold text-slate-700 transition-colors"
+                    >
+                      {c.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <aside className="space-y-5">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <h2 className="text-base font-extrabold text-slate-900">Technical documentation</h2>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Installation manuals, parts diagrams and specification sheets are published by the
+                  manufacturer for each model.
+                </p>
+                {profile.officialSite ? (
+                  <a
+                    href={profile.officialSite}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="mt-3 inline-flex text-xs font-bold text-cyan-700 hover:underline"
+                  >
+                    {brandName} official website ↗
+                  </a>
+                ) : (
+                  <p className="mt-3 text-xs text-slate-500">
+                    Consult the manual packaged with your equipment or the manufacturer's website.
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <h2 className="text-base font-extrabold text-slate-900">Warranty information</h2>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Warranty length and conditions vary by model and installation type and are set by
+                  the manufacturer. We do not restate warranty terms here — review the
+                  manufacturer's published warranty for your exact model before purchase.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <h2 className="text-base font-extrabold text-slate-900">{brandName} buying guides</h2>
+                <ul className="mt-2 space-y-1.5 text-xs font-bold text-cyan-700">
+                  {profile.guides.map((g) => (
+                    <li key={g.to}>
+                      <Link to={g.to as any} className="hover:underline">
+                        {g.label}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link to="/finder" className="hover:underline">
+                      Equipment Sizing Wizard
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Pool Supply Wholesalers is an independent seller. {brandName} and related marks are
+                trademarks of their respective owners; their use here does not imply endorsement.
+              </p>
+            </aside>
+          </div>
+        </section>
+      )}
+
+      {/* Brand resources, guides, warranty notes and FAQs */}
       <section className="border-t border-slate-200 bg-slate-50/70 py-16">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold uppercase tracking-wider mb-3">
-              <ShieldCheck className="size-3.5 text-cyan-600" /> Authorized Commercial Distributor
+              <ShieldCheck className="size-3.5 text-cyan-600" /> Brand FAQs
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Frequently Asked Questions About {brandName}
             </h2>
             <p className="text-sm text-slate-600 mt-2">
-              Everything you need to know about purchasing genuine {brandName} pool supplies with factory warranty protection.
+              Answers about ordering {brandName} equipment and replacement parts from Pool Supply Wholesalers.
             </p>
           </div>
 

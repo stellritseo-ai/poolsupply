@@ -53,7 +53,7 @@ export const Route = createFileRoute("/contact")({
         "@type": "WholesaleStore",
         name: "Pool Supply Wholesalers",
         telephone: "+1-802-265-0320",
-        email: "sales@poolsupplywholesalers.com",
+        email: "sales@psws.us",
         address: {
           "@type": "PostalAddress",
           streetAddress: "412 Ezell Pike",
@@ -82,7 +82,7 @@ export const Route = createFileRoute("/contact")({
         {
           property: "og:description",
           content:
-            "Direct support for pool contractors, builders, and service companies. Call (802) 265-0320 or email sales@poolsupplywholesalers.com.",
+            "Direct support for pool contractors, builders, and service companies. Call (802) 265-0320 or email sales@psws.us.",
         },
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
@@ -163,9 +163,9 @@ const CONTACT_CHANNELS = [
   {
     icon: Mail,
     title: "Wholesale Sales Desk",
-    value: "sales@poolsupplywholesalers.com",
+    value: "sales@psws.us",
     sub: "Send job specs, blueprints, or PO requests",
-    href: "mailto:sales@poolsupplywholesalers.com",
+    href: "mailto:sales@psws.us",
   },
   {
     icon: Clock,
@@ -663,7 +663,7 @@ function ContactPage() {
 
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-medium">
                   Instant trade registration with zero account setup fees. Unlock wholesale trade
-                  pricing on over 8,000+ factory SKUs.
+                  pricing on over 4,982+ factory SKUs.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -680,7 +680,7 @@ function ContactPage() {
                     params={{ category: "all" }}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs sm:text-sm backdrop-blur-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
                   >
-                    <span>Browse 8,000+ SKUs</span>
+                    <span>Browse 4,982+ SKUs</span>
                   </Link>
                 </div>
               </div>

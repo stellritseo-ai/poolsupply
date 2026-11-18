@@ -50,8 +50,8 @@ export function CTA() {
             </h2>
 
             <p className="text-slate-300 text-xs sm:text-sm max-w-xl leading-relaxed font-medium mx-auto lg:mx-0">
-              Unlock direct tier-1 wholesale pricing on Pentair, Hayward, Jandy, and Raypak. Speak
-              with a certified pool specialist or browse 8,000+ commercial SKUs.
+              Unlock direct wholesale pricing on Pentair, Hayward, Jandy, and Raypak. Speak
+              with a pool equipment specialist or browse 4,982+ commercial and residential SKUs.
             </p>
 
             {/* CTA Buttons */}
@@ -111,10 +111,10 @@ export function CTA() {
               </div>
               <div className="min-w-0">
                 <div className="text-xs sm:text-sm font-extrabold text-white">
-                  100% Authorized OEM Distributor
+                  100% Genuine OEM Inventory
                 </div>
                 <div className="text-xs text-slate-400 mt-0.5">
-                  Full factory serial verification and warranty
+                  Factory-new equipment and OEM replacement parts
                 </div>
               </div>
             </div>

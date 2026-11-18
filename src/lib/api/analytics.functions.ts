@@ -58,7 +58,7 @@ export const getQuickDashboardStatsDb = createServerFn({ method: "POST" }).handl
     const defaults: QuickDashboardStats = {
       totalRevenue: 3.72,
       totalOrders: 2,
-      totalProducts: 8312,
+      totalProducts: 5000,
       totalCustomers: 3,
       avgOrderValue: 1.86,
       revenueMoMChange: 18.4,
@@ -66,7 +66,7 @@ export const getQuickDashboardStatsDb = createServerFn({ method: "POST" }).handl
       totalPageHits: 14820,
       todayHits: 428,
       liveVisitors: 6,
-      lowStockCount: 2285,
+      lowStockCount: 0,
       unreadEmails: 0,
     };
 
@@ -123,7 +123,7 @@ export const getQuickDashboardStatsDb = createServerFn({ method: "POST" }).handl
           totalRevenue:
             totalOrders > 0 ? Math.round(totalRevenue * 100) / 100 : defaults.totalRevenue,
           totalOrders: totalOrders > 0 ? totalOrders : defaults.totalOrders,
-          totalProducts: totalProducts > 0 ? totalProducts : 8312,
+          totalProducts,
           totalCustomers: totalCustomers > 0 ? totalCustomers : 3,
           avgOrderValue: totalOrders > 0 ? avgOrderValue : defaults.avgOrderValue,
           revenueMoMChange,
@@ -131,7 +131,7 @@ export const getQuickDashboardStatsDb = createServerFn({ method: "POST" }).handl
           totalPageHits,
           todayHits,
           liveVisitors: 6,
-          lowStockCount: lowStockCount > 0 ? lowStockCount : 2285,
+          lowStockCount,
           unreadEmails: emailsCount,
         },
       };
@@ -152,8 +152,8 @@ export const getFullDashboardMetricsDb = createServerFn({ method: "POST" }).hand
       totalOrders: 2,
       ordersMoMChange: 12.5,
       avgOrderValue: 1.86,
-      totalProducts: 8312,
-      lowStockCount: 2285,
+      totalProducts: 5000,
+      lowStockCount: 0,
       totalCustomers: 3,
       totalPageHits: 14820,
       todayHits: 428,
@@ -231,8 +231,13 @@ export const getFullDashboardMetricsDb = createServerFn({ method: "POST" }).hand
             {
               projection: {
                 name: 1,
+                displayName: 1,
                 sku: 1,
+                partNumber: 1,
                 brand: 1,
+                category: 1,
+                parentCategory: 1,
+                subCategory: 1,
                 price: 1,
                 stock: 1,
                 img: 1,
@@ -363,8 +368,8 @@ export const getFullDashboardMetricsDb = createServerFn({ method: "POST" }).hand
         totalOrders: totalOrdersCount,
         ordersMoMChange: Math.abs(ordersMoMChange),
         avgOrderValue: avgOrder,
-        totalProducts: totalProductsCount > 0 ? totalProductsCount : 8312,
-        lowStockCount: lowStockCount > 0 ? lowStockCount : 2285,
+        totalProducts: totalProductsCount,
+        lowStockCount,
         totalCustomers: totalCustomersCount > 0 ? totalCustomersCount : 3,
         totalPageHits: dbHitsSum,
         todayHits: dbTodayHits,

@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useProductsQuery, Product } from "@/lib/products";
 import { getProductsDb } from "@/lib/api/products.functions";
-import catalogProducts from "@/lib/catalog-products.json";
 import { Loader2, ArrowRight, Sparkles, Bot, Waves, Flame, Lightbulb } from "lucide-react";
 import { ProductCard } from "./ProductCard";
 
@@ -56,48 +55,16 @@ export function BestSellers() {
   const { data: dbProducts = [], isLoading } = useProductsQuery();
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
 
-  // Merge loaded products with local catalog for instant hydration, guaranteeing increased sale prices
+  // Use only live database products (no localhost fallback)
   const allPoolProducts = useMemo(() => {
-    const list = [
-      ...curatedDbProducts,
-      ...(dbProducts.length > 0 ? dbProducts : (catalogProducts as any[])),
-    ];
     const map = new Map<string, Product>();
 
-    const normalizeWithSalePrice = (p: any): Product => {
-      const rawPrice = Number(p.price) || 0;
-      const rawSale =
-        p.salePrice != null && Number(p.salePrice) > 0
-          ? Number(p.salePrice)
-          : p.msrp && Number(p.msrp) > rawPrice
-            ? Number(p.msrp)
-            : Math.round(rawPrice * 1.25 * 100) / 100;
-
-      const higherMsrp =
-        p.msrp && Number(p.msrp) > rawSale ? Number(p.msrp) : Math.round(rawSale * 1.2 * 100) / 100;
-
-      return {
-        ...p,
-        wholesalePrice: rawPrice,
-        price: rawSale,
-        salePrice: rawSale,
-        msrp: higherMsrp,
-      };
-    };
-
-    // 1. Live curated DB products take first priority
     curatedDbProducts.forEach((p) => {
-      if (p.id) map.set(p.id, normalizeWithSalePrice(p));
+      if (p.id) map.set(p.id, p);
     });
 
-    // 2. General DB products
     dbProducts.forEach((p) => {
-      if (p.id && !map.has(p.id)) map.set(p.id, normalizeWithSalePrice(p));
-    });
-
-    // 3. Fallback catalog products
-    (catalogProducts as any[]).forEach((p) => {
-      if (p.id && !map.has(p.id)) map.set(p.id, normalizeWithSalePrice(p));
+      if (p.id && !map.has(p.id)) map.set(p.id, p);
     });
 
     return Array.from(map.values());

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import commingSoonImg from "@/assets/commingsoon.png";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
@@ -34,6 +34,7 @@ import {
   DollarSign,
   SlidersHorizontal,
   Star,
+  ExternalLink,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import * as XLSX from "xlsx";
@@ -76,7 +77,9 @@ const CATEGORIES = [
   "Deck Products",
   "Maintenance",
   "Plaster",
+  "Ladders and Rails",
   "Ladders & Rails",
+  "Search Catalog",
   "Pool Pumps",
   "Pool Heaters",
   "Pool Lights",
@@ -319,6 +322,7 @@ export function parseJSONRows(rows: any[]): Product[] {
 
   const parsed: Product[] = [];
   const timestamp = Date.now();
+  const seenSlugs = new Map<string, number>();
 
   rows.forEach((row, i) => {
     if (!row || typeof row !== "object") return;
@@ -335,23 +339,38 @@ export function parseJSONRows(rows: any[]): Product[] {
       return "";
     };
 
-    const rowName = getVal([
-      "display name",
-      "displayname",
-      "name",
-      "title",
-      "product name",
-      "product",
-    ]);
-    const rowDispName = getVal(["display name", "displayname", "public name"]);
-    const pName = rowDispName || rowName;
+    const rowName =
+      String(row["Name"] ?? "").trim() ||
+      getVal(["product name", "title", "name", "product"]);
+    const rowDispName =
+      String(row["Display Name"] ?? "").trim() ||
+      getVal(["display name", "displayname", "public name"]);
+    const pName = rowName || rowDispName;
 
     if (!pName || pName.toLowerCase() === "name" || pName.toLowerCase() === "display name") return;
 
-    const pCat = getVal(["category", "cat", "parent category"]) || "Pool & Spa";
-    const pSubCat = getVal(["sub category", "subcategory", "sub-category"]) || "Pool Pumps";
-    const pBrand = getVal(["manufacturer", "brand", "make", "mfr"]) || "Pentair";
-    const pSku = getVal(["sku", "code", "part number"]) || `SKU-${timestamp}-${i + 1}`;
+    const pCat =
+      String(row["Category"] ?? "").trim() ||
+      getVal(["category", "cat", "parent category"]) ||
+      "Pool & Spa";
+    const pSubCat =
+      String(row["Sub Category"] ?? "").trim() ||
+      getVal(["sub category", "subcategory", "sub-category"]) ||
+      "Pool Pumps";
+    const rawBrand =
+      String(row["Manufacturer"] ?? "").trim() ||
+      getVal(["manufacturer", "brand", "make", "mfr"]) ||
+      "Pool Supply Wholesalers";
+    const pBrand = /^swim distributors$/i.test(rawBrand)
+      ? "Pool Supply Wholesalers"
+      : rawBrand.replace(/Swim Distributors/gi, "Pool Supply Wholesalers");
+    const pSku =
+      String(row["SKU"] ?? "").trim() ||
+      getVal(["sku", "code"]) ||
+      `SKU-${timestamp}-${i + 1}`;
+    const pPartNumber =
+      String(row["Part Number"] ?? "").trim() ||
+      getVal(["part number", "partnumber", "mpn"]);
 
     const priceRaw = getVal(["price", "wholesale", "cost"]);
     const pPrice = priceRaw
@@ -424,8 +443,17 @@ export function parseJSONRows(rows: any[]): Product[] {
       });
     }
 
+    if (pPartNumber) {
+      specsMap["Part Number"] = pPartNumber;
+    }
+
+    const baseSlug = pSku.toLowerCase().replace(/[^a-z0-9]/g, "-");
+    const prevCount = seenSlugs.get(baseSlug) || 0;
+    seenSlugs.set(baseSlug, prevCount + 1);
+    const rowId = prevCount === 0 ? `p-${baseSlug}` : `p-${baseSlug}-${prevCount + 1}`;
+
     parsed.push({
-      id: `p-${pSku.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${timestamp}-${i + 1}`,
+      id: rowId,
       name: pName,
       displayName: rowDispName || pName,
       brand: pBrand,
@@ -434,10 +462,11 @@ export function parseJSONRows(rows: any[]): Product[] {
       subCategory: pSubCat,
       price: pPrice,
       salePrice: pSalePrice,
-      msrp: pPrice,
+      msrp: Math.round(pPrice * 1.25 * 100) / 100,
       rating: 5.0,
       img: pImg || commingSoonImg,
       sku: pSku,
+      partNumber: pPartNumber,
       stock: pStock,
       productSize: pProductSize,
       details: pDetails,
@@ -470,6 +499,7 @@ export function formatProductToExcelRow(p: Product) {
     Name: p.name || "",
     "Display Name": p.displayName || p.name || "",
     SKU: p.sku || "",
+    "Part Number": p.partNumber || p.specs?.["Part Number"] || "",
     Price: Number(p.price) || 0,
     "Sale Price": p.salePrice != null && p.salePrice > 0 ? Number(p.salePrice) : "",
     "Qty Available": Number(p.stock) || 0,
@@ -588,8 +618,9 @@ function ProductsManager() {
 
   // Bulk Price Adjuster State
   const [priceAdjustModalOpen, setPriceAdjustModalOpen] = useState(false);
-  const [adjustScope, setAdjustScope] = useState<"all" | "category" | "selected">("all");
+  const [adjustScope, setAdjustScope] = useState<"all" | "category" | "size" | "selected">("all");
   const [adjustCategory, setAdjustCategory] = useState(CATEGORIES[0] || "Pool Pumps");
+  const [adjustSize, setAdjustSize] = useState<"Small" | "Medium" | "Large" | string>("Small");
   const [adjustMode, setAdjustMode] = useState<
     "percent_increase" | "percent_decrease" | "fixed_increase" | "fixed_decrease"
   >("percent_increase");
@@ -627,11 +658,37 @@ function ProductsManager() {
 
   const totalBulkCount = Math.max(bulkPoolProducts.length, totalProducts);
 
+  // Counts for scope selector
+  const sizeProductsCount = useMemo(() => {
+    const target = adjustSize.trim().toLowerCase();
+    return bulkPoolProducts.filter((p) => {
+      const pSize = (p.productSize || "").trim().toLowerCase();
+      return pSize === target || pSize.includes(target);
+    }).length;
+  }, [bulkPoolProducts, adjustSize]);
+
+  const categoryProductsCount = useMemo(() => {
+    const target = adjustCategory.toLowerCase();
+    return bulkPoolProducts.filter(
+      (p) =>
+        (p.category || "").toLowerCase() === target ||
+        (p.parentCategory || "").toLowerCase() === target ||
+        (p.subCategory || "").toLowerCase() === target,
+    ).length;
+  }, [bulkPoolProducts, adjustCategory]);
+
   // Affected products for bulk price adjust
   const affectedProducts = useMemo(() => {
     if (adjustScope === "selected") {
       const selectedSet = new Set(selectedIds);
       return bulkPoolProducts.filter((p) => selectedSet.has(p.id));
+    }
+    if (adjustScope === "size") {
+      const target = adjustSize.trim().toLowerCase();
+      return bulkPoolProducts.filter((p) => {
+        const pSize = (p.productSize || "").trim().toLowerCase();
+        return pSize === target || pSize.includes(target);
+      });
     }
     if (adjustScope === "category") {
       const target = adjustCategory.toLowerCase();
@@ -643,7 +700,7 @@ function ProductsManager() {
       );
     }
     return bulkPoolProducts;
-  }, [bulkPoolProducts, adjustScope, adjustCategory, selectedIds]);
+  }, [bulkPoolProducts, adjustScope, adjustCategory, adjustSize, selectedIds]);
 
   // Preview updated price for a single product (exact math)
   const calculateAdjustedPrices = (p: Product) => {
@@ -687,6 +744,7 @@ function ProductsManager() {
         data: {
           scope: adjustScope,
           category: adjustScope === "category" ? adjustCategory : undefined,
+          productSize: adjustScope === "size" ? adjustSize : undefined,
           selectedIds: adjustScope === "selected" ? selectedIds : undefined,
           mode: adjustMode,
           value: adjustValue,
@@ -705,7 +763,11 @@ function ProductsManager() {
         let isAffected = false;
         if (adjustScope === "all") isAffected = true;
         else if (adjustScope === "selected") isAffected = selectedIds.includes(p.id);
-        else if (adjustScope === "category") {
+        else if (adjustScope === "size") {
+          const target = adjustSize.trim().toLowerCase();
+          const pSize = (p.productSize || "").trim().toLowerCase();
+          isAffected = pSize === target || pSize.includes(target);
+        } else if (adjustScope === "category") {
           const target = adjustCategory.toLowerCase();
           isAffected =
             (p.category || "").toLowerCase() === target ||
@@ -728,6 +790,15 @@ function ProductsManager() {
       queryClient.invalidateQueries({ queryKey: ["all_products"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
 
+      const targetLabel =
+        adjustScope === "size"
+          ? `${adjustSize} Size`
+          : adjustScope === "category"
+            ? `${adjustCategory}`
+            : adjustScope === "selected"
+              ? "Selected"
+              : "Catalog";
+
       const desc =
         adjustMode === "percent_increase"
           ? `+${adjustValue}%`
@@ -738,7 +809,7 @@ function ProductsManager() {
               : `-$${adjustValue}`;
 
       triggerToast(
-        `🎉 Sale price adjustment (${desc}) applied to all ${count.toLocaleString()} products!`,
+        `🎉 Sale price adjustment (${desc}) applied to all ${count.toLocaleString()} ${targetLabel} products!`,
       );
       setPriceAdjustModalOpen(false);
     } catch (err: any) {
@@ -768,17 +839,18 @@ function ProductsManager() {
   // Notification State
   const [toast, setToast] = useState("");
 
-  // Form Fields State for all Schema Attributes
-  const [parentCategory, setParentCategory] = useState("Pool & Spa");
-  const [subCategory, setSubCategory] = useState("Pool Pumps");
+  // Form Fields State for all Schema Attributes (matching extracted_products_catalog.xlsx)
+  const [parentCategory, setParentCategory] = useState("POOL & SPA");
+  const [subCategory, setSubCategory] = useState("Automation");
   const [brand, setBrand] = useState("Pentair");
   const [name, setName] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [sku, setSku] = useState("");
+  const [partNumber, setPartNumber] = useState("");
   const [price, setPrice] = useState(299.99);
   const [salePrice, setSalePrice] = useState<number | "">("");
   const [stock, setStock] = useState(25);
-  const [productSize, setProductSize] = useState("");
+  const [productSize, setProductSize] = useState("Medium");
   const [details, setDetails] = useState("");
   const [img, setImg] = useState("");
   const [seoKeywords, setSeoKeywords] = useState("");
@@ -1142,21 +1214,22 @@ function ProductsManager() {
 
   const openAddModal = () => {
     setEditingProduct(null);
-    setParentCategory("Pool & Spa");
-    setSubCategory("Pool Pumps");
+    setParentCategory("POOL & SPA");
+    setSubCategory("Automation");
     setBrand("Pentair");
     setName("");
     setDisplayName("");
     setSku("");
+    setPartNumber("");
     setPrice(299.99);
     setSalePrice("");
     setStock(25);
-    setProductSize("");
+    setProductSize("Medium");
     setDetails("");
     setImg("");
     setSeoKeywords("");
     setDescription("");
-    setSpecifications("Warranty: 2 Years Limited; Volts: 115V/230V");
+    setSpecifications("Brand: Pentair; Product Type: Pool equipment; Warranty: 2 Years Limited");
     setReview1("");
     setReview2("");
     setFormOpen(true);
@@ -1164,26 +1237,30 @@ function ProductsManager() {
 
   const openEditModal = (p: Product) => {
     setEditingProduct(p);
-    setParentCategory(p.parentCategory || "Pool & Spa");
-    setSubCategory(p.subCategory || p.category || "Pool Pumps");
+    setParentCategory(p.parentCategory || "POOL & SPA");
+    setSubCategory(p.subCategory || p.category || "Automation");
     setBrand(p.brand || "Pentair");
     setName(p.name || "");
     setDisplayName(p.displayName || p.name || "");
     setSku(p.sku || "");
+    setPartNumber(p.partNumber || p.specs?.["Part Number"] || "");
     setPrice(p.price || 0);
     setSalePrice(p.salePrice ?? "");
-    setStock(p.stock || 0);
-    setProductSize(p.productSize || "");
+    setStock(p.stock ?? 0);
+    setProductSize(p.productSize || "Medium");
     setDetails(p.details || "");
     setImg(p.img || "");
     setSeoKeywords(p.seoKeywords || "");
     setDescription(p.description || "");
 
-    const specStr = p.specs
-      ? Object.entries(p.specs)
-          .map(([k, v]) => `${k}: ${v}`)
-          .join("; ")
-      : "";
+    const specStr =
+      p.rawSpecifications ||
+      (p.specs
+        ? Object.entries(p.specs)
+            .filter(([k, v]) => Boolean(k) && Boolean(v))
+            .map(([k, v]) => `${k}: ${v}`)
+            .join("; ")
+        : "");
     setSpecifications(specStr);
 
     setReview1(p.reviews && p.reviews[0] ? p.reviews[0].content : "");
@@ -1203,7 +1280,7 @@ function ProductsManager() {
 
     try {
       // Parse specifications string into key-value map
-      const specsMap: Record<string, string> = { Warranty: "2 Years Limited Warranty" };
+      const specsMap: Record<string, string> = {};
       if (specifications.trim()) {
         const parts = specifications.split(/;|\||\n/);
         parts.forEach((part) => {
@@ -1217,119 +1294,126 @@ function ProductsManager() {
           }
         });
       }
+      if (partNumber.trim()) {
+        specsMap["Part Number"] = partNumber.trim();
+      }
+      if (sku.trim() && !specsMap["SKU"]) {
+        specsMap["SKU"] = sku.trim();
+      }
+
+      const idSlug = sku.trim().toLowerCase().replace(/[^a-z0-9]/g, "-");
 
       // Construct 5-star customer reviews
       const reviewsArr: Review[] = [];
       if (review1.trim()) {
         reviewsArr.push({
-          id: `rev-${Date.now()}-1`,
-          author: "Verified Commercial Buyer",
+          id: `rev-1-${idSlug}`,
+          author: editingProduct?.reviews?.[0]?.author || "Verified Trade Pro",
           rating: 5,
-          date: "Recently Verified",
-          title: "Top Quality Equipment",
+          date: editingProduct?.reviews?.[0]?.date || "Verified Purchase",
+          title: editingProduct?.reviews?.[0]?.title || "Commercial & Service Pro Fitment",
           content: review1.trim(),
         });
       }
       if (review2.trim()) {
         reviewsArr.push({
-          id: `rev-${Date.now()}-2`,
-          author: "Verified Trade Pro",
+          id: `rev-2-${idSlug}`,
+          author: editingProduct?.reviews?.[1]?.author || "Verified Pool Owner",
           rating: 5,
-          date: "Recently Verified",
-          title: "Highly Recommended",
+          date: editingProduct?.reviews?.[1]?.date || "Verified Purchase",
+          title: editingProduct?.reviews?.[1]?.title || "Direct OEM Replacement",
           content: review2.trim(),
         });
       }
 
       const finalImg = img.trim() !== "" ? img.trim() : commingSoonImg;
-      const finalName = displayName.trim() || name.trim();
-      const finalCat = subCategory.trim() || parentCategory.trim() || "Pool Pumps";
+      const finalCatalogName = name.trim();
+      const finalDisplayName = displayName.trim() || finalCatalogName;
+      const finalCat = subCategory.trim() || parentCategory.trim() || "Automation";
       const finalDesc =
         description.trim() ||
-        `Commercial grade ${brand.trim()} ${finalName} engineered for heavy-duty pool filtration, heating, and wholesale commercial applications.`;
+        `${finalDisplayName} (${partNumber.trim() ? `Part #${partNumber.trim()}` : `SKU ${sku.trim()}`}) supplied for commercial and residential swimming pool systems.`;
       const finalSalePrice =
         salePrice !== "" && salePrice !== undefined && Number(salePrice) > 0
           ? Number(salePrice)
           : undefined;
+      const basePrice = Number(price) || 0;
 
       if (editingProduct) {
         const updatedProduct: Product = {
           ...editingProduct,
-          name: finalName,
-          displayName: displayName.trim() || name.trim(),
+          name: finalCatalogName,
+          displayName: finalDisplayName,
           brand: brand.trim(),
           category: finalCat,
           parentCategory: parentCategory.trim(),
           subCategory: subCategory.trim(),
-          price: Number(price) || 0,
+          price: basePrice,
           salePrice: finalSalePrice,
-          msrp: Number(price) || 0,
+          msrp: Math.round(basePrice * 1.25 * 100) / 100,
           sku: sku.trim(),
+          partNumber: partNumber.trim(),
           stock: Number(stock) || 0,
-          productSize: productSize.trim(),
-          details: details.trim() || `${brand.trim()} commercial grade equipment`,
+          productSize: productSize.trim() || "Medium",
+          details: details.trim(),
           description: finalDesc,
-          seoKeywords: seoKeywords.trim() || `${brand.trim()}, pool supplies, commercial wholesale`,
+          seoKeywords: seoKeywords.trim(),
+          rawSpecifications: specifications.trim(),
           img: finalImg,
-          specs: specsMap,
-          reviews: reviewsArr.length > 0 ? reviewsArr : editingProduct.reviews || [],
-        };
-
-        const updated = productsList.map((p) => (p.id === editingProduct.id ? updatedProduct : p));
-        syncLocalProducts(updated);
-        queryClient.setQueryData(["admin_all_products"], updated);
-        queryClient.setQueryData(["products"], updated);
-
-        const res = await saveProductDb({ data: { product: updatedProduct } });
-        if (res.success) {
-          triggerToast(`Product '${finalName}' updated successfully.`);
-        } else {
-          triggerToast(`Product saved locally (DB notice: ${res.error || "offline"})`);
-        }
-
-        invalidateProductsCache(queryClient);
-        queryClient.invalidateQueries({ queryKey: ["admin_all_products"] });
-        queryClient.invalidateQueries({ queryKey: ["all_products"] });
-      } else {
-        const newId = `p-${sku.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${Date.now()}`;
-        const newProduct: Product = {
-          id: newId,
-          name: finalName,
-          displayName: displayName.trim() || name.trim(),
-          brand: brand.trim(),
-          category: finalCat,
-          parentCategory: parentCategory.trim(),
-          subCategory: subCategory.trim(),
-          price: Number(price) || 0,
-          salePrice: finalSalePrice,
-          msrp: Number(price) || 0,
-          rating: 5.0,
-          img: finalImg,
-          sku: sku.trim(),
-          stock: Number(stock) || 0,
-          productSize: productSize.trim(),
-          details: details.trim() || `${brand.trim()} commercial grade equipment`,
-          description: finalDesc,
-          seoKeywords: seoKeywords.trim() || `${brand.trim()}, pool supplies, commercial wholesale`,
           specs: specsMap,
           reviews: reviewsArr,
         };
 
-        const updated = [newProduct, ...productsList];
-        syncLocalProducts(updated);
-        queryClient.setQueryData(["admin_all_products"], updated);
-        queryClient.setQueryData(["products"], updated);
-
-        const res = await saveProductDb({ data: { product: newProduct } });
+        const res = await saveProductDb({ data: { product: updatedProduct } });
         if (res.success) {
-          triggerToast(`🎉 Product '${finalName}' added to catalog successfully!`);
+          triggerToast(`Product '${finalDisplayName}' updated in database!`);
         } else {
-          triggerToast(`Product added locally (DB notice: ${res.error || "offline"})`);
+          triggerToast(`Error updating product in DB: ${res.error || "Unknown error"}`);
         }
 
         invalidateProductsCache(queryClient);
         queryClient.invalidateQueries({ queryKey: ["admin_all_products"] });
-        queryClient.invalidateQueries({ queryKey: ["all_products"] });
+        queryClient.invalidateQueries({ queryKey: ["product-detail", editingProduct.id] });
+        queryClient.invalidateQueries({ queryKey: ["quick_dashboard_stats"] });
+        queryClient.invalidateQueries({ queryKey: ["full_dashboard_metrics"] });
+      } else {
+        const newId = `p-${idSlug}`;
+        const newProduct: Product = {
+          id: newId,
+          name: finalCatalogName,
+          displayName: finalDisplayName,
+          brand: brand.trim(),
+          category: finalCat,
+          parentCategory: parentCategory.trim(),
+          subCategory: subCategory.trim(),
+          price: basePrice,
+          salePrice: finalSalePrice,
+          msrp: Math.round(basePrice * 1.25 * 100) / 100,
+          rating: 5.0,
+          img: finalImg,
+          sku: sku.trim(),
+          partNumber: partNumber.trim(),
+          stock: Number(stock) || 0,
+          productSize: productSize.trim() || "Medium",
+          details: details.trim(),
+          description: finalDesc,
+          seoKeywords: seoKeywords.trim(),
+          rawSpecifications: specifications.trim(),
+          specs: specsMap,
+          reviews: reviewsArr,
+        };
+
+        const res = await saveProductDb({ data: { product: newProduct } });
+        if (res.success) {
+          triggerToast(`🎉 Product '${finalDisplayName}' saved to database!`);
+        } else {
+          triggerToast(`Error saving product to DB: ${res.error || "Unknown error"}`);
+        }
+
+        invalidateProductsCache(queryClient);
+        queryClient.invalidateQueries({ queryKey: ["admin_all_products"] });
+        queryClient.invalidateQueries({ queryKey: ["quick_dashboard_stats"] });
+        queryClient.invalidateQueries({ queryKey: ["full_dashboard_metrics"] });
       }
 
       setFormOpen(false);
@@ -1466,7 +1550,7 @@ function ProductsManager() {
           <Search className="absolute left-3 top-3 sm:top-3.5 size-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by SKU, brand, or name..."
+            placeholder="Search by SKU, Part Number, Manufacturer, or Display Name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 h-10 sm:h-11 border border-slate-200 bg-slate-50 rounded-xl text-xs focus:outline-none focus:border-primary focus:bg-white transition-all"
@@ -1478,20 +1562,12 @@ function ProductsManager() {
           onChange={(e) => setSelectedCategory(e.target.value)}
           className="h-10 sm:h-11 px-3 border border-slate-200 bg-slate-50 rounded-xl text-xs font-bold focus:outline-none focus:border-primary focus:bg-white cursor-pointer"
         >
-          <option value="all">All Categories ({productsList.length})</option>
-          {dynamicCategories.map((cat) => {
-            const count = productsList.filter(
-              (p) =>
-                (p.category || "").toLowerCase() === cat.toLowerCase() ||
-                (p.parentCategory || "").toLowerCase() === cat.toLowerCase() ||
-                (p.subCategory || "").toLowerCase() === cat.toLowerCase(),
-            ).length;
-            return (
-              <option key={cat} value={cat}>
-                {cat} ({count})
-              </option>
-            );
-          })}
+          <option value="all">All Categories ({totalProducts.toLocaleString()})</option>
+          {dynamicCategories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -1572,13 +1648,23 @@ function ProductsManager() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-xs text-slate-900 truncate capitalize">
-                        {p.name}
+                      <div className="font-bold text-xs text-slate-900 truncate">
+                        {p.displayName || p.name}
                       </div>
                       <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-slate-600">{p.brand}</span>
+                        <span className="font-semibold text-slate-600">
+                          {p.brand?.replace(/Swim Distributors/gi, "Pool Supply Wholesalers")}
+                        </span>
                         <span>•</span>
                         <span className="font-mono text-slate-700">SKU: {p.sku}</span>
+                        {(p.partNumber || p.specs?.["Part Number"]) && (
+                          <>
+                            <span>•</span>
+                            <span className="font-mono font-bold text-cyan-700">
+                              Part #: {p.partNumber || p.specs?.["Part Number"]}
+                            </span>
+                          </>
+                        )}
                         {p.productSize && (
                           <>
                             <span>•</span>
@@ -1681,13 +1767,14 @@ function ProductsManager() {
                   />
                 </th>
                 <th className="p-4 font-bold">Image</th>
-                <th className="p-4 font-bold">Product Name</th>
+                <th className="p-4 font-bold">Display Name / Manufacturer</th>
                 <th className="p-4 font-bold">SKU</th>
+                <th className="p-4 font-bold">Part Number</th>
                 <th className="p-4 font-bold">Category</th>
                 <th className="p-4 font-bold text-center">Size</th>
                 <th className="p-4 font-bold text-right">Price</th>
                 <th className="p-4 font-bold text-right">Sale Price</th>
-                <th className="p-4 font-bold text-center">Stock</th>
+                <th className="p-4 font-bold text-center">Qty Available</th>
                 <th className="p-4 font-bold text-center">Actions</th>
               </tr>
             </thead>
@@ -1696,6 +1783,7 @@ function ProductsManager() {
                 paginatedProducts.map((p) => {
                   const isLow = p.stock < 10;
                   const isSelected = selectedIds.includes(p.id);
+                  const partNum = p.partNumber || p.specs?.["Part Number"] || "";
                   return (
                     <tr
                       key={p.id}
@@ -1714,7 +1802,7 @@ function ProductsManager() {
                           {p.img ? (
                             <img
                               src={p.img}
-                              alt={p.name}
+                              alt={p.displayName || p.name}
                               referrerPolicy="no-referrer"
                               className="size-full object-contain p-1"
                               onError={(e) => {
@@ -1728,13 +1816,29 @@ function ProductsManager() {
                         </div>
                       </td>
                       <td className="p-4 max-w-[280px]">
-                        <div className="font-bold text-slate-900 truncate capitalize">{p.name}</div>
-                        <div className="text-xs text-slate-400 mt-0.5">{p.brand}</div>
+                        <div className="font-bold text-slate-900 truncate">
+                          {p.displayName || p.name}
+                        </div>
+                        <div className="text-xs text-slate-400 mt-0.5 truncate">
+                          {p.brand?.replace(/Swim Distributors/gi, "Pool Supply Wholesalers")}
+                          {p.name && p.displayName && p.name !== p.displayName
+                            ? ` • ${p.name}`
+                            : ""}
+                        </div>
                       </td>
                       <td className="p-4 font-bold text-slate-800 font-mono">{p.sku}</td>
+                      <td className="p-4 font-bold font-mono text-cyan-700">
+                        {partNum ? (
+                          <span className="px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200/80 text-cyan-800">
+                            {partNum}
+                          </span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
                       <td className="p-4">
                         <span className="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-600">
-                          {p.category}
+                          {p.subCategory || p.category}
                         </span>
                       </td>
                       <td className="p-4 text-center">
@@ -1779,7 +1883,16 @@ function ProductsManager() {
                         </div>
                       </td>
                       <td className="p-4">
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <Link
+                            to="/products/$productId"
+                            params={{ productId: p.id }}
+                            target="_blank"
+                            className="size-8 rounded-lg hover:bg-slate-100 text-slate-600 grid place-items-center transition cursor-pointer"
+                            title="View Product Details Page"
+                          >
+                            <ExternalLink className="size-4" />
+                          </Link>
                           <button
                             onClick={() => openEditModal(p)}
                             className="size-8 rounded-lg hover:bg-slate-100 text-blue-600 grid place-items-center transition cursor-pointer"
@@ -1801,7 +1914,7 @@ function ProductsManager() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={10} className="text-center py-12 text-slate-400 font-semibold">
+                  <td colSpan={11} className="text-center py-12 text-slate-400 font-semibold">
                     No products matching search or filters.
                   </td>
                 </tr>
@@ -2073,6 +2186,12 @@ function ProductsManager() {
                         onChange={(e) => setParentCategory(e.target.value)}
                         className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:border-indigo-500 transition cursor-pointer"
                       >
+                        <option value="POOL & SPA">POOL & SPA</option>
+                        <option value="PARTS & HARDWARE">PARTS & HARDWARE</option>
+                        <option value="CHEMICALS">CHEMICALS</option>
+                        <option value="MAINTENANCE & CLEANING">MAINTENANCE & CLEANING</option>
+                        <option value="SAFETY & ACCESSIBILITY">SAFETY & ACCESSIBILITY</option>
+                        <option value="SHOP ALL">SHOP ALL</option>
                         <option value="Pool & Spa">Pool & Spa</option>
                         <option value="Parts & Hardware">Parts & Hardware</option>
                         <option value="Chemicals">Chemicals</option>
@@ -2114,46 +2233,59 @@ function ProductsManager() {
                   </div>
                 </div>
 
-                {/* Section 2: Product Titles & Identifiers */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* Section 2: Product Titles & Identifiers (Name, Display Name, SKU, Part Number) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="block">
                     <span className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                      System Name
+                      Name (Catalog / System Name)
                     </span>
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Pentair SuperFlo VS 1.5HP"
+                      placeholder="e.g. Powerflex Detachable Rope 150' w/tab"
                       className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-indigo-500 transition"
                     />
                   </label>
 
                   <label className="block">
                     <span className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                      Display Name (Public)
+                      Display Name (Public Title)
                     </span>
                     <input
                       type="text"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="e.g. SuperFlo VS Energy Efficient Pump"
+                      placeholder="e.g. Coverstar Powerflex Detachable Rope 150' with Tab"
                       className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-indigo-500 transition"
                     />
                   </label>
 
                   <label className="block">
                     <span className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                      SKU Code
+                      SKU
                     </span>
                     <input
                       type="text"
                       required
                       value={sku}
                       onChange={(e) => setSku(e.target.value)}
-                      placeholder="e.g. 011533"
+                      placeholder="e.g. CAC2062150"
                       className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-bold focus:outline-none focus:border-indigo-500 transition"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-cyan-700 mb-1">
+                      Part Number
+                    </span>
+                    <input
+                      type="text"
+                      value={partNumber}
+                      onChange={(e) => setPartNumber(e.target.value)}
+                      placeholder="e.g. CAC2062150 (optional if different or same as SKU)"
+                      className="w-full h-9 px-3 rounded-xl border border-cyan-200 bg-cyan-50/40 text-xs font-mono font-bold text-cyan-900 focus:outline-none focus:border-cyan-500 transition"
                     />
                   </label>
                 </div>
@@ -2219,6 +2351,9 @@ function ProductsManager() {
                       className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold focus:outline-none focus:border-indigo-500 transition"
                     />
                     <datalist id="product-size-datalist">
+                      <option value="Small" />
+                      <option value="Medium" />
+                      <option value="Large" />
                       <option value="Small Package" />
                       <option value="Medium Parcel" />
                       <option value="Medium Freight" />
@@ -2545,10 +2680,11 @@ function ProductsManager() {
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-1 xs:grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { id: "all", label: "All Products", count: totalBulkCount },
-                    { id: "category", label: "By Category", count: affectedProducts.length },
+                    { id: "size", label: "By Size", count: sizeProductsCount },
+                    { id: "category", label: "By Category", count: categoryProductsCount },
                     { id: "selected", label: "Selected Only", count: selectedIds.length },
                   ].map((s) => {
                     const active = adjustScope === s.id;
@@ -2561,20 +2697,63 @@ function ProductsManager() {
                         onClick={() => setAdjustScope(s.id as any)}
                         className={`p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer ${
                           active
-                            ? "border-indigo-600 bg-indigo-50 text-indigo-900 font-bold shadow-xs"
+                            ? "border-indigo-600 bg-indigo-50 text-indigo-900 font-bold shadow-xs ring-1 ring-indigo-500/30"
                             : disabled
                               ? "opacity-40 cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400"
                               : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium"
                         }`}
                       >
-                        <div className="text-xs font-bold">{s.label}</div>
-                        <div className="text-xs text-slate-400 mt-0.5">
+                        <div className="text-xs font-bold leading-tight">{s.label}</div>
+                        <div className="text-[11px] text-slate-400 mt-1">
                           {s.count.toLocaleString()} items
                         </div>
                       </button>
                     );
                   })}
                 </div>
+
+                {/* Product Size Selector when Size scope is active */}
+                {adjustScope === "size" && (
+                  <div className="pt-2 space-y-2">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Select Target Product Size:
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(["Small", "Medium", "Large"] as const).map((size) => {
+                        const target = size.toLowerCase();
+                        const count = bulkPoolProducts.filter((p) => {
+                          const pSize = (p.productSize || "").trim().toLowerCase();
+                          return pSize === target || pSize.includes(target);
+                        }).length;
+                        const isSelected = adjustSize.toLowerCase() === target;
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => setAdjustSize(size)}
+                            className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
+                              isSelected
+                                ? "border-indigo-600 bg-indigo-50 text-indigo-900 font-extrabold shadow-xs ring-2 ring-indigo-500/20"
+                                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold"
+                            }`}
+                          >
+                            <div className="text-xs sm:text-sm font-black flex items-center justify-center gap-1.5">
+                              <Package
+                                className={`size-3.5 ${isSelected ? "text-indigo-600" : "text-slate-400"}`}
+                              />
+                              <span>{size}</span>
+                            </div>
+                            <div
+                              className={`text-[11px] mt-0.5 ${isSelected ? "text-indigo-600 font-bold" : "text-slate-400"}`}
+                            >
+                              {count.toLocaleString()} products
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Category Dropdown when Category scope is active */}
                 {adjustScope === "category" && (
@@ -2755,9 +2934,14 @@ function ProductsManager() {
                               key={p.id}
                               className="flex flex-col xs:flex-row xs:items-center justify-between bg-white p-2.5 rounded-xl border border-indigo-100 gap-1.5 xs:gap-0"
                             >
-                              <div className="truncate font-semibold text-slate-700 max-w-[240px]">
-                                {p.name}{" "}
-                                <span className="text-xs text-slate-400">({p.sku})</span>
+                              <div className="truncate font-semibold text-slate-700 max-w-[240px] flex items-center gap-1.5">
+                                <span className="truncate">{p.name}</span>
+                                <span className="text-xs text-slate-400 shrink-0">({p.sku})</span>
+                                {p.productSize && (
+                                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+                                    {p.productSize}
+                                  </span>
+                                )}
                               </div>
                               <div className="text-left xs:text-right shrink-0">
                                 <span className="text-slate-400 text-xs mr-1.5 font-medium">

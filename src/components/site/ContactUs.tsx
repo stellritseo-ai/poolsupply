@@ -169,10 +169,10 @@ export function ContactUs() {
                   Email Sales & Specs
                 </h3>
                 <a
-                  href="mailto:sales@poolsupplywholesalers.com"
+                  href="mailto:sales@psws.us"
                   className="inline-block text-xs sm:text-xs font-black text-cyan-700 hover:text-cyan-800 hover:underline truncate max-w-full"
                 >
-                  sales@poolsupplywholesalers.com
+                  sales@psws.us
                 </a>
               </div>
             </div>

@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/components/site/cart-context";
+import { CompareProvider } from "@/components/site/compare-context";
 import { AuthProvider } from "@/components/site/auth-context";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { getGlobalSettings } from "@/lib/api/settings.functions";
@@ -117,11 +118,13 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportLovableError(error instanceof Error ? error : new Error(String(error)), {
+      boundary: "tanstack_root_error_component",
+    });
   }, [error]);
 
   return (
@@ -160,11 +163,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pool Supply Wholesalers — Wholesale Pool Supplies USA | Commercial Pool Equipment" },
+      { title: "Wholesale Pool Supplies & Commercial Pool Equipment | Pool Supply Wholesalers" },
       {
         name: "description",
         content:
-          "America's top wholesale distributor of commercial pool pumps, gas heaters, cartridge filters, salt chlorinators & automation. Buy wholesale pool supplies online with fast nationwide shipping across the USA.",
+          "Shop pool pumps, heaters, filters, automation systems, pool parts and professional equipment from leading manufacturers. Explore Pool Supply Wholesalers.",
       },
       {
         name: "keywords",
@@ -274,63 +277,20 @@ function RootShell({ children }: { children: ReactNode }) {
       "@context": "https://schema.org",
       "@type": ["Organization", "WholesaleStore", "Store"],
       name: "Pool Supply Wholesalers",
-      alternateName: ["Pool Supply Wholesalers LLC", "PSW Wholesale"],
+      alternateName: ["PSW", "Pool Supply Wholesalers Online"],
       url: "https://poolsupplywholesalers.com",
       logo: "https://poolsupplywholesalers.com/logo.png",
       image: "https://poolsupplywholesalers.com/about-hero.png",
       telephone: "+1-802-265-0320",
-      email: "sales@poolsupplywholesalers.com",
+      email: "sales@psws.us",
       priceRange: "$$",
       description:
-        "America's premier wholesale to retail distributor of commercial pool equipment, variable speed pumps, gas heaters, cartridge filters, and automation systems from Pentair, Hayward, Jandy, and Raypak.",
-      founder: [
-        {
-          "@type": "Person",
-          name: "Jonathan Elio Rodriguez",
-          jobTitle: "Co-Founder & Head of Commercial Aquatic Logistics",
-          description:
-            "Aquatics engineering specialist and supply chain director with over two decades of commercial pool construction, pump hydraulics, and contractor distribution leadership.",
-          knowsAbout: [
-            "Commercial Pool Hydraulics",
-            "DOE Dedicated Purpose Pool Pump (DPPP) Regulations",
-            "Variable Speed Pump Sizing & Efficiency",
-            "Commercial Aquatic Filtration & Water Sanitation",
-            "Warehouse Freight Logistics",
-          ],
-          worksFor: {
-            "@type": "Organization",
-            name: "Pool Supply Wholesalers",
-          },
-        },
-        {
-          "@type": "Person",
-          name: "David Elio Rodriguez",
-          jobTitle: "Co-Founder & Master Pool Construction Director",
-          description:
-            "Master pool contractor, hydronic heating engineer, and commercial equipment specialist with 25+ years overseeing luxury aquatic builds and municipal pool operations.",
-          knowsAbout: [
-            "Pool Heater Sizing & Thermal Dynamics",
-            "Commercial Automation Systems (Pentair IntelliCenter, Hayward OmniLogic)",
-            "Commercial Pool Construction & Plumbing Architecture",
-            "Salt Water Electrolysis Sanitization",
-          ],
-          worksFor: {
-            "@type": "Organization",
-            name: "Pool Supply Wholesalers",
-          },
-        },
-      ],
-      parentOrganization: {
-        "@type": "Organization",
-        name: "Pools By Elio",
-        description:
-          "Master pool construction and commercial aquatic contracting firm with 25+ years of industry leadership.",
-      },
+        "Wholesale and commercial pool equipment supplier offering pool pumps, gas heaters, heat pumps, cartridge and DE filters, automation systems, salt chlorine generators, and replacement parts from leading manufacturers.",
       contactPoint: {
         "@type": "ContactPoint",
         telephone: "+1-802-265-0320",
         contactType: "customer service",
-        email: "sales@poolsupplywholesalers.com",
+        email: "sales@psws.us",
         areaServed: "US",
         availableLanguage: "English",
       },
@@ -342,22 +302,20 @@ function RootShell({ children }: { children: ReactNode }) {
         postalCode: "37217",
         addressCountry: "US",
       },
-      areaServed: [
-        { "@type": "State", name: "Tennessee" },
-        { "@type": "State", name: "California" },
-        { "@type": "State", name: "Texas" },
-        { "@type": "State", name: "Florida" },
-        { "@type": "Country", name: "United States" },
-      ],
+      areaServed: {
+        "@type": "Country",
+        name: "United States",
+      },
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: "Wholesale to Retail Commercial Pool Equipment Catalog",
+        name: "Wholesale & Commercial Pool Equipment Catalog",
         itemListElement: [
-          { "@type": "OfferCatalog", name: "Wholesale & Retail Variable Speed Pool Pumps" },
-          { "@type": "OfferCatalog", name: "Commercial & Residential Gas Pool Heaters" },
-          { "@type": "OfferCatalog", name: "Cartridge & Sand Pool Filters Wholesale to Retail" },
-          { "@type": "OfferCatalog", name: "Salt Water Chlorinators at Wholesale Pricing" },
-          { "@type": "OfferCatalog", name: "Smart Commercial & Retail Pool Automation" },
+          { "@type": "OfferCatalog", name: "Commercial & Variable Speed Pool Pumps" },
+          { "@type": "OfferCatalog", name: "Gas Pool Heaters & Electric Heat Pumps" },
+          { "@type": "OfferCatalog", name: "Commercial, Cartridge & DE Pool Filters" },
+          { "@type": "OfferCatalog", name: "Salt Chlorine Generators & Replacement Cells" },
+          { "@type": "OfferCatalog", name: "Pool Automation Systems & Controls" },
+          { "@type": "OfferCatalog", name: "Pool Plumbing, Motors & Replacement Parts" },
         ],
       },
       sameAs: [
@@ -551,12 +509,14 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <CartProvider>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-          <CartDrawer />
-          <Toaster />
-          <FloatingChat />
-          <Analytics />
+          <CompareProvider>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+            <CartDrawer />
+            <Toaster />
+            <FloatingChat />
+            <Analytics />
+          </CompareProvider>
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>

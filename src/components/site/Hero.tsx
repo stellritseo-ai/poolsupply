@@ -14,40 +14,38 @@ import {
 import { Link } from "@tanstack/react-router";
 
 const features = [
-  { icon: Truck, label: "Same Day Shipping" },
-  { icon: Award, label: "100% Genuine Brands" },
-  { icon: Tag, label: "Wholesale Trade Pricing" },
-  { icon: Headphones, label: "Pro Tech Support" },
+  { icon: Truck, label: "Free Nationwide Shipping" },
+  { icon: Award, label: "Genuine OEM Brands" },
+  { icon: Tag, label: "Direct Wholesale Pricing" },
+  { icon: Headphones, label: "Equipment Sizing Support" },
 ];
 
 const stats = [
   {
-    value: "20+",
-    label: "Years Industry Leadership",
-    icon: Clock,
+    value: "4,982+",
+    label: "Catalog Equipment & Parts",
+    icon: PackageCheck,
     color: "text-cyan-400 bg-cyan-500/10 border-cyan-500/30",
   },
   {
-    value: "8,000+",
-    label: "Commercial Products",
-    icon: PackageCheck,
+    value: "80+",
+    label: "Pool Equipment Brands",
+    icon: Award,
     color: "text-blue-400 bg-blue-500/10 border-blue-500/30",
   },
   {
-    value: "50+",
-    label: "Authorized Brands",
-    icon: Award,
+    value: "Same-Day",
+    label: "Dispatch Before 2 PM CT",
+    icon: Clock,
     color: "text-amber-400 bg-amber-500/10 border-amber-500/30",
   },
   {
-    value: "5,000+",
-    label: "Verified Trade Buyers",
+    value: "Commercial",
+    label: "& Residential Supply",
     icon: Users,
     color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
   },
 ];
-
-const duplicatedStats = [...stats, ...stats, ...stats, ...stats];
 
 export function Hero() {
   return (
@@ -92,27 +90,30 @@ export function Hero() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
                 </span>
-                <span className="truncate">Trusted by 5,000+ certified pool professionals</span>
+                <span className="truncate">
+                  Direct Commercial & Residential Pool Equipment Distributor
+                </span>
               </span>
             </motion.div>
 
-            {/* Main Headline */}
+            {/* Main Headline — Single Clear H1 */}
             <motion.div
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
               className="space-y-3 sm:space-y-4"
             >
-              <h1 className="text-white tracking-tight leading-tight font-extrabold text-3xl sm:text-4xl lg:text-[42px]">
-                Premium Pool Equipment. Wholesale{" "}
+              <h1 className="text-white tracking-tight leading-tight font-extrabold text-3xl sm:text-4xl lg:text-[44px]">
+                Wholesale Pool Supplies &{" "}
                 <span className="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-white">
-                  Direct Pricing.
+                  Commercial Pool Equipment
                 </span>
               </h1>
 
               <p className="max-w-2xl leading-relaxed font-medium text-sm sm:text-base lg:text-lg text-white/90">
-                America's leading wholesale catalog for commercial pumps, heaters, filters, salt
-                systems, and smart automation — engineered for trade pros and pool owners alike.
+                Shop 4,982+ commercial and residential pool pumps, gas heaters, heat pumps,
+                cartridge and DE filters, salt chlorine generators, automation systems, and OEM
+                replacement parts from Pentair, Hayward, Jandy, Raypak, and Waterway.
               </p>
             </motion.div>
 
@@ -137,7 +138,7 @@ export function Hero() {
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-xl text-white font-bold text-xs sm:text-sm transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-md"
               >
                 <Sparkles className="size-4 text-cyan-400" />
-                Sizing Wizard
+                Equipment Sizing Wizard
               </Link>
             </motion.div>
 
@@ -161,22 +162,21 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Infinite Sliding Stats Marquee Track (Width 100% No Side Gaps) */}
+        {/* Non-duplicated Verified Catalog Metrics Grid */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-14 relative w-full overflow-hidden py-3"
+          className="mt-14 mx-auto max-w-7xl px-6"
         >
-          <div className="flex w-max animate-marquee gap-4">
-            {duplicatedStats.map((s, i) => {
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((s) => {
               const Icon = s.icon;
               return (
                 <div
-                  key={`${s.label}-${i}`}
-                  className="w-[220px] sm:w-[240px] shrink-0 group rounded-[1.6rem] p-4 sm:p-5 bg-white/15 hover:bg-white/25 border border-white/30 backdrop-blur-2xl shadow-xl hover:border-cyan-300 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
+                  key={s.label}
+                  className="group rounded-[1.6rem] p-4 sm:p-5 bg-white/15 hover:bg-white/25 border border-white/30 backdrop-blur-2xl shadow-xl hover:border-cyan-300 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
                 >
-                  {/* Top Glowing Line on Hover */}
                   <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
                   <div className="flex items-center justify-between gap-2 mb-2">
