@@ -215,8 +215,8 @@ export function FloatingChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className="mb-4 w-[390px] max-w-[calc(100vw-2rem)] rounded-3xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] overflow-hidden border border-slate-200/90 bg-white flex flex-col"
-            style={{ maxHeight: "min(630px, 84vh)" }}
+            className="mb-4 w-[390px] max-w-[calc(100vw-2rem)] h-[580px] max-h-[84vh] rounded-3xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] overflow-hidden border border-slate-200/90 bg-white flex flex-col"
+            style={{ height: "min(580px, 84vh)" }}
           >
             {/* Executive Luxury Header */}
             <div className="px-5 py-4 bg-gradient-to-r from-[#061220] via-[#091f38] to-[#040d1a] border-b border-cyan-500/20 text-white flex items-center justify-between shrink-0 shadow-sm relative overflow-hidden">

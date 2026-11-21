@@ -483,3 +483,137 @@ export async function sendContactEmailAdminNotification(contact: SendContactEmai
     return { success: false, error: error.message };
   }
 }
+
+export interface SendChatEmailPayload {
+  sessionId: string;
+  senderName?: string;
+  senderEmail?: string;
+  senderPhone?: string;
+  messageText: string;
+  timestamp?: string;
+  recipients?: string[];
+}
+
+export async function sendFirstChatMessageAdminNotification(payload: SendChatEmailPayload) {
+  try {
+    const dateStr = new Date(payload.timestamp || Date.now()).toLocaleString("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+
+    const safeName = escapeHtml(payload.senderName || "Website Visitor");
+    const safeEmail = escapeHtml(payload.senderEmail || "Not Provided");
+    const safePhone = escapeHtml(payload.senderPhone || "Not Provided");
+    const safeSessionId = escapeHtml(payload.sessionId);
+    const safeMessage = escapeHtml(payload.messageText);
+    const textSnippet =
+      payload.messageText.length > 50
+        ? payload.messageText.substring(0, 47) + "..."
+        : payload.messageText;
+    const safeSubjectSnippet = sanitizeHeader(textSnippet);
+
+    const recipients =
+      payload.recipients && payload.recipients.length > 0
+        ? payload.recipients
+        : ["jitenksony@gmail.com"];
+
+    const mailOptions = {
+      recipients,
+      subject: `💬 New Live Chat: "${safeSubjectSnippet}" — from ${safeName}`,
+      text: `New Live Chat Started\n\nSession ID: #${payload.sessionId}\nVisitor Name: ${payload.senderName || "Website Visitor"}\nEmail: ${payload.senderEmail || "Not Provided"}\nPhone: ${payload.senderPhone || "Not Provided"}\nTime: ${dateStr}\n\nFirst Message:\n${payload.messageText}\n\nOpen Live Chat in Admin Dashboard:\nhttps://poolsupplywholesalers.com/admin/chat?session=${encodeURIComponent(payload.sessionId)}`,
+      html: `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>New Live Chat from ${safeName}</title>
+      </head>
+      <body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #334155;">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f1f5f9; padding: 24px 0;">
+          <tr>
+            <td align="center">
+              <table width="600" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
+                
+                <!-- HEADER BANNER -->
+                <tr>
+                  <td style="background: linear-gradient(135deg, #061220 0%, #091f38 50%, #040d1a 100%); padding: 32px 28px; text-align: left; border-bottom: 2px solid #0089C9;">
+                    <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #59D2F3; margin-bottom: 6px;">
+                      💬 Real-Time Live Chat Alert
+                    </div>
+                    <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 900; letter-spacing: -0.5px;">
+                      New Visitor Started Live Chat
+                    </h1>
+                    <p style="margin: 6px 0 0 0; color: #94a3b8; font-size: 13px;">
+                      Session ID: <strong style="color: #ffffff; font-family: monospace;">#${safeSessionId}</strong> · ${escapeHtml(dateStr)}
+                    </p>
+                  </td>
+                </tr>
+
+                <!-- VISITOR DETAILS -->
+                <tr>
+                  <td style="padding: 24px 28px 12px 28px;">
+                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px;">
+                      <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 10px;">
+                        Visitor Information
+                      </div>
+                      <table width="100%" border="0" cellspacing="0" cellpadding="0" style="font-size: 13px; color: #334155;">
+                        <tr>
+                          <td style="padding: 4px 0; width: 120px; font-weight: bold; color: #64748b;">Visitor Name:</td>
+                          <td style="padding: 4px 0; font-weight: 700; color: #0f172a;">${safeName}</td>
+                        </tr>
+                        <tr>
+                          <td style="padding: 4px 0; font-weight: bold; color: #64748b;">Email Address:</td>
+                          <td style="padding: 4px 0;">${payload.senderEmail ? `<a href="mailto:${safeEmail}" style="color: #0284c7; text-decoration: none; font-weight: 600;">${safeEmail}</a>` : `<span style="color: #94a3b8;">Not Provided</span>`}</td>
+                        </tr>
+                        <tr>
+                          <td style="padding: 4px 0; font-weight: bold; color: #64748b;">Phone Number:</td>
+                          <td style="padding: 4px 0; font-weight: 600; color: #334155;">${safePhone}</td>
+                        </tr>
+                      </table>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- FIRST MESSAGE -->
+                <tr>
+                  <td style="padding: 12px 28px 24px 28px;">
+                    <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 8px;">
+                      First Chat Message
+                    </div>
+                    <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px; font-size: 14px; line-height: 1.6; color: #166534; white-space: pre-wrap; font-weight: 500;">${safeMessage}</div>
+                  </td>
+                </tr>
+
+                <!-- ACTION BUTTON -->
+                <tr>
+                  <td align="center" style="padding: 0 28px 32px 28px;">
+                    <a href="https://poolsupplywholesalers.com/admin/chat?session=${encodeURIComponent(payload.sessionId)}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 800; padding: 14px 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); text-transform: uppercase; letter-spacing: 0.5px;">
+                      Open Live Chat in Admin Dashboard →
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- FOOTER -->
+                <tr>
+                  <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 28px; text-align: center; font-size: 11px; color: #94a3b8;">
+                    Pool Supply Wholesalers Automated Telemetry Notification · Delivered to ${escapeHtml(recipients.join(", "))}
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+        </table>
+      </body>
+      </html>
+      `,
+    };
+
+    const result = await dispatchEmail(mailOptions);
+    return result;
+  } catch (error: any) {
+    console.error("[Email Service] Error sending live chat notification:", error);
+    return { success: false, error: error.message };
+  }
+}

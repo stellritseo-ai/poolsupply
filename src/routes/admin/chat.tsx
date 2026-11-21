@@ -147,6 +147,15 @@ function AdminChat() {
   }, [selectedSessionId, filteredSessions, sessions]);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const sessionParam = urlParams.get("session") || urlParams.get("sessionId");
+      if (sessionParam) {
+        setSelectedSessionId(sessionParam);
+        return;
+      }
+    }
+
     if (
       !selectedSessionId &&
       filteredSessions.length > 0 &&

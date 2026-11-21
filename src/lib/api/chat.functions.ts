@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { connectDB } from "../db";
+import { sendFirstChatMessageAdminNotification } from "../mailer";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -22,6 +23,7 @@ export interface ChatSession {
   userName?: string;
   userEmail?: string;
   userPhone?: string;
+  firstAlertSent?: boolean;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -38,6 +40,7 @@ function toPlainSession(doc: any): ChatSession {
     userName: doc.userName,
     userEmail: doc.userEmail,
     userPhone: doc.userPhone,
+    firstAlertSent: doc.firstAlertSent ?? false,
   };
 }
 
@@ -97,10 +100,12 @@ export const addChatMessageDb = createServerFn({ method: "POST" })
 
       const existingDoc = await chatsCol.findOne({ sessionId: data.sessionId });
       const isUser = data.message.sender === "user";
+      let isFirstVisitorMessage = false;
 
       if (!existingDoc) {
         if (!isUser) return { success: false, error: "Admin cannot start a session." };
 
+        isFirstVisitorMessage = true;
         const newSession: ChatSession = {
           sessionId: data.sessionId,
           status: "active",
@@ -112,6 +117,7 @@ export const addChatMessageDb = createServerFn({ method: "POST" })
           userName: data.userName,
           userEmail: data.userEmail,
           userPhone: data.userPhone,
+          firstAlertSent: true,
         };
         await chatsCol.insertOne(newSession);
       } else {
@@ -120,6 +126,13 @@ export const addChatMessageDb = createServerFn({ method: "POST" })
 
         if (isUser) {
           inc.unreadAdmin = 1;
+          const prevUserMsgs = (existingDoc.messages || []).filter(
+            (m: any) => m.sender === "user",
+          );
+          if (!existingDoc.firstAlertSent && prevUserMsgs.length === 0) {
+            isFirstVisitorMessage = true;
+            set.firstAlertSent = true;
+          }
         } else {
           inc.unreadUser = 1;
           set.status = "active";
@@ -133,6 +146,40 @@ export const addChatMessageDb = createServerFn({ method: "POST" })
           { sessionId: data.sessionId },
           { $push: { messages: data.message } as any, $set: set, $inc: inc },
         );
+      }
+
+      // If this is the visitor's very first message in the chat session, trigger alert
+      if (isFirstVisitorMessage) {
+        const visitorName = data.userName || existingDoc?.userName || "Website Visitor";
+        const visitorEmail = data.userEmail || existingDoc?.userEmail || "";
+        const visitorPhone = data.userPhone || existingDoc?.userPhone || "";
+
+        // 1. In-app admin notification
+        try {
+          const notifsCol = db.collection("notifications");
+          await notifsCol.insertOne({
+            title: `New Live Chat from ${visitorName}`,
+            message: `"${data.message.text.substring(0, 80)}${data.message.text.length > 80 ? "..." : ""}"`,
+            type: "chat",
+            read: false,
+            createdAt: new Date(),
+          });
+        } catch (notifErr) {
+          console.error("Non-blocking error creating chat notification:", notifErr);
+        }
+
+        // 2. Dispatch email specifically to jitenksony@gmail.com
+        sendFirstChatMessageAdminNotification({
+          sessionId: data.sessionId,
+          senderName: visitorName,
+          senderEmail: visitorEmail,
+          senderPhone: visitorPhone,
+          messageText: data.message.text,
+          timestamp: data.message.timestamp,
+          recipients: ["jitenksony@gmail.com"],
+        }).catch((err) => {
+          console.error("Non-blocking error dispatching first chat email notification:", err);
+        });
       }
 
       return { success: true };
