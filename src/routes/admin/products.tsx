@@ -43,6 +43,7 @@ import {
   saveProductDb,
   deleteProductDb,
   bulkDeleteProductsDb,
+  bulkUpdateStockDb,
   bulkSaveProductsDb,
   bulkAdjustPricesDb,
   getAllProductsAdminDb,
@@ -563,6 +564,7 @@ function ProductsManager() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [stockFilter, setStockFilter] = useState<"all" | "zero" | "low" | "in_stock">("all");
 
   // Table Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -570,11 +572,11 @@ function ProductsManager() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedCategory]);
+  }, [searchTerm, selectedCategory, stockFilter]);
 
   // Query paginated products from database
   const { data: dbProductsResult, isLoading: dbLoading } = useQuery({
-    queryKey: ["admin_all_products", currentPage, searchTerm, selectedCategory],
+    queryKey: ["admin_all_products", currentPage, searchTerm, selectedCategory, stockFilter],
     queryFn: async () => {
       try {
         const res = await getAllProductsAdminDb({
@@ -583,6 +585,7 @@ function ProductsManager() {
             limit: pageSize,
             search: searchTerm || undefined,
             category: selectedCategory !== "all" ? selectedCategory : undefined,
+            stockFilter,
           },
         });
         if (res.success && Array.isArray(res.products)) {
@@ -597,6 +600,7 @@ function ProductsManager() {
         total: defaultProductsList.length,
         page: 1,
         pages: 1,
+        stockCounts: { total: defaultProductsList.length, zero: 0, low: 0, inStock: 0 },
       };
     },
     staleTime: 0,
@@ -607,6 +611,12 @@ function ProductsManager() {
   const productsList: Product[] = rawResult.products || defaultProductsList;
   const totalProducts: number = rawResult.total || productsList.length;
   const totalPages: number = rawResult.pages || Math.ceil(totalProducts / pageSize);
+  const stockCounts = rawResult.stockCounts || {
+    total: totalProducts,
+    zero: 0,
+    low: 0,
+    inStock: 0,
+  };
 
   // Selection & Bulk Delete State
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -615,6 +625,13 @@ function ProductsManager() {
   const [deleteProgress, setDeleteProgress] = useState<{ current: number; total: number } | null>(
     null,
   );
+
+  // Bulk Stock / Units State
+  const [showBulkUnitsModal, setShowBulkUnitsModal] = useState(false);
+  const [bulkUnitsValue, setBulkUnitsValue] = useState<number>(25);
+  const [bulkUnitsMode, setBulkUnitsMode] = useState<"set" | "increase">("set");
+  const [bulkUnitsScope, setBulkUnitsScope] = useState<"selected" | "zero_stock">("selected");
+  const [isUpdatingUnits, setIsUpdatingUnits] = useState(false);
 
   // Bulk Price Adjuster State
   const [priceAdjustModalOpen, setPriceAdjustModalOpen] = useState(false);
@@ -931,6 +948,51 @@ function ProductsManager() {
 
     invalidateProductsCache(queryClient);
     queryClient.invalidateQueries({ queryKey: ["admin_all_products"] });
+  };
+
+  const handleBulkUpdateUnits = async () => {
+    try {
+      setIsUpdatingUnits(true);
+      const targetIds = bulkUnitsScope === "selected" ? selectedIds : undefined;
+      const res = await bulkUpdateStockDb({
+        data: {
+          ids: targetIds,
+          scope: bulkUnitsScope,
+          stock: Number(bulkUnitsValue) || 0,
+          mode: bulkUnitsMode,
+        },
+      });
+
+      if (!res.success) {
+        throw new Error(res.error || "Failed to update units");
+      }
+
+      // Invalidate queries so admin table and stock counts reload immediately
+      invalidateProductsCache(queryClient);
+      queryClient.invalidateQueries({ queryKey: ["admin_all_products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin_bulk_prices_all_catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["all_products"] });
+
+      const count =
+        res.count ?? (bulkUnitsScope === "selected" ? selectedIds.length : stockCounts.zero);
+      const desc =
+        bulkUnitsMode === "set"
+          ? `Set to ${bulkUnitsValue} units`
+          : `Added +${bulkUnitsValue} units`;
+      triggerToast(
+        `🎉 Successfully updated stock (${desc}) for ${count.toLocaleString()} products!`,
+      );
+      setShowBulkUnitsModal(false);
+      if (bulkUnitsScope === "selected") {
+        setSelectedIds([]);
+      }
+    } catch (err: any) {
+      console.error("Bulk update units failed:", err);
+      triggerToast(err?.message || "Error updating product units.");
+    } finally {
+      setIsUpdatingUnits(false);
+    }
   };
 
   const deleteProduct = async () => {
@@ -1487,9 +1549,15 @@ function ProductsManager() {
             <span className="text-xs sm:text-xs font-bold bg-slate-100 text-slate-600 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-slate-200">
               {dbLoading
                 ? "Loading..."
-                : searchTerm || selectedCategory !== "all"
-                  ? `${totalProducts.toLocaleString()} items (filtered)`
-                  : `${totalProducts.toLocaleString()} items`}
+                : stockFilter === "zero"
+                  ? `${totalProducts.toLocaleString()} items (0 Units Out of Stock)`
+                  : stockFilter === "low"
+                    ? `${totalProducts.toLocaleString()} items (Low Stock)`
+                    : stockFilter === "in_stock"
+                      ? `${totalProducts.toLocaleString()} items (In Stock)`
+                      : searchTerm || selectedCategory !== "all"
+                        ? `${totalProducts.toLocaleString()} items (filtered)`
+                        : `${totalProducts.toLocaleString()} items`}
             </span>
           </h1>
           <p className="text-slate-500 text-xs sm:text-sm mt-1">
@@ -1507,6 +1575,16 @@ function ProductsManager() {
               <Trash2 className="size-3.5" /> <span>Delete All</span>
             </button>
           )}
+          <button
+            onClick={() => {
+              setBulkUnitsScope(selectedIds.length > 0 ? "selected" : "zero_stock");
+              setShowBulkUnitsModal(true);
+            }}
+            className="py-2 sm:py-2.5 px-3 sm:px-3.5 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-700 hover:bg-cyan-600 hover:text-white font-extrabold text-xs sm:text-xs shadow-xs hover:shadow-md flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+            title="Bulk update inventory units across products"
+          >
+            <Package className="size-3.5" /> <span>Bulk Units</span>
+          </button>
           <button
             onClick={() => setPriceAdjustModalOpen(true)}
             className="py-2 sm:py-2.5 px-3 sm:px-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white font-extrabold text-xs sm:text-xs shadow-xs hover:shadow-md flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
@@ -1544,8 +1622,137 @@ function ProductsManager() {
         </div>
       </div>
 
+      {/* Interactive Stock & Catalog KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Total Catalog Card */}
+        <button
+          type="button"
+          onClick={() => {
+            setStockFilter("all");
+            setCurrentPage(1);
+          }}
+          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
+            stockFilter === "all"
+              ? "bg-blue-50/70 border-blue-400 shadow-md ring-2 ring-blue-500/20"
+              : "bg-white border-slate-200/70 hover:border-slate-300 shadow-xs hover:shadow-sm"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Total Catalog
+            </span>
+            <div className="size-7 sm:size-8 rounded-xl bg-blue-100 text-blue-600 grid place-items-center">
+              <ShoppingBag className="size-3.5 sm:size-4" />
+            </div>
+          </div>
+          <div className="mt-2">
+            <div className="text-xl sm:text-2xl font-black text-slate-900">
+              {stockCounts.total.toLocaleString()}
+            </div>
+            <p className="text-[11px] text-slate-500 mt-0.5 font-medium">All catalog SKUs</p>
+          </div>
+        </button>
+
+        {/* 0 Units / Out of Stock Card */}
+        <button
+          type="button"
+          onClick={() => {
+            setStockFilter(stockFilter === "zero" ? "all" : "zero");
+            setCurrentPage(1);
+          }}
+          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
+            stockFilter === "zero"
+              ? "bg-rose-50 border-rose-400 shadow-md ring-2 ring-rose-500/30"
+              : "bg-white border-slate-200/70 hover:border-rose-200 shadow-xs hover:shadow-sm"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-600 flex items-center gap-1">
+              <span>0 Units</span>
+              <span className="text-[10px] bg-rose-100 text-rose-700 px-1.5 py-0.2 rounded font-black">Out of Stock</span>
+            </span>
+            <div className="size-7 sm:size-8 rounded-xl bg-rose-100 text-rose-600 grid place-items-center">
+              <AlertTriangle className="size-3.5 sm:size-4" />
+            </div>
+          </div>
+          <div className="mt-2">
+            <div className="text-xl sm:text-2xl font-black text-rose-600 flex items-baseline gap-2">
+              <span>{stockCounts.zero.toLocaleString()}</span>
+              <span className="text-xs font-bold text-rose-500">
+                {stockFilter === "zero" ? "Viewing Active" : "Click to view"}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Items with 0 inventory</p>
+          </div>
+        </button>
+
+        {/* Low Stock (<10) Card */}
+        <button
+          type="button"
+          onClick={() => {
+            setStockFilter(stockFilter === "low" ? "all" : "low");
+            setCurrentPage(1);
+          }}
+          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
+            stockFilter === "low"
+              ? "bg-amber-50 border-amber-400 shadow-md ring-2 ring-amber-500/30"
+              : "bg-white border-slate-200/70 hover:border-amber-200 shadow-xs hover:shadow-sm"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-600">
+              Low Stock (&lt;10)
+            </span>
+            <div className="size-7 sm:size-8 rounded-xl bg-amber-100 text-amber-600 grid place-items-center">
+              <AlertTriangle className="size-3.5 sm:size-4" />
+            </div>
+          </div>
+          <div className="mt-2">
+            <div className="text-xl sm:text-2xl font-black text-amber-600 flex items-baseline gap-2">
+              <span>{stockCounts.low.toLocaleString()}</span>
+              <span className="text-xs font-bold text-amber-500">
+                {stockFilter === "low" ? "Viewing Active" : "Click to view"}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Reorder threshold</p>
+          </div>
+        </button>
+
+        {/* In Stock (10+) Card */}
+        <button
+          type="button"
+          onClick={() => {
+            setStockFilter(stockFilter === "in_stock" ? "all" : "in_stock");
+            setCurrentPage(1);
+          }}
+          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
+            stockFilter === "in_stock"
+              ? "bg-emerald-50 border-emerald-400 shadow-md ring-2 ring-emerald-500/30"
+              : "bg-white border-slate-200/70 hover:border-emerald-200 shadow-xs hover:shadow-sm"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-600">
+              In Stock (10+)
+            </span>
+            <div className="size-7 sm:size-8 rounded-xl bg-emerald-100 text-emerald-600 grid place-items-center">
+              <CheckCircle className="size-3.5 sm:size-4" />
+            </div>
+          </div>
+          <div className="mt-2">
+            <div className="text-xl sm:text-2xl font-black text-emerald-600 flex items-baseline gap-2">
+              <span>{stockCounts.inStock.toLocaleString()}</span>
+              <span className="text-xs font-bold text-emerald-500">
+                {stockFilter === "in_stock" ? "Viewing Active" : "Click to view"}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Healthy inventory</p>
+          </div>
+        </button>
+      </div>
+
       {/* Search and Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_220px] gap-3 sm:gap-4 bg-white border border-slate-200/60 p-3.5 sm:p-4 rounded-2xl sm:rounded-[2rem] shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_200px_200px] gap-3 sm:gap-4 bg-white border border-slate-200/60 p-3.5 sm:p-4 rounded-2xl sm:rounded-[2rem] shadow-sm">
         <div className="relative">
           <Search className="absolute left-3 top-3 sm:top-3.5 size-4 text-slate-400" />
           <input
@@ -1562,12 +1769,34 @@ function ProductsManager() {
           onChange={(e) => setSelectedCategory(e.target.value)}
           className="h-10 sm:h-11 px-3 border border-slate-200 bg-slate-50 rounded-xl text-xs font-bold focus:outline-none focus:border-primary focus:bg-white cursor-pointer"
         >
-          <option value="all">All Categories ({totalProducts.toLocaleString()})</option>
+          <option value="all">All Categories</option>
           {dynamicCategories.map((cat) => (
             <option key={cat} value={cat}>
               {cat}
             </option>
           ))}
+        </select>
+
+        <select
+          value={stockFilter}
+          onChange={(e) => {
+            setStockFilter(e.target.value as any);
+            setCurrentPage(1);
+          }}
+          className={`h-10 sm:h-11 px-3 border rounded-xl text-xs font-bold focus:outline-none focus:bg-white cursor-pointer transition-colors ${
+            stockFilter === "zero"
+              ? "border-rose-400 bg-rose-50 text-rose-700"
+              : stockFilter === "low"
+                ? "border-amber-400 bg-amber-50 text-amber-700"
+                : stockFilter === "in_stock"
+                  ? "border-emerald-400 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 bg-slate-50 text-slate-700"
+          }`}
+        >
+          <option value="all">Stock: All ({stockCounts.total.toLocaleString()})</option>
+          <option value="zero">⚠️ 0 Units Only ({stockCounts.zero.toLocaleString()})</option>
+          <option value="low">⚡ Low Stock &lt;10 ({stockCounts.low.toLocaleString()})</option>
+          <option value="in_stock">✅ In Stock 10+ ({stockCounts.inStock.toLocaleString()})</option>
         </select>
       </div>
 
@@ -1589,12 +1818,21 @@ function ProductsManager() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap">
               <button
                 onClick={() => setSelectedIds([])}
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
               >
                 Deselect All
+              </button>
+              <button
+                onClick={() => {
+                  setBulkUnitsScope("selected");
+                  setShowBulkUnitsModal(true);
+                }}
+                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1.5 sm:gap-2 shadow-lg transition active:scale-95 cursor-pointer"
+              >
+                <Package className="size-3.5 sm:size-4" /> <span>Update Units ({selectedIds.length})</span>
               </button>
               <button
                 onClick={() => setShowBulkDeleteModal(true)}
@@ -2621,6 +2859,237 @@ function ProductsManager() {
                     <Trash2 className="size-3.5" />
                   )}
                   <span>Delete ({selectedIds.length})</span>
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Bulk Update Units (Stock) Modal */}
+      <AnimatePresence>
+        {showBulkUnitsModal && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.5 }}
+              exit={{ opacity: 0 }}
+              onClick={() => !isUpdatingUnits && setShowBulkUnitsModal(false)}
+              className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[61] w-[calc(100vw-24px)] max-w-lg bg-white rounded-2xl sm:rounded-[2rem] border border-slate-200/60 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-3">
+                  <div className="size-10 sm:size-12 rounded-xl sm:rounded-2xl bg-cyan-100 text-cyan-600 grid place-items-center shrink-0">
+                    <Package className="size-5 sm:size-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-sm sm:text-base text-slate-900">
+                      Bulk Update Units (Stock)
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Quickly update inventory counts across catalog products.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowBulkUnitsModal(false)}
+                  disabled={isUpdatingUnits}
+                  className="size-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+
+              {/* Scope Selection */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  Target Scope
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBulkUnitsScope("selected")}
+                    className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col gap-1 ${
+                      bulkUnitsScope === "selected"
+                        ? "border-cyan-500 bg-cyan-50/50 ring-2 ring-cyan-500/20"
+                        : "border-slate-200 hover:border-slate-300 bg-white"
+                    }`}
+                  >
+                    <span className="font-bold text-xs text-slate-800">Selected Products</span>
+                    <span className="text-[11px] text-cyan-700 font-bold">
+                      {selectedIds.length} item{selectedIds.length !== 1 ? "s" : ""} selected
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setBulkUnitsScope("zero_stock")}
+                    className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col gap-1 ${
+                      bulkUnitsScope === "zero_stock"
+                        ? "border-rose-500 bg-rose-50/50 ring-2 ring-rose-500/20"
+                        : "border-slate-200 hover:border-slate-300 bg-white"
+                    }`}
+                  >
+                    <span className="font-bold text-xs text-slate-800">All 0-Unit Products</span>
+                    <span className="text-[11px] text-rose-600 font-bold">
+                      {stockCounts.zero.toLocaleString()} out of stock
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Mode Selection: Set exact vs Increase */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  Adjustment Mode
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBulkUnitsMode("set")}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition cursor-pointer text-center ${
+                      bulkUnitsMode === "set"
+                        ? "border-cyan-500 bg-cyan-600 text-white shadow-xs"
+                        : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                    }`}
+                  >
+                    Set Exact Quantity
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBulkUnitsMode("increase")}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition cursor-pointer text-center ${
+                      bulkUnitsMode === "increase"
+                        ? "border-cyan-500 bg-cyan-600 text-white shadow-xs"
+                        : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                    }`}
+                  >
+                    Add to Existing Stock (+)
+                  </button>
+                </div>
+              </div>
+
+              {/* Units Input & Quick Presets */}
+              <div className="space-y-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-600 block">
+                  {bulkUnitsMode === "set" ? "New Stock Value (Units)" : "Units to Add (+)"}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    value={bulkUnitsValue}
+                    onChange={(e) => setBulkUnitsValue(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="flex-1 h-11 px-3.5 rounded-xl border border-slate-300 bg-white font-black text-slate-900 text-base focus:outline-none focus:border-cyan-500 shadow-inner"
+                  />
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setBulkUnitsValue((v) => Math.max(0, v - 5))}
+                      className="h-11 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 font-bold text-xs text-slate-700 cursor-pointer"
+                    >
+                      -5
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBulkUnitsValue((v) => v + 10)}
+                      className="h-11 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 font-bold text-xs text-slate-700 cursor-pointer"
+                    >
+                      +10
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quick Presets */}
+                <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                  <span className="text-[11px] font-bold text-slate-400 mr-1">Presets:</span>
+                  {[0, 10, 25, 50, 100, 250].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setBulkUnitsValue(preset);
+                        setBulkUnitsMode("set");
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                        bulkUnitsValue === preset && bulkUnitsMode === "set"
+                          ? "bg-cyan-100 border-cyan-400 text-cyan-800"
+                          : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
+                      }`}
+                    >
+                      {preset === 0 ? "0 (Out of stock)" : `${preset} units`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Live Preview List */}
+              {bulkUnitsScope === "selected" && selectedIds.length > 0 && (
+                <div className="max-h-32 overflow-y-auto bg-slate-50 border border-slate-200/60 rounded-xl p-3 text-xs space-y-1.5 scrollbar-thin">
+                  <div className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">
+                    Preview Affected Items ({selectedIds.length})
+                  </div>
+                  {productsList
+                    .filter((p) => selectedIds.includes(p.id))
+                    .slice(0, 5)
+                    .map((p) => (
+                      <div key={p.id} className="flex items-center justify-between font-semibold text-slate-700">
+                        <span className="truncate max-w-[280px]">• {p.name}</span>
+                        <span className="text-xs font-mono shrink-0">
+                          <span className={p.stock < 10 ? "text-rose-600" : "text-slate-500"}>{p.stock}</span>
+                          {" → "}
+                          <span className="text-cyan-600 font-black">
+                            {bulkUnitsMode === "set" ? bulkUnitsValue : p.stock + bulkUnitsValue}
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  {selectedIds.length > 5 && (
+                    <div className="text-slate-400 font-bold pt-0.5 text-xs">
+                      ...and {selectedIds.length - 5} more items
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex gap-2.5 sm:gap-3 justify-end pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowBulkUnitsModal(false)}
+                  disabled={isUpdatingUnits}
+                  className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-slate-100 font-semibold text-xs text-slate-500 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkUpdateUnits}
+                  disabled={isUpdatingUnits || (bulkUnitsScope === "selected" && selectedIds.length === 0)}
+                  className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold text-xs transition flex items-center gap-1.5 sm:gap-2 shadow-md disabled:opacity-50 cursor-pointer"
+                >
+                  {isUpdatingUnits ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      <span>Updating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Package className="size-3.5" />
+                      <span>
+                        Apply {bulkUnitsValue} Units to{" "}
+                        {bulkUnitsScope === "selected"
+                          ? `${selectedIds.length} Selected`
+                          : `${stockCounts.zero.toLocaleString()} 0-Unit`} Products
+                      </span>
+                    </>
+                  )}
                 </button>
               </div>
             </motion.div>

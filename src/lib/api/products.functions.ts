@@ -638,6 +638,7 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
         limit: z.number().optional(),
         search: z.string().optional(),
         category: z.string().optional(),
+        stockFilter: z.enum(["all", "zero", "low", "in_stock"]).optional(),
       })
       .optional(),
   )
@@ -645,7 +646,12 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
     try {
       const db = await connectDB();
       if (!db) {
-        return { success: false, products: [], total: 0 };
+        return {
+          success: false,
+          products: [],
+          total: 0,
+          stockCounts: { total: 0, zero: 0, low: 0, inStock: 0 },
+        };
       }
       const productsCol = db.collection("products");
 
@@ -680,7 +686,30 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
         };
       }
 
-      const [rawProducts, total] = await Promise.all([
+      // Stock status filter
+      if (data?.stockFilter === "zero") {
+        query = {
+          ...query,
+          $or: [
+            { stock: 0 },
+            { stock: { $lte: 0 } },
+            { stock: null },
+            { stock: { $exists: false } },
+          ],
+        };
+      } else if (data?.stockFilter === "low") {
+        query = {
+          ...query,
+          stock: { $gt: 0, $lt: 10 },
+        };
+      } else if (data?.stockFilter === "in_stock") {
+        query = {
+          ...query,
+          stock: { $gte: 10 },
+        };
+      }
+
+      const [rawProducts, total, zeroCount, lowCount, inStockCount, totalCatalog] = await Promise.all([
         productsCol
           .find(query, {
             projection: {
@@ -713,6 +742,12 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
           .limit(limit)
           .toArray(),
         productsCol.countDocuments(query),
+        productsCol.countDocuments({
+          $or: [{ stock: 0 }, { stock: { $lte: 0 } }, { stock: null }, { stock: { $exists: false } }],
+        }),
+        productsCol.countDocuments({ stock: { $gt: 0, $lt: 10 } }),
+        productsCol.countDocuments({ stock: { $gte: 10 } }),
+        productsCol.countDocuments({}),
       ]);
 
       const formatted = rawProducts.map((p: any) => {
@@ -731,6 +766,12 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
         page,
         limit,
         pages: Math.ceil(total / limit),
+        stockCounts: {
+          total: totalCatalog,
+          zero: zeroCount,
+          low: lowCount,
+          inStock: inStockCount,
+        },
       };
     } catch (e: any) {
       console.error("Failed to fetch all admin products from DB:", e);
@@ -739,6 +780,7 @@ export const getAllProductsAdminDb = createServerFn({ method: "POST" })
         error: "Failed to load all admin products from database.",
         products: [],
         total: 0,
+        stockCounts: { total: 0, zero: 0, low: 0, inStock: 0 },
       };
     }
   });
@@ -1110,6 +1152,79 @@ export const bulkDeleteProductsDb = createServerFn({ method: "POST" })
     } catch (e: any) {
       console.error("Failed to bulk delete products from DB:", e);
       return { success: false, error: "Failed to bulk delete products from database." };
+    }
+  });
+
+export const bulkUpdateStockDb = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      ids: z.array(z.string()).optional(),
+      scope: z.enum(["selected", "zero_stock", "all"]).optional(),
+      stock: z.number().int().min(0),
+      mode: z.enum(["set", "increase"]).optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    try {
+      const db = await connectDB();
+      if (!db) return { success: false, error: "Database unavailable" };
+      const productsCol = db.collection("products");
+
+      const targetStock = Math.max(0, Math.floor(data.stock));
+      const mode = data.mode || "set";
+      const scope = data.scope || "selected";
+
+      let filter: any = {};
+      if (scope === "zero_stock") {
+        filter = {
+          $or: [
+            { stock: 0 },
+            { stock: { $lte: 0 } },
+            { stock: null },
+            { stock: { $exists: false } },
+          ],
+        };
+      } else if (scope === "all") {
+        filter = {};
+      } else {
+        const ids = data.ids || [];
+        if (ids.length === 0) {
+          return { success: false, error: "No products selected to update." };
+        }
+        const orConditions: any[] = [
+          { id: { $in: ids } },
+          { sku: { $in: ids } },
+        ];
+        const validObjIds = ids
+          .filter((id) => ObjectId.isValid(id) && String(new ObjectId(id)) === id)
+          .map((id) => new ObjectId(id));
+        if (validObjIds.length > 0) {
+          orConditions.push({ _id: { $in: validObjIds } });
+        }
+        filter = { $or: orConditions };
+      }
+
+      let updateOp: any;
+      if (mode === "increase") {
+        updateOp = {
+          $inc: { stock: targetStock },
+          $set: { updatedAt: new Date().toISOString() },
+        };
+      } else {
+        updateOp = {
+          $set: { stock: targetStock, updatedAt: new Date().toISOString() },
+        };
+      }
+
+      const res = await productsCol.updateMany(filter, updateOp);
+      return {
+        success: true,
+        count: res.modifiedCount ?? res.matchedCount ?? 0,
+        stock: targetStock,
+      };
+    } catch (e: any) {
+      console.error("Failed in bulkUpdateStockDb:", e);
+      return { success: false, error: e?.message || "Failed to bulk update product stock units." };
     }
   });
 
