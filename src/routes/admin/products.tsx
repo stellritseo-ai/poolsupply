@@ -35,6 +35,7 @@ import {
   SlidersHorizontal,
   Star,
   ExternalLink,
+  PackageX,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import * as XLSX from "xlsx";
@@ -851,6 +852,7 @@ function ProductsManager() {
   // Single Add / Edit Modals state
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [isMarkingOutOfStock, setIsMarkingOutOfStock] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   // Notification State
@@ -1329,6 +1331,44 @@ function ProductsManager() {
     setReview2(p.reviews && p.reviews[1] ? p.reviews[1].content : "");
 
     setFormOpen(true);
+  };
+
+  const handleMarkOutOfStock = async () => {
+    if (!editingProduct) {
+      setStock(0);
+      return;
+    }
+    setIsMarkingOutOfStock(true);
+    try {
+      const res = await bulkUpdateStockDb({
+        data: {
+          ids: [editingProduct.id],
+          scope: "selected",
+          stock: 0,
+          mode: "set",
+        },
+      });
+      if (res.success) {
+        setStock(0);
+        setEditingProduct({ ...editingProduct, stock: 0 });
+        invalidateProductsCache(queryClient);
+        queryClient.invalidateQueries({ queryKey: ["admin_all_products"] });
+        queryClient.invalidateQueries({ queryKey: ["product-detail", editingProduct.id] });
+        queryClient.invalidateQueries({ queryKey: ["quick_dashboard_stats"] });
+        queryClient.invalidateQueries({ queryKey: ["full_dashboard_metrics"] });
+        triggerToast(
+          `Product '${editingProduct.displayName || editingProduct.name}' is now marked as Out of Stock!`,
+        );
+        setFormOpen(false);
+      } else {
+        triggerToast(`Failed to mark product out of stock: ${res.error || "Unknown error"}`);
+      }
+    } catch (err: any) {
+      console.error("Mark out of stock failed:", err);
+      triggerToast("Error updating product stock status.");
+    } finally {
+      setIsMarkingOutOfStock(false);
+    }
   };
 
   const saveProduct = async (e: React.FormEvent) => {
@@ -1948,14 +1988,23 @@ function ProductsManager() {
                             )}
                           </div>
                           <div className="flex items-center gap-1 mt-1">
-                            {isLow && (
-                              <AlertTriangle className="size-3 text-rose-500 animate-pulse" />
+                            {(p.stock ?? 0) <= 0 ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold">
+                                <PackageX className="size-3" />
+                                Out of Stock
+                              </span>
+                            ) : (
+                              <>
+                                {isLow && (
+                                  <AlertTriangle className="size-3 text-rose-500 animate-pulse" />
+                                )}
+                                <span
+                                  className={`text-xs ${isLow ? "text-rose-600 font-bold" : "text-slate-500"}`}
+                                >
+                                  {p.stock} in stock
+                                </span>
+                              </>
                             )}
-                            <span
-                              className={`text-xs ${isLow ? "text-rose-600 font-bold" : "text-slate-500"}`}
-                            >
-                              {p.stock} in stock
-                            </span>
                           </div>
                         </div>
 
@@ -2112,12 +2161,21 @@ function ProductsManager() {
                       </td>
                       <td className="p-4 text-center">
                         <div className="flex items-center justify-center gap-1">
-                          {isLow && (
-                            <AlertTriangle className="size-3.5 text-rose-500 animate-pulse" />
+                          {(p.stock ?? 0) <= 0 ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold whitespace-nowrap">
+                              <PackageX className="size-3.5" />
+                              Out of Stock
+                            </span>
+                          ) : (
+                            <>
+                              {isLow && (
+                                <AlertTriangle className="size-3.5 text-rose-500 animate-pulse" />
+                              )}
+                              <span className={isLow ? "text-rose-600 font-bold" : "text-slate-800"}>
+                                {p.stock} units
+                              </span>
+                            </>
                           )}
-                          <span className={isLow ? "text-rose-600 font-bold" : "text-slate-800"}>
-                            {p.stock} units
-                          </span>
                         </div>
                       </td>
                       <td className="p-4">
@@ -2568,11 +2626,16 @@ function ProductsManager() {
                     </span>
                     <input
                       type="number"
-                      required
                       min={0}
-                      value={stock === 0 ? "" : stock}
-                      onChange={(e) => setStock(e.target.value === "" ? 0 : Number(e.target.value))}
-                      className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold focus:outline-none focus:border-indigo-500 transition"
+                      value={Number.isNaN(stock) ? "" : stock}
+                      onChange={(e) =>
+                        setStock(e.target.value === "" ? 0 : Math.max(0, Number(e.target.value)))
+                      }
+                      className={`w-full h-9 px-3 rounded-xl border text-xs font-extrabold focus:outline-none transition ${
+                        stock <= 0
+                          ? "border-rose-300 bg-rose-50 text-rose-700 focus:border-rose-500"
+                          : "border-slate-200 bg-slate-50 text-slate-900 focus:border-indigo-500"
+                      }`}
                     />
                   </label>
 
@@ -2600,6 +2663,58 @@ function ProductsManager() {
                       <option value="Standard" />
                     </datalist>
                   </label>
+                </div>
+
+                {/* Quick Stock Availability Control */}
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border ${
+                    stock <= 0
+                      ? "bg-rose-50/80 border-rose-200"
+                      : "bg-slate-50 border-slate-200/80"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {stock <= 0 ? (
+                      <PackageX className="size-4 text-rose-600 shrink-0" />
+                    ) : (
+                      <CheckCircle className="size-4 text-emerald-600 shrink-0" />
+                    )}
+                    <div className="text-xs">
+                      <span className="font-bold text-slate-700">Stock Status: </span>
+                      {stock <= 0 ? (
+                        <span className="font-extrabold text-rose-600">
+                          Out of Stock (0 units)
+                        </span>
+                      ) : (
+                        <span className="font-extrabold text-emerald-700">
+                          In Stock ({stock} units available)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {stock <= 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setStock(25)}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      Set Back In Stock (25)
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isMarkingOutOfStock || isSavingProduct}
+                      onClick={handleMarkOutOfStock}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-50 cursor-pointer"
+                    >
+                      {isMarkingOutOfStock ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <PackageX className="size-3.5" />
+                      )}
+                      <span>Product is Out of Stock</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Section 4: Details & Image */}
@@ -2727,22 +2842,45 @@ function ProductsManager() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-end pt-3 sm:pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setFormOpen(false)}
-                    className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-slate-100 font-semibold text-xs text-slate-500 transition cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isUploading || isSavingProduct}
-                    className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-ocean text-white font-semibold text-xs hover:opacity-95 transition-all shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
-                  >
-                    {isSavingProduct && <Loader2 className="size-3.5 animate-spin" />}
-                    <span>{editingProduct ? "Save Changes" : "Create Product"}</span>
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-3 sm:pt-4 border-t border-slate-100">
+                  <div>
+                    {editingProduct && (
+                      <button
+                        type="button"
+                        disabled={isMarkingOutOfStock || isSavingProduct || (editingProduct.stock ?? 0) <= 0 && stock <= 0}
+                        onClick={handleMarkOutOfStock}
+                        className="px-4 py-2 sm:py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        {isMarkingOutOfStock ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <PackageX className="size-3.5" />
+                        )}
+                        <span>
+                          {(editingProduct.stock ?? 0) <= 0 && stock <= 0
+                            ? "Already Out of Stock"
+                            : "Product is Out of Stock"}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setFormOpen(false)}
+                      className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-slate-100 font-semibold text-xs text-slate-500 transition cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isUploading || isSavingProduct || isMarkingOutOfStock}
+                      className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-ocean text-white font-semibold text-xs hover:opacity-95 transition-all shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
+                    >
+                      {isSavingProduct && <Loader2 className="size-3.5 animate-spin" />}
+                      <span>{editingProduct ? "Save Changes" : "Create Product"}</span>
+                    </button>
+                  </div>
                 </div>
               </form>
             </motion.div>

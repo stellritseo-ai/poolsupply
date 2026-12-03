@@ -1194,6 +1194,7 @@ export const bulkUpdateStockDb = createServerFn({ method: "POST" })
         const orConditions: any[] = [
           { id: { $in: ids } },
           { sku: { $in: ids } },
+          { _id: { $in: ids as any } },
         ];
         const validObjIds = ids
           .filter((id) => ObjectId.isValid(id) && String(new ObjectId(id)) === id)

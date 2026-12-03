@@ -14,6 +14,7 @@ export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
   const { toggle: toggleCompare, has: isCompared } = useCompare();
   const compared = isCompared(p.id);
   const effectivePrice = p.salePrice && p.salePrice > 0 ? p.salePrice : p.price;
+  const isOutOfStock = p.stock !== undefined && p.stock <= 0;
   const savings = p.msrp && p.msrp > effectivePrice ? p.msrp - effectivePrice : 0;
   const savingsPercent =
     p.msrp && p.msrp > effectivePrice ? Math.round((savings / p.msrp) * 100) : 0;
@@ -54,11 +55,15 @@ export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
                 ) : null}
               </div>
 
-              {savingsPercent > 5 && (
+              {isOutOfStock ? (
+                <span className="px-2 py-0.5 text-xs font-black uppercase tracking-tight text-rose-700 bg-rose-50/95 backdrop-blur-md border border-rose-200/90 rounded-full shadow-2xs">
+                  Out of Stock
+                </span>
+              ) : savingsPercent > 5 ? (
                 <span className="px-1.5 py-0.5 text-xs sm:text-xs font-black uppercase tracking-tight text-emerald-700 bg-emerald-50/95 backdrop-blur-md border border-emerald-200/80 rounded-full shadow-2xs">
                   Save {savingsPercent}%
                 </span>
-              )}
+              ) : null}
             </div>
 
             {/* Quick View Floating Action */}
@@ -110,8 +115,12 @@ export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
               </span>
             )}
           </div>
-          <span className="text-xs uppercase font-extrabold text-emerald-600 tracking-wider block">
-            {p.stock === undefined || p.stock > 0 ? "In Stock" : "Out of Stock"}
+          <span
+            className={`text-xs uppercase font-extrabold tracking-wider block ${
+              isOutOfStock ? "text-rose-600" : "text-emerald-600"
+            }`}
+          >
+            {isOutOfStock ? "Out of Stock" : "In Stock"}
           </span>
         </div>
 
@@ -134,14 +143,21 @@ export function ProductCard({ product: p, index = 0 }: ProductCardProps) {
           </button>
           <button
             type="button"
+            disabled={isOutOfStock}
             onClick={(e) => {
               e.preventDefault();
-              add({ ...p, price: effectivePrice }, 1);
+              if (!isOutOfStock) {
+                add({ ...p, price: effectivePrice }, 1);
+              }
             }}
-            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-cyan-600 active:scale-95 text-white text-xs sm:text-xs font-bold transition-all duration-200 shadow-2xs hover:shadow-cyan-500/20 cursor-pointer shrink-0"
+            className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 shrink-0 ${
+              isOutOfStock
+                ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+                : "bg-slate-900 hover:bg-cyan-600 active:scale-95 text-white shadow-2xs hover:shadow-cyan-500/20 cursor-pointer"
+            }`}
           >
             <ShoppingBag className="size-3 sm:size-3.5" />
-            <span>Add</span>
+            <span>{isOutOfStock ? "Out" : "Add"}</span>
           </button>
         </div>
       </div>
