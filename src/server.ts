@@ -49,7 +49,10 @@ export default {
     try {
       // ── Geographic & Scraper Bot Restrictions ──────────────────────────────────
       const userAgent = request.headers.get("user-agent") || "";
-      const isSearchEngine = /googlebot|bingbot|yandex|duckduckbot/i.test(userAgent);
+      const isSearchEngine =
+        /googlebot|storebot-google|adsbot-google|google-inspectiontool|googleother|bingbot|duckduckbot|applebot/i.test(
+          userAgent,
+        );
 
       // 1. Block notorious scraper user-agents (e.g. Bytespider, PetalBot)
       if (!isSearchEngine && /bytespider|petalbot|scrapy/i.test(userAgent)) {
@@ -59,7 +62,8 @@ export default {
         });
       }
 
-      // 2. Block visitors originating from Singapore (SG) and China (CN)
+      // 2. Allow visitors ONLY from United States (US) and Nepal (NP)
+      const ALLOWED_COUNTRIES = new Set(["US", "NP"]);
       const country = (
         request.headers.get("x-vercel-ip-country") ||
         request.headers.get("cf-ipcountry") ||
@@ -69,7 +73,7 @@ export default {
         .trim()
         .toUpperCase();
 
-      if (!isSearchEngine && (country === "SG" || country === "CN")) {
+      if (!isSearchEngine && country !== "" && !ALLOWED_COUNTRIES.has(country)) {
         const accept = request.headers.get("accept") || "";
         const isJson = accept.includes("application/json");
 
@@ -87,7 +91,14 @@ export default {
           );
         }
 
-        const countryName = country === "SG" ? "Singapore" : "People's Republic of China";
+        let countryName = country;
+        try {
+          const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+          countryName = regionNames.of(country) || country;
+        } catch {
+          countryName = country;
+        }
+        const safeCountryName = countryName.replace(/[<>&"']/g, "");
 
         return new Response(
           `<!DOCTYPE html>
@@ -111,7 +122,7 @@ export default {
   <div class="card">
     <div class="badge">HTTP 403 Forbidden</div>
     <h1>Access Restricted from Your Region</h1>
-    <p>Access to Pool Supply Wholesalers is currently restricted for visitors originating from <strong>${countryName}</strong>.</p>
+    <p>Access to Pool Supply Wholesalers is currently unavailable for visitors originating from <strong>${safeCountryName}</strong>.</p>
     <div class="notice">
       Pool Supply Wholesalers is a North American wholesale distributor serving licensed commercial pool operators and US residential swimming pools.
     </div>
