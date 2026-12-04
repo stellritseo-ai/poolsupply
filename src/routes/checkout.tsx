@@ -1,34 +1,28 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect, useRef, useMemo, type FormEvent } from "react";
-import { loadStripe } from "@stripe/stripe-js";
-import { motion, AnimatePresence } from "framer-motion";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useEffect, type FormEvent } from "react";
+import { motion } from "framer-motion";
 import {
-  ChevronLeft,
   Lock,
   CreditCard,
   Truck,
   ShieldCheck,
   CheckCircle2,
-  Sparkles,
-  Zap,
-  Building2,
   AlertCircle,
-  Check,
-  Gift,
-  HelpCircle,
   Loader2,
+  ExternalLink,
 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PaymentCardBadges } from "@/components/site/PaymentCardIcons";
 import { formatUSD, useCart } from "@/components/site/cart-context";
-import { computeShipping, computeShippingAsync, type ShippingResult } from "@/lib/shipping";
 import { useAuth } from "@/components/site/auth-context";
-import { createOrderDb } from "@/lib/api/orders.functions";
-import { createStripePaymentIntentDb } from "@/lib/api/stripe.functions";
-import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
+import { createStripeCheckoutSessionDb } from "@/lib/api/stripe.functions";
+import { trackBeginCheckout } from "@/lib/analytics";
 
 export const Route = createFileRoute("/checkout")({
+  validateSearch: (s: Record<string, unknown>): { canceled?: boolean } => ({
+    canceled: s.canceled === true || s.canceled === "true" ? true : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Secure Checkout — Pool Supply Wholesalers" },
@@ -79,33 +73,9 @@ const INITIAL: FormState = {
   method: "standard",
 };
 
-// Lazy stripe promise — only created in browser, avoids SSR null resolution
-let _stripePromise: Promise<any> | null = null;
-function getStripePromise() {
-  if (typeof window === "undefined") return Promise.resolve(null);
-  if (!_stripePromise) {
-    _stripePromise = loadStripe(
-      "pk_live_51TxoN3LlienmBCcZCAlvmfLnIsLe0BaWwIaBTSm8CrVBjuh7dPLzpHbe9QXiWKR9zxPYdBqJNbEoPNDCSGWcL5C900sY0uRiB2",
-    );
-  }
-  return _stripePromise;
-}
-
-function normalizeCountryCode(country?: string): string {
-  if (!country) return "US";
-  const c = country.trim().toUpperCase();
-  if (c.length === 2) return c;
-  if (c === "UNITED STATES" || c === "USA" || c === "UNITED STATES OF AMERICA") return "US";
-  if (c === "CANADA") return "CA";
-  if (c === "UNITED KINGDOM" || c === "UK" || c === "GREAT BRITAIN") return "GB";
-  if (c === "AUSTRALIA") return "AU";
-  if (c === "MEXICO") return "MX";
-  return "US";
-}
-
 function CheckoutPage() {
-  const { items, subtotal, clear } = useCart();
-  const navigate = useNavigate();
+  const { items, subtotal } = useCart();
+  const { canceled } = Route.useSearch();
   const { user } = useAuth();
 
   const [form, setForm] = useState<FormState>({
@@ -123,12 +93,6 @@ function CheckoutPage() {
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
-
-  // Stripe Elements state
-  const [stripeInstance, setStripeInstance] = useState<any>(null);
-  const [cardElement, setCardElement] = useState<any>(null);
-  const [isStripeLoading, setIsStripeLoading] = useState(true);
-  const cardContainerRef = useRef<HTMLDivElement>(null);
 
   // Fixed tax rate
   const TAX_RATE = 0.0925;
@@ -200,7 +164,6 @@ function CheckoutPage() {
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
 
-  // Initialize official Stripe Elements on Mount — lazy to avoid SSR null resolution
   useEffect(() => {
     if (items.length > 0) {
       trackBeginCheckout(items, total);
@@ -208,59 +171,36 @@ function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Restore shipping fields if customer returned from a canceled Stripe Checkout session
   useEffect(() => {
-    let isMounted = true;
-
-    getStripePromise()
-      .then((stripe) => {
-        if (!isMounted || !stripe || !cardContainerRef.current) return;
-        setStripeInstance(stripe);
-
-        const elements = stripe.elements();
-        const card = elements.create("card", {
-          hidePostalCode: true,
-          style: {
-            base: {
-              color: "#0f172a",
-              fontSize: "14px",
-              fontFamily:
-                "'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-              fontWeight: "600",
-              "::placeholder": {
-                color: "#94a3b8",
-                fontWeight: "400",
-              },
-              iconColor: "#0284c7",
-            },
-            invalid: {
-              color: "#e11d48",
-              iconColor: "#e11d48",
-            },
-          },
-        });
-
-        card.mount(cardContainerRef.current);
-
-        card.on("change", (event: any) => {
-          if (event.error) {
-            setStripeError(event.error.message);
-          } else {
-            setStripeError(null);
-          }
-        });
-
-        setCardElement(card);
-        setIsStripeLoading(false);
-      })
-      .catch((err) => {
-        console.error("Stripe initialization error:", err);
-        setIsStripeLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    if (!canceled || typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem("aquapro_pending_order");
+      if (!raw) return;
+      const pending = JSON.parse(raw);
+      if (!pending || typeof pending !== "object") return;
+      const nameParts = String(pending.name || "").trim().split(" ");
+      setForm((prev) => ({
+        ...prev,
+        email: pending.email || prev.email,
+        phone: pending.phone || prev.phone,
+        firstName: nameParts[0] || prev.firstName,
+        lastName: nameParts.slice(1).join(" ") || prev.lastName,
+        company: pending.company || prev.company,
+        address1: pending.address?.line1 || prev.address1,
+        address2: pending.address?.line2 || prev.address2,
+        city: pending.address?.city || prev.city,
+        state: pending.address?.state || prev.state,
+        zip: pending.address?.zip || prev.zip,
+        country: pending.address?.country || prev.country,
+      }));
+      if (pending.promoCode) {
+        setAppliedPromo(pending.promoCode);
+      }
+    } catch {
+      // ignore malformed localStorage
+    }
+  }, [canceled]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -270,119 +210,11 @@ function CheckoutPage() {
     setStripeError(null);
 
     const orderId = "AQ-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    let paymentIntentId = "";
     const customerFullName = `${form.firstName} ${form.lastName}`.trim();
     const itemSummary = items.map((it) => `${it.name} (x${it.qty})`).join(", ");
     const stripeDescription = `Pool Supply Wholesalers Order #${orderId} - ${customerFullName} (${form.email}) - Items: ${itemSummary.slice(0, 150)}`;
 
-    // Process Stripe Payment Intent if paymentType === 'stripe'
-    if (form.paymentType === "stripe") {
-      try {
-        setStripeStatus("Initializing encrypted payment session...");
-
-        // 1. Create PaymentIntent on server with Secret Key to receive client_secret
-        const stripeRes = await createStripePaymentIntentDb({
-          data: {
-            amount: total,
-            currency: "usd",
-            email: form.email,
-            phone: form.phone,
-            description: stripeDescription,
-            cardName: form.cardName || customerFullName,
-            metadata: {
-              order_id: orderId,
-              customer_name: customerFullName,
-              customer_email: form.email,
-              customer_phone: form.phone,
-              company: form.company || "N/A",
-              order_items: itemSummary.slice(0, 450),
-              delivery_address: `${form.address1}, ${form.city}, ${form.state} ${form.zip}`,
-            },
-            address: {
-              line1: form.address1,
-              line2: form.address2,
-              city: form.city,
-              state: form.state,
-              zip: form.zip,
-              country: form.country,
-            },
-          },
-        });
-
-        if (!stripeRes.success || !stripeRes.clientSecret) {
-          setStripeError(stripeRes.error || "Failed to initialize payment session with Stripe.");
-          setSubmitting(false);
-          return;
-        }
-
-        // 2. Confirm card payment securely — resolve stripePromise fresh to guarantee live mode
-        setStripeStatus("Authorizing card payment with your bank...");
-
-        // Resolve the official @stripe/stripe-js instance (guaranteed live mode)
-        const stripeClient = await getStripePromise();
-
-        if (!stripeClient || !cardElement) {
-          setStripeError("Payment gateway is initializing. Please wait a moment and try again.");
-          setSubmitting(false);
-          return;
-        }
-
-        const { paymentIntent, error } = await stripeClient.confirmCardPayment(
-          stripeRes.clientSecret,
-          {
-            payment_method: {
-              card: cardElement,
-              billing_details: {
-                name: (form.cardName || customerFullName).trim(),
-                email: form.email.trim(),
-                phone: form.phone.trim(),
-                address: {
-                  line1: form.address1.trim(),
-                  line2: form.address2 ? form.address2.trim() : undefined,
-                  city: form.city.trim(),
-                  state: form.state.trim(),
-                  postal_code: form.zip.trim(),
-                  country: normalizeCountryCode(form.country),
-                },
-              },
-            },
-          },
-        );
-
-        if (error) {
-          console.error("Stripe Card Confirmation Error:", error);
-          setStripeError(
-            error.message ||
-              "Payment authorization failed. Please check your card details and try again.",
-          );
-          setSubmitting(false);
-          return;
-        }
-
-        if (
-          !paymentIntent ||
-          (paymentIntent.status !== "succeeded" &&
-            paymentIntent.status !== "processing" &&
-            paymentIntent.status !== "requires_capture")
-        ) {
-          setStripeError(
-            `Payment status was ${paymentIntent?.status || "incomplete"}. Please try again.`,
-          );
-          setSubmitting(false);
-          return;
-        }
-
-        paymentIntentId = paymentIntent.id;
-        setStripeStatus(`Payment Approved · Ref: ${paymentIntentId.slice(-8)}`);
-      } catch (err: any) {
-        console.error("Stripe submission error:", err);
-        setStripeError(err.message || "Failed to communicate with Stripe Live Payment Gateway.");
-        setSubmitting(false);
-        return;
-      }
-    }
-
-    const order = {
+    const pendingOrder = {
       id: orderId,
       placedAt: new Date().toISOString(),
       email: form.email,
@@ -406,30 +238,65 @@ function CheckoutPage() {
       promoCode: appliedPromo,
       method: form.method,
       paymentType: form.paymentType,
-      paymentStatus: paymentIntentId
-        ? `Paid via Stripe (${paymentIntentId})`
-        : "Paid (Stripe Encrypted)",
+      paymentStatus: "Pending Stripe Checkout",
     };
 
     try {
-      await createOrderDb({ data: order as any });
-      window.localStorage.setItem("aquapro_last_order", JSON.stringify(order));
-      trackPurchase({
-        transactionId: orderId,
-        value: total,
-        tax,
-        shipping,
-        coupon: appliedPromo,
-        items,
-      });
-    } catch (err) {
-      console.error("Failed to save order:", err);
-    }
+      setStripeStatus("Creating secure Stripe Checkout session...");
 
-    setTimeout(() => {
-      clear();
-      navigate({ to: "/order-confirmation", search: { id: orderId } });
-    }, 600);
+      // Save pending order locally so /order-confirmation can finalize it once Stripe verifies payment
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("aquapro_pending_order", JSON.stringify(pendingOrder));
+      }
+
+      const stripeRes = await createStripeCheckoutSessionDb({
+        data: {
+          orderId,
+          origin: window.location.origin,
+          email: form.email,
+          phone: form.phone,
+          description: stripeDescription,
+          items: items.map((it) => ({
+            id: it.id,
+            name: it.name,
+            brand: it.brand,
+            price: it.price,
+            qty: it.qty,
+            img: it.img,
+          })),
+          discount,
+          promoCode: appliedPromo,
+          tax,
+          shipping,
+          metadata: {
+            order_id: orderId,
+            customer_name: customerFullName,
+            customer_email: form.email,
+            customer_phone: form.phone,
+            company: form.company || "N/A",
+            order_items: itemSummary.slice(0, 450),
+            delivery_address: `${form.address1}, ${form.city}, ${form.state} ${form.zip}`,
+          },
+        },
+      });
+
+      if (!stripeRes.success || !stripeRes.url) {
+        setStripeError(
+          stripeRes.error || "Failed to initialize Stripe Checkout session. Please try again.",
+        );
+        setStripeStatus(null);
+        setSubmitting(false);
+        return;
+      }
+
+      setStripeStatus("Redirecting to Stripe's secure checkout website...");
+      window.location.href = stripeRes.url;
+    } catch (err: any) {
+      console.error("Stripe checkout redirect error:", err);
+      setStripeError(err.message || "Failed to connect to Stripe Checkout. Please try again.");
+      setStripeStatus(null);
+      setSubmitting(false);
+    }
   }
 
   if (items.length === 0 && !submitting) {
@@ -793,9 +660,26 @@ function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Stripe Payment Gateway Section */}
-              <Section icon={CreditCard} title="Payment Details (Stripe Official)">
+              {/* Stripe Hosted Checkout Section */}
+              <Section icon={CreditCard} title="Payment Method (Stripe Checkout)">
                 <div className="space-y-4">
+                  {canceled && !stripeError && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-start gap-2.5 shadow-sm"
+                    >
+                      <AlertCircle className="size-4 text-amber-600 shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <div className="font-black text-amber-950">Checkout Canceled</div>
+                        <div className="mt-0.5 text-amber-800 font-medium">
+                          No payment was taken. Your cart items and shipping details are saved — click
+                          below whenever you're ready to complete payment on Stripe.
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
                   {stripeError && (
                     <motion.div
                       initial={{ opacity: 0, y: -5 }}
@@ -804,7 +688,7 @@ function CheckoutPage() {
                     >
                       <AlertCircle className="size-4 text-rose-600 shrink-0 mt-0.5" />
                       <div className="flex-1">
-                        <div className="font-black text-rose-900">Payment Authorization Notice</div>
+                        <div className="font-black text-rose-900">Payment Session Notice</div>
                         <div className="mt-0.5 text-rose-700 font-medium">{stripeError}</div>
                       </div>
                     </motion.div>
@@ -817,49 +701,29 @@ function CheckoutPage() {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs">
-                    <span className="font-extrabold text-slate-700 flex items-center gap-1.5">
-                      <Lock className="size-4 text-cyan-600 shrink-0" /> Stripe Secure Payment
-                    </span>
-                    <PaymentCardBadges />
-                  </div>
-
-                  <Input
-                    label="Cardholder Full Name"
-                    required
-                    value={form.cardName || `${form.firstName} ${form.lastName}`.trim()}
-                    onChange={(v) => set("cardName", v)}
-                    placeholder="John Smith"
-                  />
-
-                  {/* Stripe Card Element Mount Container */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="block text-xs font-black uppercase tracking-wider text-slate-600">
-                        Card Number, Expiration & CVC
-                      </span>
-                      <span className="text-xs font-bold text-slate-400">
-                        End-to-End Encrypted
-                      </span>
-                    </div>
-                    <div className="relative">
-                      <div
-                        ref={cardContainerRef}
-                        className="w-full min-h-[50px] px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus-within:border-cyan-500 focus-within:bg-white transition-all shadow-2xs"
-                      />
-                      {isStripeLoading && (
-                        <div className="absolute inset-0 bg-slate-50 rounded-2xl flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
-                          <Loader2 className="size-4 animate-spin text-cyan-600" />
-                          <span>Loading Secure Stripe Gateway...</span>
+                  <div className="p-5 rounded-2xl bg-slate-50 border-2 border-cyan-500/80 shadow-xs space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="size-4 rounded-full border border-cyan-600 bg-cyan-600 flex items-center justify-center">
+                          <div className="size-1.5 rounded-full bg-white" />
                         </div>
-                      )}
+                        <span className="font-black text-sm text-slate-900">
+                          Secure Stripe Hosted Checkout
+                        </span>
+                      </div>
+                      <PaymentCardBadges />
                     </div>
+                    <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                      When you click <strong>Proceed to Stripe Checkout</strong>, you will be
+                      redirected directly to Stripe's official 256-bit encrypted payment page to
+                      pay via Credit Card, Debit Card, Apple Pay, or Google Pay.
+                    </p>
                   </div>
 
                   <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5 pt-1">
                     <ShieldCheck className="size-4 text-emerald-600 shrink-0" />
-                    Official Stripe Live Gateway. Your card data is processed directly inside
-                    Stripe's encrypted vault.
+                    Your card details are entered exclusively on checkout.stripe.com and never touch
+                    our servers.
                   </p>
                 </div>
               </Section>
@@ -1012,18 +876,19 @@ function CheckoutPage() {
                 {/* Submit Order Button */}
                 <button
                   type="submit"
-                  disabled={submitting || isStripeLoading}
+                  disabled={submitting}
                   className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white font-black text-sm shadow-xl hover:brightness-110 active:scale-98 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {submitting ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
-                      <span>Authorizing Live Payment...</span>
+                      <span>Redirecting to Stripe...</span>
                     </>
                   ) : (
                     <>
                       <Lock className="size-4" />
-                      <span>Complete Order · {formatUSD(total)}</span>
+                      <span>Proceed to Stripe Checkout · {formatUSD(total)}</span>
+                      <ExternalLink className="size-4 opacity-80" />
                     </>
                   )}
                 </button>

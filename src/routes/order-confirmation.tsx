@@ -28,12 +28,15 @@ import {
   AlertCircle,
   Layers,
   ChevronDown,
+  Loader2,
 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { formatUSD, type CartItem } from "@/components/site/cart-context";
+import { formatUSD, useCart, type CartItem } from "@/components/site/cart-context";
 import { getProductImage } from "@/lib/products";
-import { getOrderByIdDb } from "@/lib/api/orders.functions";
+import { createOrderDb, getOrderByIdDb } from "@/lib/api/orders.functions";
+import { verifyStripeCheckoutSessionDb } from "@/lib/api/stripe.functions";
+import { trackPurchase } from "@/lib/analytics";
 
 type Order = {
   id: string;
@@ -192,6 +195,7 @@ function ConfettiShower() {
 export const Route = createFileRoute("/order-confirmation")({
   validateSearch: (s: Record<string, unknown>) => ({
     id: typeof s.id === "string" ? s.id : undefined,
+    session_id: typeof s.session_id === "string" ? s.session_id : undefined,
   }),
   head: () => {
     return {
@@ -210,18 +214,109 @@ export const Route = createFileRoute("/order-confirmation")({
 });
 
 function ConfirmationPage() {
-  const { id: searchId } = Route.useSearch();
+  const { id: searchId, session_id: sessionId } = Route.useSearch();
+  const { clear } = useCart();
   const orderId = searchId || "AQ-TZRW4H";
 
   const [order, setOrder] = useState<Order>(() => getInitialFallbackOrder(orderId));
+  const [confirming, setConfirming] = useState<boolean>(Boolean(sessionId));
+  const [confirmError, setConfirmError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [trackingOpen, setTrackingOpen] = useState(false);
+  const finalizePromiseRef = useRef<{
+    sessionId: string;
+    promise: Promise<{ order?: Order; error?: string }>;
+  } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadOrder() {
+      // 0. If returning from Stripe Hosted Checkout, verify payment & finalize the pending order
+      if (sessionId && typeof window !== "undefined") {
+        setConfirming(true);
+        setConfirmError(null);
+
+        if (finalizePromiseRef.current?.sessionId !== sessionId) {
+          const promise = (async (): Promise<{ order?: Order; error?: string }> => {
+            try {
+              const verifyRes = await verifyStripeCheckoutSessionDb({
+                data: { sessionId },
+              });
+
+              if (!verifyRes.success || !verifyRes.paid) {
+                return {
+                  error:
+                    verifyRes.error ||
+                    "We could not verify payment completion for this Stripe session. No order was finalized.",
+                };
+              }
+
+              const pendingRaw = window.localStorage.getItem("aquapro_pending_order");
+              if (pendingRaw) {
+                const pending = JSON.parse(pendingRaw);
+                const paymentIntentId = verifyRes.paymentIntentId || undefined;
+                const finalizedOrder: Order & { paymentIntentId?: string } = {
+                  ...pending,
+                  id: pending.id || verifyRes.orderId || orderId,
+                  paymentIntentId,
+                  paymentStatus: paymentIntentId
+                    ? `Paid via Stripe (${paymentIntentId})`
+                    : "Paid via Stripe Checkout",
+                };
+
+                try {
+                  await createOrderDb({ data: finalizedOrder as any });
+                } catch (dbErr) {
+                  console.error("Failed to persist verified order to DB:", dbErr);
+                }
+
+                window.localStorage.setItem("aquapro_last_order", JSON.stringify(finalizedOrder));
+                window.localStorage.removeItem("aquapro_pending_order");
+
+                trackPurchase({
+                  transactionId: finalizedOrder.id,
+                  value: finalizedOrder.total,
+                  tax: finalizedOrder.tax,
+                  shipping: finalizedOrder.shipping,
+                  coupon: finalizedOrder.promoCode,
+                  items: finalizedOrder.items,
+                });
+
+                clear();
+
+                return { order: finalizedOrder };
+              }
+
+              return {};
+            } catch (err: any) {
+              console.error("Stripe checkout verification failed:", err);
+              return {
+                error: err?.message || "Something went wrong verifying your Stripe payment.",
+              };
+            }
+          })();
+
+          finalizePromiseRef.current = { sessionId, promise };
+        }
+
+        const result = await finalizePromiseRef.current.promise;
+        if (!isMounted) return;
+
+        if (result.error) {
+          setConfirmError(result.error);
+          setConfirming(false);
+          return;
+        }
+
+        if (result.order) {
+          setOrder(result.order);
+          setConfirming(false);
+          return;
+        }
+      }
+
       // 1. Try loading from MongoDB via server function
       if (orderId) {
         try {
@@ -231,6 +326,7 @@ function ConfirmationPage() {
           };
           if (isMounted && res.success && res.order) {
             setOrder(res.order);
+            setConfirming(false);
             return;
           }
         } catch (e) {
@@ -307,6 +403,7 @@ function ConfirmationPage() {
 
               if (isMounted) {
                 setOrder(matchedOrder);
+                setConfirming(false);
                 return;
               }
             }
@@ -315,13 +412,17 @@ function ConfirmationPage() {
           console.error("Failed to parse localStorage order:", err);
         }
       }
+
+      if (isMounted) {
+        setConfirming(false);
+      }
     }
 
     loadOrder();
     return () => {
       isMounted = false;
     };
-  }, [orderId]);
+  }, [orderId, sessionId, clear]);
 
   const copyOrderId = () => {
     navigator.clipboard.writeText(order.id);
@@ -392,6 +493,63 @@ function ConfirmationPage() {
       transition: { type: "spring" as const, stiffness: 350, damping: 26 },
     },
   };
+
+  if (confirming) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col">
+        <Header alwaysDark />
+        <main className="flex-1 grid place-items-center px-6 pt-32 pb-20">
+          <div className="text-center max-w-md space-y-4">
+            <div className="size-16 rounded-2xl bg-cyan-50 border border-cyan-200 grid place-items-center mx-auto shadow-sm">
+              <Loader2 className="size-8 text-cyan-600 animate-spin" />
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-slate-900">
+              Confirming Your Stripe Payment...
+            </h1>
+            <p className="text-sm text-slate-500 font-medium">
+              Please wait a moment while we verify your transaction and generate your wholesale
+              order receipt.
+            </p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (confirmError) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col">
+        <Header alwaysDark />
+        <main className="flex-1 grid place-items-center px-6 pt-32 pb-20">
+          <div className="text-center max-w-md space-y-5 bg-white p-8 rounded-3xl border border-rose-200 shadow-lg">
+            <div className="size-16 rounded-2xl bg-rose-50 border border-rose-200 grid place-items-center mx-auto">
+              <AlertCircle className="size-8 text-rose-600" />
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-slate-900">
+              Payment Verification Needed
+            </h1>
+            <p className="text-sm text-slate-600 font-medium leading-relaxed">{confirmError}</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+              <Link
+                to="/checkout"
+                className="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold text-sm shadow-md hover:brightness-110 transition"
+              >
+                Return to Checkout
+              </Link>
+              <Link
+                to="/contact"
+                className="px-6 py-3 rounded-2xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition"
+              >
+                Contact Support
+              </Link>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans selection:bg-cyan-500/20 flex flex-col relative print:bg-white">

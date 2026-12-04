@@ -166,6 +166,12 @@ export const createOrderDb = createServerFn({ method: "POST" })
       if (!db) return { success: false, error: "Database unavailable." };
       const ordersCol = db.collection("orders");
 
+      // Idempotency guard: prevent duplicate orders/emails if confirmation page reloads
+      const existingOrder = await ordersCol.findOne({ id: data.id });
+      if (existingOrder) {
+        return { success: true, orderId: data.id, alreadyExists: true };
+      }
+
       const toInsert = { ...data };
       if (!toInsert.status) toInsert.status = "Pending";
 
