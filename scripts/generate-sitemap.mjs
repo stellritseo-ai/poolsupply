@@ -27,9 +27,11 @@ function toGoogleCompatibleImageUrl(imgUrl) {
   const clean = imgUrl.trim().replace(/ /g, "%20");
   if (!clean) return "";
   if (clean.includes("res.cloudinary.com") && clean.includes("/image/upload/")) {
-    if (!clean.includes("/f_jpg") && !clean.includes("/f_png")) {
-      return clean.replace("/image/upload/", "/image/upload/f_jpg,q_auto/");
+    let url = clean;
+    if (!url.includes("/f_jpg") && !url.includes("/f_png")) {
+      url = url.replace("/image/upload/", "/image/upload/f_jpg,q_auto/");
     }
+    return url.replace(/\.avif(\?.*)?$/i, ".jpg$1");
   }
   return clean.startsWith("http")
     ? clean

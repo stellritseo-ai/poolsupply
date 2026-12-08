@@ -52,11 +52,14 @@ export function toGoogleCompatibleImageUrl(imgUrl?: string | null): string {
   ) {
     return fallback;
   }
-  // Cloudinary supports on-the-fly JPEG delivery via f_jpg,q_auto for .avif / .webp / etc.
+  // Cloudinary supports on-the-fly JPEG delivery via f_jpg,q_auto + .jpg extension
+  // (avoids strict Google Merchant Center / Rich Results URL-extension checks on .avif)
   if (clean.includes("res.cloudinary.com") && clean.includes("/image/upload/")) {
-    if (!clean.includes("/f_jpg") && !clean.includes("/f_png")) {
-      return clean.replace("/image/upload/", "/image/upload/f_jpg,q_auto/");
+    let url = clean;
+    if (!url.includes("/f_jpg") && !url.includes("/f_png")) {
+      url = url.replace("/image/upload/", "/image/upload/f_jpg,q_auto/");
     }
+    return url.replace(/\.avif(\?.*)?$/i, ".jpg$1");
   }
   if (clean.startsWith("http")) return clean;
   if (clean.startsWith("/")) return `https://poolsupplywholesalers.com${clean}`;
