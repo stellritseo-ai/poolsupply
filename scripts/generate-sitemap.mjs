@@ -22,6 +22,126 @@ function escapeXml(unsafe) {
     .replace(/'/g, "&apos;");
 }
 
+function toGoogleCompatibleImageUrl(imgUrl) {
+  if (!imgUrl || typeof imgUrl !== "string") return "";
+  const clean = imgUrl.trim().replace(/ /g, "%20");
+  if (!clean) return "";
+  if (clean.includes("res.cloudinary.com") && clean.includes("/image/upload/")) {
+    if (!clean.includes("/f_jpg") && !clean.includes("/f_png")) {
+      return clean.replace("/image/upload/", "/image/upload/f_jpg,q_auto/");
+    }
+  }
+  return clean.startsWith("http")
+    ? clean
+    : `${BASE_URL}${clean.startsWith("/") ? "" : "/"}${clean}`;
+}
+
+function resolveBrand(rawBrand, productName) {
+  const name = String(productName || "");
+  let brand = String(rawBrand || "")
+    .replace(/Swim Distributors/gi, "Pool Supply Wholesalers")
+    .replace(/Horizon\s+SPA\s*&\s*Pool(\s+Parts)?/gi, "Pool Supply Wholesalers")
+    .trim();
+  if (!brand || /^fluidra$/i.test(brand) || /^pool supply wholesalers$/i.test(brand)) {
+    if (/\b(jandy|aqualink|truclear|flopro|jxi|epump|neverlube|versa\s*plumb)\b/i.test(name)) return "Jandy";
+    if (/\bpolaris\b/i.test(name)) return "Polaris";
+    if (/\b(zodiac|baracuda|nature2|fusion\s*soft|cyclonic)\b/i.test(name)) return "Zodiac";
+    if (/\b(pentair|intelliflo|mastertemp|intellicenter|intellichlor|whisperflo|superflo|clean\s*&\s*clear)\b/i.test(name)) return "Pentair";
+    if (/\b(hayward|tristar|omnilogic|aquarite|swimclear|super\s*pump|maxflo|progrid)\b/i.test(name)) return "Hayward";
+    if (/\b(raypak|rheem|avia)\b/i.test(name)) return "Raypak";
+  }
+  return brand || "Pool Supply Wholesalers";
+}
+
+function scrubDistributorText(text) {
+  if (!text || typeof text !== "string") return "";
+  return text
+    .replace(/Engineered for Horizon\s+SPA\s*&\s*Pool(\s+Parts)?\s+search\s+catalog\s+installations\.?/gi, "Engineered for commercial and residential swimming pool installations.")
+    .replace(/Horizon\s+SPA\s*&\s*Pool(\s+Parts)?/gi, "Pool Supply Wholesalers")
+    .replace(/Swim Distributors/gi, "Pool Supply Wholesalers")
+    .replace(/\bsearch\s+catalog\s+installations\b/gi, "pool equipment installations")
+    .replace(/\bsearch\s+catalog\b/gi, "pool equipment")
+    .replace(/\bFluidra\s+(Jandy|Polaris|Zodiac)\b/gi, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ABBREV_RULES = [
+  [/\bPool\s+Htr\b/gi, "Pool Heater"],
+  [/\bHtr\b/gi, "Heater"],
+  [/\bNat\.?\s+Gas\b/gi, "Natural Gas"],
+  [/\bLp\s+Gas\b/gi, "Propane Gas"],
+  [/\bW\/\s*Gasket\b/gi, "with Gasket"],
+  [/\bW\/\s*O-?Ring\b/gi, "with O-Ring"],
+  [/\bW\/\s*Union(s)?\b/gi, "with Union$1"],
+  [/\bW\/\s*Lid\b/gi, "with Lid"],
+  [/\bW\/\s*/gi, "with "],
+  [/\bSlpl\b/gi, "Seal Plate"],
+  [/\bAlmd\b/gi, "Almond"],
+  [/\bThd\.?(?=\s|$|\.)/gi, "Threaded"],
+  [/\bAssy\.?\b/gi, "Assembly"],
+  [/\bRepl\.?\b/gi, "Replacement"],
+  [/\bBskt\.?\b/gi, "Basket"],
+  [/\bVlv\.?\b/gi, "Valve"],
+  [/\bPmp\.?\b/gi, "Pump"],
+  [/\bMtr\.?\b/gi, "Motor"],
+  [/\bHsg\.?\b/gi, "Housing"],
+  [/\bCvr\.?\b/gi, "Cover"],
+  [/\bCtrl\.?\b/gi, "Control"],
+  [/\bTstat\.?\b/gi, "Thermostat"],
+  [/\bIntfl\b/gi, "IntelliFlo"],
+  [/\bWfe\b/gi, "WhisperFlo"],
+  [/\bSqft\b/gi, "Sq. Ft."],
+  [/\bGpm\b/gi, "GPM"],
+  [/\bBtu\b/gi, "BTU"],
+  [/\bLed\b/gi, "LED"],
+  [/\bPvc\b/gi, "PVC"],
+  [/\bAsme\b/gi, "ASME"],
+  [/\bOem\b/gi, "OEM"],
+];
+
+function cleanProductName(rawName, brand) {
+  let cleaned = scrubDistributorText(rawName || "");
+  const letters = cleaned.replace(/[^a-zA-Z]/g, "");
+  if (letters.length >= 10 && letters === letters.toUpperCase()) {
+    cleaned = cleaned.toLowerCase().replace(/(^|\s|[-/])([a-z])/g, (_, sep, ch) => `${sep}${ch.toUpperCase()}`);
+  }
+  for (const [pattern, replacement] of ABBREV_RULES) {
+    cleaned = cleaned.replace(pattern, replacement);
+  }
+  if (brand && cleaned.toLowerCase().startsWith(brand.toLowerCase() + " ")) {
+    const trailingBrand = new RegExp(`\\s+${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+    cleaned = cleaned.replace(trailingBrand, "");
+  }
+  return cleaned.replace(/\s+/g, " ").trim();
+}
+
+function getEffectivePrice(p) {
+  const sale = Number(p.salePrice || 0);
+  if (sale > 0) return sale;
+  return Number(p.price || 0);
+}
+
+function getProductSitemapPriority(p) {
+  const price = getEffectivePrice(p);
+  const cat = String(p.category || "").toLowerCase();
+  const isCoreEquipment = /(pump|heat|filter|automation|salt|chlorin|cleaner|light)/.test(cat);
+  if (isCoreEquipment && price >= 300) return "0.9";
+  if (isCoreEquipment || price >= 100) return "0.75";
+  return "0.6";
+}
+
+function getGoogleProductCategory(cat) {
+  const c = String(cat || "").toLowerCase();
+  if (c.includes("pump")) return "Home & Garden > Pool & Spa > Pool & Spa Accessories > Pool Pumps";
+  if (c.includes("heat")) return "Home & Garden > Pool & Spa > Pool & Spa Accessories > Pool Heaters";
+  if (c.includes("filter")) return "Home & Garden > Pool & Spa > Pool & Spa Accessories > Pool Filters";
+  if (c.includes("cleaner")) return "Home & Garden > Pool & Spa > Pool & Spa Accessories > Pool Vacuums";
+  if (c.includes("light")) return "Home & Garden > Pool & Spa > Pool & Spa Accessories > Pool & Spa Lighting";
+  if (c.includes("chemical") || c.includes("salt") || c.includes("chlorin")) return "Home & Garden > Pool & Spa > Pool & Spa Chemicals";
+  return "Home & Garden > Pool & Spa > Pool & Spa Accessories";
+}
+
 function extractSlugsFromTs(filePath) {
   if (!fs.existsSync(filePath)) return [];
   const content = fs.readFileSync(filePath, "utf-8");
@@ -187,26 +307,36 @@ ${Array.from(brandCategoryPairs.values())
 fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap-categories.xml"), catBrandXml);
 console.log(`Saved sitemap-categories.xml (${categories.size} categories, ${brands.size} brands, ${brandCategoryPairs.size} brand-category hubs)`);
 
-// 3. Generate products sitemap with Google Image extension
+// 3. Generate products sitemap with Google Image extension (JPG-compatible & tiered priority)
 const productsXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${products
   .map((p) => {
+    const brandName = resolveBrand(p.brand, p.name);
+    const displayName = cleanProductName(p.name, brandName);
+    const priority = getProductSitemapPriority(p);
     let imageXml = "";
-    if (p.img && typeof p.img === "string") {
-      const imgUrl = p.img.startsWith("http") ? p.img : `${BASE_URL}${p.img.startsWith("/") ? "" : "/"}${p.img}`;
-      imageXml = `
+    if (
+      p.img &&
+      typeof p.img === "string" &&
+      !p.img.toLowerCase().includes("commingsoon") &&
+      !p.img.toLowerCase().includes("comingsoon")
+    ) {
+      const imgUrl = toGoogleCompatibleImageUrl(p.img);
+      if (imgUrl) {
+        imageXml = `
     <image:image>
       <image:loc>${escapeXml(imgUrl)}</image:loc>
-      <image:title>${escapeXml(p.name || "Pool Equipment")}</image:title>
+      <image:title>${escapeXml(displayName || "Pool Equipment")}</image:title>
     </image:image>`;
+      }
     }
     return `  <url>
     <loc>${BASE_URL}/products/${escapeXml(p.id)}</loc>
     <lastmod>${TODAY}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>${imageXml}
+    <priority>${priority}</priority>${imageXml}
   </url>`;
   })
   .join("\n")}
@@ -308,9 +438,9 @@ const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
 fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), sitemapIndex);
 console.log("Master sitemap index generated successfully!");
 
-// 6. Generate Google Merchant Center RSS 2.0 XML Product Feed (Phase 10)
+// 6. Generate Google Merchant Center RSS 2.0 XML Product Feed (Live Checkout Sale Price + JPEG Images)
 const merchantEligibleProducts = products.filter((p) => {
-  const priceNum = Number(p.price || 0);
+  const priceNum = getEffectivePrice(p);
   const hasValidImage =
     p.img &&
     typeof p.img === "string" &&
@@ -327,22 +457,34 @@ const merchantXml = `<?xml version="1.0" encoding="UTF-8"?>
     <description>Commercial and residential pool equipment, pumps, heaters, filters, automation, and genuine OEM replacement parts from Pool Supply Wholesalers.</description>
 ${merchantEligibleProducts
   .map((p) => {
-    const imgUrl = p.img.startsWith("http")
-      ? p.img
-      : `${BASE_URL}${p.img.startsWith("/") ? "" : "/"}${p.img}`;
-    const brandName = p.brand || "Pool Supply Wholesalers";
-    const mpn = p.sku || p.id;
+    const imgUrl = toGoogleCompatibleImageUrl(p.img);
+    const brandName = resolveBrand(p.brand, p.name);
+    const displayName = cleanProductName(p.name, brandName);
+    const mpn = p.partNumber || p.sku || p.id;
+    const effectivePrice = getEffectivePrice(p);
     const rawDesc =
-      p.description ||
-      `${p.name} (${brandName} ${mpn}) — Genuine ${p.category || "Pool Equipment"} available from Pool Supply Wholesalers.`;
+      scrubDistributorText(p.description) ||
+      `${displayName} (${brandName} ${mpn}) — Genuine OEM ${p.category || "Pool Equipment"} available with free US shipping from Pool Supply Wholesalers.`;
     const cleanDesc = String(rawDesc).replace(/\s+/g, " ").trim().slice(0, 4900);
     const availability = Number(p.stock || 0) > 0 ? "in_stock" : "out_of_stock";
-    const gtinTag = p.gtin
-      ? `      <g:gtin>${escapeXml(p.gtin)}</g:gtin>\n      <g:identifier_exists>yes</g:identifier_exists>`
+    const gtinDigits = p.gtin ? String(p.gtin).replace(/\D/g, "") : "";
+    const hasValidGtin = [8, 12, 13, 14].includes(gtinDigits.length);
+    const gtinTag = hasValidGtin
+      ? `      <g:gtin>${escapeXml(gtinDigits)}</g:gtin>\n      <g:identifier_exists>yes</g:identifier_exists>`
       : `      <g:identifier_exists>no</g:identifier_exists>`;
+    const titleNeedsBrand = !displayName.toLowerCase().includes(brandName.toLowerCase());
+    const titleNeedsMpn = mpn && !displayName.toLowerCase().includes(String(mpn).toLowerCase());
+    const feedTitle = [
+      titleNeedsBrand ? brandName : "",
+      displayName,
+      titleNeedsMpn ? mpn : "",
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 150);
     return `    <item>
       <g:id>${escapeXml(p.id)}</g:id>
-      <g:title>${escapeXml(`${p.name} - ${brandName} ${mpn}`.slice(0, 150))}</g:title>
+      <g:title>${escapeXml(feedTitle)}</g:title>
       <g:description>${escapeXml(cleanDesc)}</g:description>
       <g:link>${BASE_URL}/products/${escapeXml(p.id)}</g:link>
       <g:image_link>${escapeXml(imgUrl)}</g:image_link>
@@ -351,7 +493,8 @@ ${merchantEligibleProducts
 ${gtinTag}
       <g:condition>new</g:condition>
       <g:availability>${availability}</g:availability>
-      <g:price>${Number(p.price).toFixed(2)} USD</g:price>
+      <g:price>${effectivePrice.toFixed(2)} USD</g:price>
+      <g:google_product_category>${escapeXml(getGoogleProductCategory(p.category))}</g:google_product_category>
       <g:product_type>${escapeXml(p.category || "Pool & Spa Equipment")}</g:product_type>
       <g:shipping>
         <g:country>US</g:country>

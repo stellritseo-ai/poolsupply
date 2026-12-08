@@ -14,6 +14,15 @@ import {
   Review,
   Product,
 } from "@/lib/products";
+import {
+  cleanProductDisplayName,
+  extractVerifiedGtin,
+  getEffectiveProductPrice,
+  getVerifiedRealReviews,
+  resolveProductBrand,
+  scrubDistributorText,
+  toGoogleCompatibleImageUrl,
+} from "@/lib/product-seo";
 import { addReviewDb, getProductByIdDb, getProductsDb } from "@/lib/api/products.functions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -236,15 +245,19 @@ export const Route = createFileRoute("/products/$productId")({
   },
   head: ({ loaderData, params }) => {
     const product = loaderData?.product || null;
-    const displayTitle = product?.displayName || product?.name || "";
+    const rawName = product?.displayName || product?.name || "";
+    const effectiveBrand = resolveProductBrand(product?.brand, rawName);
+    const displayTitle = cleanProductDisplayName(rawName, effectiveBrand);
     const partNum = product?.partNumber || product?.specs?.["Part Number"] || "";
+    const modelCode = (partNum || product?.sku || "").trim();
+    const effectivePrice = getEffectiveProductPrice(product);
+    const cleanDescription = scrubDistributorText(product?.description);
+    const verifiedGtin = extractVerifiedGtin(product);
 
     // Phase 4 SEO Title Structure: [Verified Product Name] | [Manufacturer] [Model Number] | Pool Supply Wholesalers
     const buildTitle = () => {
       if (!displayTitle) return "Pool Equipment Product Details | Pool Supply Wholesalers";
-      const brand = (product?.brand || "Commercial").trim();
-      const modelCode = (partNum || product?.sku || "").trim();
-      const brandAndModel = [brand, modelCode].filter(Boolean).join(" ");
+      const brandAndModel = [effectiveBrand, modelCode].filter(Boolean).join(" ");
       return `${displayTitle} | ${brandAndModel} | Pool Supply Wholesalers`;
     };
     const title = buildTitle();
@@ -253,32 +266,31 @@ export const Route = createFileRoute("/products/$productId")({
     const buildDescription = () => {
       if (!product)
         return "Shop commercial and residential pool equipment at wholesale pricing from Pool Supply Wholesalers.";
-      if (product.description && product.description.length > 40) {
-        return product.description.slice(0, 160).trim();
-      }
-      const effectivePrice =
-        product.salePrice && product.salePrice > 0 ? product.salePrice : product.price;
       const priceStr = effectivePrice ? ` for ${formatUSD(effectivePrice)}` : "";
-      const skuStr = partNum
-        ? ` (Part #${partNum} / SKU ${product.sku})`
-        : product.sku
-          ? ` (SKU #${product.sku})`
-          : "";
-      const brandStr = product.brand ? `${product.brand} ` : "";
+      const skuStr = modelCode ? ` (Part #${modelCode})` : "";
+      const brandPrefix = displayTitle.toLowerCase().startsWith(effectiveBrand.toLowerCase())
+        ? ""
+        : `${effectiveBrand} `;
+      if (cleanDescription && cleanDescription.length > 40) {
+        const prefix = `Buy ${brandPrefix}${displayTitle}${skuStr}${priceStr} with free US shipping. `;
+        const remaining = Math.max(0, 160 - prefix.length);
+        return remaining >= 35
+          ? `${prefix}${cleanDescription.slice(0, remaining).trim()}`
+          : cleanDescription.slice(0, 160).trim();
+      }
       const detailText =
-        product.details && product.details !== displayTitle ? product.details : null;
+        product.details && product.details !== rawName ? scrubDistributorText(product.details) : null;
       const descSource =
         detailText ||
-        product.description ||
-        `${product.brand || ""} ${product.category || "Pool Equipment"}`;
-      const snippet = descSource.slice(0, 110).trim();
-      return `Shop ${brandStr}${displayTitle}${skuStr}${priceStr} at Pool Supply Wholesalers. ${snippet}. Free nationwide shipping & fast warehouse dispatch.`;
+        cleanDescription ||
+        `${effectiveBrand} ${product.category || "Pool Equipment"}`;
+      const snippet = descSource.slice(0, 100).trim();
+      return `Shop ${brandPrefix}${displayTitle}${skuStr}${priceStr} at Pool Supply Wholesalers. ${snippet}. Free nationwide shipping & fast warehouse dispatch.`.slice(0, 160);
     };
     const description = buildDescription();
 
-    const imageUrl = product?.img
-      ? getProductImage(product.img)
-      : "https://poolsupplywholesalers.com/about-hero.png";
+    // Google Rich Results & OpenGraph require JPEG/PNG/WebP (never .avif)
+    const imageUrl = toGoogleCompatibleImageUrl(product?.img ? getProductImage(product.img) : null);
     // Always use the product's canonical ID in the canonical tag to prevent duplicate URLs
     const canonicalProductId = product?.id || params.productId;
     const productUrl = `https://poolsupplywholesalers.com/products/${canonicalProductId}`;
@@ -292,12 +304,30 @@ export const Route = createFileRoute("/products/$productId")({
           .replace(/[^a-z0-9-]/g, "")
       : "all";
 
-    const realReviews = product?.reviews || [];
+    // Filter out synthetic seeded reviews so AggregateRating is emitted ONLY for verified real reviews
+    const realReviews = getVerifiedRealReviews(product?.reviews);
 
     const avgRating =
       realReviews.length > 0
         ? (realReviews.reduce((acc, r) => acc + (r.rating || 5), 0) / realReviews.length).toFixed(1)
         : undefined;
+
+    const productFaqs = product
+      ? [
+          {
+            q: `Is ${effectiveBrand} ${modelCode || displayTitle} a genuine OEM product?`,
+            a: `Yes. Pool Supply Wholesalers supplies factory-new ${effectiveBrand} equipment and replacement components identified by manufacturer model number ${modelCode || product.sku}.`,
+          },
+          {
+            q: `How do I confirm ${modelCode || product.sku} fits my existing pool system?`,
+            a: `Compare part number ${modelCode || product.sku} against your equipment's exploded parts diagram or call our technical desk at +1 (802) 265-0320 with your serial number before ordering.`,
+          },
+          {
+            q: `Can commercial accounts order ${modelCode || product.sku} in bulk or tax-exempt?`,
+            a: `Yes. Contractors, service technicians, and aquatic facilities can request volume quotes or Net-30 tax-exempt checkout via our Commercial Desk at sales@psws.us.`,
+          },
+        ]
+      : [];
 
     const jsonLd = product
       ? [
@@ -306,9 +336,19 @@ export const Route = createFileRoute("/products/$productId")({
             "@type": "Product",
             name: displayTitle || "Pool Equipment",
             image: [imageUrl],
-            description: product.description || description,
+            description: cleanDescription || description,
             ...(product.sku ? { sku: product.sku } : {}),
-            ...(partNum || product.sku ? { mpn: partNum || product.sku } : {}),
+            ...(modelCode ? { mpn: modelCode } : {}),
+            ...(verifiedGtin
+              ? {
+                  gtin: verifiedGtin,
+                  ...(verifiedGtin.length === 12
+                    ? { gtin12: verifiedGtin }
+                    : verifiedGtin.length === 13
+                      ? { gtin13: verifiedGtin }
+                      : {}),
+                }
+              : {}),
             productID: product.id,
             category:
               product.parentCategory && product.subCategory
@@ -316,19 +356,19 @@ export const Route = createFileRoute("/products/$productId")({
                 : product.category || "Pool Equipment",
             brand: {
               "@type": "Brand",
-              name: product.brand || "Pool Supply Wholesalers",
+              name: effectiveBrand,
             },
             manufacturer: {
               "@type": "Organization",
-              name: product.brand || "Pool Supply Wholesalers",
-              url: `https://poolsupplywholesalers.com/brands/${(product.brand || "").toLowerCase().replace(/[^a-z0-9-]/g, "-")}`,
+              name: effectiveBrand,
+              url: `https://poolsupplywholesalers.com/brands/${effectiveBrand.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`,
             },
             offers: {
               "@type": "Offer",
               url: productUrl,
               priceCurrency: "USD",
               validFrom: "2024-01-01",
-              price: product.price || 0,
+              price: effectivePrice.toFixed(2),
               priceValidUntil: new Date(new Date().setFullYear(new Date().getFullYear() + 1))
                 .toISOString()
                 .split("T")[0],
@@ -401,7 +441,10 @@ export const Route = createFileRoute("/products/$productId")({
                     },
                     name: r.title || "",
                     reviewBody: r.content || "",
-                    datePublished: r.date || new Date().toISOString().split("T")[0],
+                    datePublished:
+                      r.date && /^\d{4}-\d{2}-\d{2}/.test(r.date)
+                        ? r.date
+                        : new Date().toISOString().split("T")[0],
                   })),
                 }
               : {}),
@@ -430,6 +473,18 @@ export const Route = createFileRoute("/products/$productId")({
               },
             ],
           },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: productFaqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.q,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: faq.a,
+              },
+            })),
+          },
         ]
       : null;
 
@@ -440,8 +495,8 @@ export const Route = createFileRoute("/products/$productId")({
         {
           name: "keywords",
           content:
-            product?.seoKeywords ||
-            `${product?.brand || ""} ${product?.sku || ""}, ${partNum ? `${partNum}, ` : ""}${displayTitle || "pool equipment"}, wholesale pool supplies USA`,
+            scrubDistributorText(product?.seoKeywords) ||
+            `${effectiveBrand} ${modelCode}, ${displayTitle || "pool equipment"}, ${effectiveBrand} ${product?.category || "pool parts"}, wholesale pool supplies USA`,
         },
         { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" },
         { property: "og:title", content: title },
@@ -454,7 +509,7 @@ export const Route = createFileRoute("/products/$productId")({
         { property: "og:type", content: "product" },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
         { property: "og:locale", content: "en_US" },
-        { property: "product:price:amount", content: String(product?.price || 0) },
+        { property: "product:price:amount", content: effectivePrice.toFixed(2) },
         { property: "product:price:currency", content: "USD" },
         {
           property: "product:availability",
@@ -501,13 +556,16 @@ function ProductDetailPage() {
   const rawProduct = dbProduct || loaderData?.product || null;
   const product = useMemo(() => {
     if (!rawProduct) return null;
-    const cleanBrand = (rawProduct.brand || "Pool Supply Wholesalers").replace(
-      /Swim Distributors/gi,
-      "Pool Supply Wholesalers",
-    );
+    const rawName = rawProduct.displayName || rawProduct.name || "";
+    const cleanBrand = resolveProductBrand(rawProduct.brand, rawName);
+    const cleanTitle = cleanProductDisplayName(rawName, cleanBrand);
+    const cleanDesc = scrubDistributorText(rawProduct.description);
     return {
       ...rawProduct,
       brand: cleanBrand,
+      displayName: cleanTitle || rawName,
+      description: cleanDesc || rawProduct.description,
+      reviews: getVerifiedRealReviews(rawProduct.reviews),
     };
   }, [rawProduct]);
   const isLoading = isQueryLoading && !product;
@@ -1121,7 +1179,7 @@ function ProductDetailPage() {
                     id="product-description-heading"
                     className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground"
                   >
-                    Product Description — {product.brand} {product.partNumber || product.sku}
+                    {`Product Description — ${product.brand} ${product.partNumber || product.sku}`}
                   </h2>
                   <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-border/60 text-xs sm:text-sm leading-relaxed text-slate-700 space-y-3">
                     <p className="whitespace-pre-line">{product.description}</p>
@@ -1355,17 +1413,15 @@ function ProductDetailPage() {
                 {/* 15. Product FAQs */}
                 <section className="p-5 sm:p-6 rounded-2xl bg-surface border border-border/60 space-y-3">
                   <h2 className="text-sm font-extrabold text-foreground">
-                    Product FAQs — {product.brand} {product.sku}
+                    {`Product FAQs — ${product.brand} ${product.partNumber || product.sku}`}
                   </h2>
                   <div className="space-y-3 text-xs">
                     <div className="pb-2.5 border-b border-border/40">
                       <h3 className="font-bold text-slate-900">
-                        Is {product.brand} {product.sku} a genuine OEM product?
+                        {`Is ${product.brand} ${product.partNumber || product.sku} a genuine OEM product?`}
                       </h3>
                       <p className="text-slate-600 mt-1 leading-relaxed">
-                        Yes. Pool Supply Wholesalers supplies factory-new {product.brand} equipment
-                        and replacement components identified by manufacturer model number{" "}
-                        {product.sku}.
+                        {`Yes. Pool Supply Wholesalers supplies factory-new ${product.brand} equipment and replacement components identified by manufacturer model number ${product.partNumber || product.sku}.`}
                       </p>
                     </div>
                     <div className="pb-2.5 border-b border-border/40">
@@ -1409,22 +1465,30 @@ function ProductDetailPage() {
                   </h2>
 
                   <div className="mt-3 sm:mt-4 flex items-center gap-3">
-                    <div className="text-4xl sm:text-5xl font-black text-foreground">
-                      {avgRating}
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-0.5">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`size-3.5 ${i < Math.round(avgRating) ? "fill-[oklch(0.82_0.15_85)] text-[oklch(0.82_0.15_85)]" : "text-border"}`}
-                          />
-                        ))}
-                      </div>
-                      <div className="text-xs text-muted-foreground font-semibold">
-                        {reviews.length} Reviews
-                      </div>
-                    </div>
+                    {reviews.length > 0 ? (
+                      <>
+                        <div className="text-4xl sm:text-5xl font-black text-foreground">
+                          {avgRating}
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-0.5">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`size-3.5 ${i < Math.round(avgRating) ? "fill-[oklch(0.82_0.15_85)] text-[oklch(0.82_0.15_85)]" : "text-border"}`}
+                              />
+                            ))}
+                          </div>
+                          <div className="text-xs text-muted-foreground font-semibold">
+                            {`${reviews.length} Verified ${reviews.length === 1 ? "Review" : "Reviews"}`}
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        No verified reviews yet for this SKU. Purchased this item? Be the first to share your installation feedback.
+                      </p>
+                    )}
                   </div>
 
                   <button
@@ -1603,7 +1667,7 @@ function ProductDetailPage() {
                         to={contextLinks.brandCatUrl}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-cyan-50 border border-cyan-200 text-xs font-bold text-cyan-800 hover:bg-cyan-100 transition shadow-2xs"
                       >
-                        All {product?.brand} {product?.category}
+                        {`All ${product?.brand} ${product?.category}`}
                         <ArrowRight className="size-3" />
                       </Link>
                     )}
