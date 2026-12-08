@@ -29,8 +29,8 @@ import type { CartItem } from "@/components/site/cart-context";
 // Warehouse coordinates — 412 Ezell Pike, Nashville, TN 37217
 // ---------------------------------------------------------------------------
 export const WAREHOUSE_ADDRESS = "412 Ezell Pike, Nashville, TN 37217";
-export const WAREHOUSE_LAT = 36.0965;
-export const WAREHOUSE_LNG = -86.6671;
+export const WAREHOUSE_LAT = 36.0966917;
+export const WAREHOUSE_LNG = -86.6731171;
 export const BASE_DISTANCE_MILES = 50; // Distance at which full base rate is reached
 
 // ---------------------------------------------------------------------------

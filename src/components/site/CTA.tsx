@@ -86,7 +86,7 @@ export function CTA() {
                   Same-Day Freight Dispatch
                 </div>
                 <div className="text-xs text-slate-400 mt-0.5">
-                  Orders placed before 2:00 PM EST ship same day
+                  Orders placed before 2:00 PM CT ship same day
                 </div>
               </div>
             </div>

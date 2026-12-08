@@ -229,7 +229,9 @@ export const Route = createFileRoute("/")({
             postalCode: "37217",
             addressCountry: "US",
           },
-          geo: { "@type": "GeoCoordinates", latitude: 36.0965, longitude: -86.6671 },
+          geo: { "@type": "GeoCoordinates", latitude: 36.0966917, longitude: -86.6731171 },
+          hasMap:
+            "https://www.google.com/maps/place/Pool+Supply+Wholesalers/@36.0966917,-86.6731171,17z/data=!3m1!4b1!4m6!3m5!1s0x88646f70a84099cb:0x52606fa42aa95036!8m2!3d36.0966917!4d-86.6731171!16s%2Fg%2F11p7hb0fqz",
           openingHoursSpecification: [
             {
               "@type": "OpeningHoursSpecification",
@@ -239,6 +241,9 @@ export const Route = createFileRoute("/")({
             },
           ],
           sameAs: [
+            "https://www.google.com/maps/place/Pool+Supply+Wholesalers/@36.0966917,-86.6731171,17z/data=!3m1!4b1!4m6!3m5!1s0x88646f70a84099cb:0x52606fa42aa95036!8m2!3d36.0966917!4d-86.6731171!16s%2Fg%2F11p7hb0fqz",
+            "https://nextdoor.com/pages/pool-supply-wholesalers-nashville-tn/",
+            "https://www.thomasnet.com/company/pool-supply-wholesalers-31016287/profile",
             "https://www.facebook.com/poolsupplywholesalers",
             "https://www.instagram.com/poolsupplywholesalers",
             "https://www.linkedin.com/company/pool-supply-wholesalers",

@@ -226,6 +226,25 @@ export function Footer() {
                 </a>
               </p>
               <p className="text-slate-500">Hours: Mon–Fri, 8:00 AM – 5:00 PM CT</p>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+                <a
+                  href="https://www.google.com/maps/place/Pool+Supply+Wholesalers/@36.0966917,-86.6731171,17z/data=!3m1!4b1!4m6!3m5!1s0x88646f70a84099cb:0x52606fa42aa95036!8m2!3d36.0966917!4d-86.6731171!16s%2Fg%2F11p7hb0fqz"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:underline font-semibold"
+                >
+                  View on Google Maps →
+                </a>
+                <span className="text-slate-600">•</span>
+                <a
+                  href="https://g.page/r/CTZQqSqkb2BSEBM/review"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:underline font-semibold"
+                >
+                  Leave a Google Review
+                </a>
+              </p>
             </address>
           </div>
 

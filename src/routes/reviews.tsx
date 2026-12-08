@@ -408,6 +408,16 @@ function ReviewsPage() {
                   <span>Write a Verified Review</span>
                 </button>
 
+                <a
+                  href="https://g.page/r/CTZQqSqkb2BSEBM/review"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-extrabold text-xs sm:text-sm backdrop-blur-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                >
+                  <Star className="size-4 text-amber-400 fill-amber-400" />
+                  <span>Review Us on Google</span>
+                </a>
+
                 <Link
                   to="/contact"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs sm:text-sm backdrop-blur-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"

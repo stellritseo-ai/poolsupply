@@ -52,8 +52,24 @@ export const Route = createFileRoute("/contact")({
       mainEntity: {
         "@type": "WholesaleStore",
         name: "Pool Supply Wholesalers",
+        url: "https://poolsupplywholesalers.com",
         telephone: "+1-802-265-0320",
         email: "sales@psws.us",
+        hasMap:
+          "https://www.google.com/maps/place/Pool+Supply+Wholesalers/@36.0966917,-86.6731171,17z/data=!3m1!4b1!4m6!3m5!1s0x88646f70a84099cb:0x52606fa42aa95036!8m2!3d36.0966917!4d-86.6731171!16s%2Fg%2F11p7hb0fqz",
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 36.0966917,
+          longitude: -86.6731171,
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            opens: "08:00",
+            closes: "17:00",
+          },
+        ],
         address: {
           "@type": "PostalAddress",
           streetAddress: "412 Ezell Pike",
@@ -156,9 +172,9 @@ const CONTACT_CHANNELS = [
   {
     icon: Phone,
     title: "Direct Trade Hotline",
-    value: "(802) 265-0320",
+    value: "+1 (802) 265-0320",
     sub: "Dedicated trade desk — instant pro routing",
-    href: "tel:8022650320",
+    href: "tel:+18022650320",
   },
   {
     icon: Mail,
@@ -170,8 +186,8 @@ const CONTACT_CHANNELS = [
   {
     icon: Clock,
     title: "Support Desk Hours",
-    value: "Mon – Fri, 8:00 AM – 6:00 PM EST",
-    sub: "Same-day freight cutoff at 2:00 PM EST",
+    value: "Mon – Fri, 8:00 AM – 5:00 PM CT",
+    sub: "Same-day freight cutoff at 2:00 PM CT",
     href: null,
   },
   {
@@ -179,7 +195,7 @@ const CONTACT_CHANNELS = [
     title: "Central Logistics Hub",
     value: "412 Ezell Pike, Nashville, TN 37217",
     sub: "Will-call dock pickup available upon request",
-    href: "https://maps.google.com/?q=412+Ezell+Pike+Nashville+TN+37217",
+    href: "https://www.google.com/maps/place/Pool+Supply+Wholesalers/@36.0966917,-86.6731171,17z/data=!3m1!4b1!4m6!3m5!1s0x88646f70a84099cb:0x52606fa42aa95036!8m2!3d36.0966917!4d-86.6731171!16s%2Fg%2F11p7hb0fqz",
   },
 ];
 
@@ -576,7 +592,7 @@ function ContactPage() {
                   <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-inner h-[220px] sm:h-[260px] w-full">
                     <iframe
                       title="Pool Supply Wholesalers Nashville HQ"
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3224.275811776918!2d-86.69176372346766!3d36.12328570560249!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88646f88998d3b87%3A0xc3b838c6d1d4d168!2s412%20Ezell%20Pike%2C%20Nashville%2C%20TN%2037217!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
+                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3223.8!2d-86.6731171!3d36.0966917!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88646f70a84099cb%3A0x52606fa42aa95036!2sPool%20Supply%20Wholesalers!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
                       width="100%"
                       height="100%"
                       style={{ border: 0 }}
@@ -587,17 +603,28 @@ function ContactPage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-500 font-medium pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-medium pt-1">
                     <span>412 Ezell Pike, Nashville, TN 37217</span>
-                    <a
-                      href="https://maps.google.com/?q=412+Ezell+Pike+Nashville+TN+37217"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-extrabold text-cyan-700 hover:underline inline-flex items-center gap-0.5"
-                    >
-                      <span>Directions</span>
-                      <ChevronRight className="size-3" />
-                    </a>
+                    <div className="flex items-center gap-3">
+                      <a
+                        href="https://g.page/r/CTZQqSqkb2BSEBM/review"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-extrabold text-amber-600 hover:underline inline-flex items-center gap-1"
+                      >
+                        <Star className="size-3 fill-amber-500 text-amber-500" />
+                        <span>Google Review</span>
+                      </a>
+                      <a
+                        href="https://www.google.com/maps/place/Pool+Supply+Wholesalers/@36.0966917,-86.6731171,17z/data=!3m1!4b1!4m6!3m5!1s0x88646f70a84099cb:0x52606fa42aa95036!8m2!3d36.0966917!4d-86.6731171!16s%2Fg%2F11p7hb0fqz"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-extrabold text-cyan-700 hover:underline inline-flex items-center gap-0.5"
+                      >
+                        <span>Directions</span>
+                        <ChevronRight className="size-3" />
+                      </a>
+                    </div>
                   </div>
                 </div>
 
@@ -668,11 +695,11 @@ function ContactPage() {
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                   <a
-                    href="tel:8022650320"
+                    href="tel:+18022650320"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-[0_8px_25px_rgba(6,182,212,0.35)] hover:scale-105 transition-all duration-200 cursor-pointer"
                   >
                     <Phone className="size-4" />
-                    <span>Call (802) 265-0320</span>
+                    <span>Call +1 (802) 265-0320</span>
                   </a>
 
                   <Link

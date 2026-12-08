@@ -161,7 +161,7 @@ const VALUES = [
   {
     icon: Truck,
     title: "Nationwide Parcel & LTL Freight",
-    desc: "In-stock orders placed before 2:00 PM EST are processed for rapid dispatch, with palletized LTL freight coordination for heavy commercial equipment.",
+    desc: "In-stock orders placed before 2:00 PM CT are processed for rapid dispatch, with palletized LTL freight coordination for heavy commercial equipment.",
     tag: "Fast Dispatch",
   },
   {

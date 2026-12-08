@@ -169,7 +169,7 @@ function getBrandCategoryFaqs(brandName: string, categoryName: string) {
     },
     {
       q: `How fast does ${brandName} ${categoryName.toLowerCase()} equipment ship?`,
-      a: `Orders placed before 2:00 PM EST for in-stock ${brandName} ${categoryName.toLowerCase()} ship same-day or within 24 business hours via expedited ground or dedicated freight carrier with live tracking.`
+      a: `Orders placed before 2:00 PM CT for in-stock ${brandName} ${categoryName.toLowerCase()} ship same-day or within 24 business hours via expedited ground or dedicated freight carrier with live tracking.`
     }
   ];
 }

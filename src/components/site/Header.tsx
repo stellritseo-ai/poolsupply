@@ -359,7 +359,7 @@ export function Header({ alwaysDark }: { alwaysDark?: boolean } = {}) {
               </span>
               <span className="text-slate-700 hidden lg:inline">|</span>
               <a
-                href="tel:18022650320"
+                href="tel:+18022650320"
                 className="hover:text-cyan-300 transition-colors flex items-center gap-1 font-bold text-white"
               >
                 <Phone className="size-3 text-cyan-400" />
@@ -899,7 +899,7 @@ export function Header({ alwaysDark }: { alwaysDark?: boolean } = {}) {
                         <p className="text-xs">
                           Can't identify a part? Call our wholesale hotline{" "}
                           <a
-                            href="tel:18022650320"
+                            href="tel:+18022650320"
                             className="font-bold text-[oklch(0.50_0.14_232)] hover:underline"
                           >
                             +1 (802) 265-0320
@@ -1061,10 +1061,10 @@ export function Header({ alwaysDark }: { alwaysDark?: boolean } = {}) {
                     Wholesale Hotline
                   </span>
                   <a
-                    href="tel:8022650320"
+                    href="tel:+18022650320"
                     className="flex items-center gap-2 text-sm font-black text-white hover:text-cyan-300 transition"
                   >
-                    <Phone className="size-4 text-cyan-400" /> (802) 265-0320
+                    <Phone className="size-4 text-cyan-400" /> +1 (802) 265-0320
                   </a>
                 </div>
               </div>

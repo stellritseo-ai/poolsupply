@@ -83,7 +83,7 @@ export const Route = createFileRoute("/why-us")({
           name: "How fast does Pool Supply Wholesalers ship pool equipment?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "In-stock orders placed before 2:00 PM EST are processed for rapid dispatch. Standard ground parcel and palletized LTL freight deliveries reach continental US addresses in 3 to 7 business days.",
+            text: "In-stock orders placed before 2:00 PM CT are processed for rapid dispatch. Standard ground parcel and palletized LTL freight deliveries reach continental US addresses in 3 to 7 business days.",
           },
         },
         {
@@ -205,9 +205,9 @@ const PILLARS = [
     number: "03",
     title: "Nationwide Parcel & LTL Freight",
     headline: "Small-parcel ground and palletized heavy freight.",
-    desc: "In-stock orders placed before 2:00 PM EST are processed for rapid dispatch. Replacement parts ship via ground parcel, while commercial heaters, pumps, and large filter tanks ship on strapped wood pallets via LTL freight.",
+    desc: "In-stock orders placed before 2:00 PM CT are processed for rapid dispatch. Replacement parts ship via ground parcel, while commercial heaters, pumps, and large filter tanks ship on strapped wood pallets via LTL freight.",
     bullets: [
-      "Same-day processing cutoff: 2:00 PM EST",
+      "Same-day processing cutoff: 2:00 PM CT",
       "$0 standard shipping across the continental US",
       "Palletized LTL freight for heavy equipment",
       "Liftgate delivery coordination for commercial job sites",
@@ -223,7 +223,7 @@ const PILLARS = [
       "Interactive Equipment Sizing Wizard",
       "Complimentary hydraulic and heater load reviews",
       "OEM replacement part schematic cross-referencing",
-      "Available Monday–Friday, 8:00 AM – 6:00 PM EST",
+      "Available Monday–Friday, 8:00 AM – 5:00 PM CT",
     ],
   },
   {
@@ -257,7 +257,7 @@ const PILLARS = [
 const COMPARISON = [
   { feature: "100% Genuine Factory-New OEM Inventory", us: true, them: "Varies" },
   { feature: "Open to Both Commercial Trade & Residential Buyers", us: true, them: false },
-  { feature: "Same-Day Order Processing (2:00 PM EST Cutoff)", us: true, them: false },
+  { feature: "Same-Day Order Processing (2:00 PM CT Cutoff)", us: true, them: false },
   { feature: "Interactive Hydraulic, GPM & BTU Sizing Wizard", us: true, them: false },
   { feature: "4,982+ Searchable Equipment & Replacement Part SKUs", us: true, them: "Varies" },
   { feature: "Commercial Trade Accounts & Custom BOM Quotes", us: true, them: false },
@@ -273,7 +273,7 @@ const FAQS = [
   },
   {
     q: "How fast do freight and parcel orders ship?",
-    a: "In-stock orders placed before 2:00 PM EST are processed the same business day. Standard ground parcel shipments and palletized LTL freight deliveries (such as commercial gas heaters and large filter tanks) typically arrive within 3 to 7 business days across the continental United States.",
+    a: "In-stock orders placed before 2:00 PM CT are processed the same business day. Standard ground parcel shipments and palletized LTL freight deliveries (such as commercial gas heaters and large filter tanks) typically arrive within 3 to 7 business days across the continental United States.",
   },
   {
     q: "How does manufacturer warranty coverage work on pool equipment?",

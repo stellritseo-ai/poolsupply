@@ -140,12 +140,12 @@ export function ContactUs() {
                   Call Our Technicians
                 </h3>
                 <a
-                  href="tel:8022650320"
+                  href="tel:+18022650320"
                   className="inline-block text-xs sm:text-[13px] font-black text-cyan-700 hover:text-cyan-800 hover:underline"
                 >
-                  (802) 265-0320{" "}
+                  +1 (802) 265-0320{" "}
                   <span className="text-xs text-slate-400 font-normal ml-1">
-                    Mon–Fri 8am-6pm EST
+                    Mon–Fri 8:00 AM–5:00 PM CT
                   </span>
                 </a>
               </div>
@@ -180,7 +180,8 @@ export function ContactUs() {
             {/* Google Map Card */}
             <div className="relative w-full h-[220px] sm:h-[260px] rounded-2xl overflow-hidden border border-slate-200 shadow-xs bg-white">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3224.520448259695!2d-86.69468902381284!3d36.08055617246101!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88646e0fa8014881%3A0xc3c5f590cc32ef8a!2s412%20Ezell%20Pike%2C%20Nashville%2C%20TN%2037217!5e0!3m2!1sen!2sus!4v1717616110992!5m2!1sen!2sus"
+                title="Pool Supply Wholesalers Nashville HQ"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3223.8!2d-86.6731171!3d36.0966917!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88646f70a84099cb%3A0x52606fa42aa95036!2sPool%20Supply%20Wholesalers!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
                 className="absolute inset-0 w-full h-full border-0 contrast-[1.02]"
                 allowFullScreen={false}
                 loading="lazy"

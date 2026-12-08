@@ -37,10 +37,10 @@ export const DISTRIBUTION_HUBS: DistributionHub[] = [
     region: "Corporate HQ & Southeast / Midwest Central Depot",
     address: "412 Ezell Pike",
     zip: "37217",
-    phone: "(802) 265-0320",
+    phone: "+1 (802) 265-0320",
     email: "sales@psws.us",
-    lat: 36.123286,
-    lng: -86.691764,
+    lat: 36.0966917,
+    lng: -86.6731171,
     badge: "Central Logistics HQ",
     headline: "Central Wholesale Pool Equipment Distribution Hub for Tennessee, the Southeast, and the Midwest",
     description:
@@ -58,8 +58,8 @@ export const DISTRIBUTION_HUBS: DistributionHub[] = [
       "Illinois",
     ],
     transitTimes:
-      "Same-day freight dispatch for orders placed before 2:00 PM CST. Next-day ground delivery to Nashville, Memphis, Knoxville, Chattanooga, Louisville, Atlanta, Birmingham, and Huntsville. 2-day delivery throughout the Midwest and Mid-Atlantic.",
-    willCallHours: "Monday – Friday: 7:00 AM – 5:00 PM CST (Dock #3)",
+      "Same-day freight dispatch for orders placed before 2:00 PM CT. Next-day ground delivery to Nashville, Memphis, Knoxville, Chattanooga, Louisville, Atlanta, Birmingham, and Huntsville. 2-day delivery throughout the Midwest and Mid-Atlantic.",
+    willCallHours: "Monday – Friday: 8:00 AM – 5:00 PM CT (Dock #3)",
     willCallNote:
       "Available for verified pool builders, service companies, and commercial trade accounts. Please call (802) 265-0320 30 minutes prior to arrival for staged pallet loading.",
     specializedEquipment: [
@@ -94,11 +94,11 @@ export const DISTRIBUTION_HUBS: DistributionHub[] = [
     faq: [
       {
         q: "Can pool contractors pick up equipment directly from the Nashville warehouse?",
-        a: "Yes. Verified commercial accounts and licensed pool contractors can arrange will-call pickup at our 412 Ezell Pike depot Monday through Friday from 7:00 AM to 5:00 PM CST. We recommend calling (802) 265-0320 in advance so our warehouse team can pre-stage your pallet.",
+        a: "Yes. Verified commercial accounts and licensed pool contractors can arrange will-call pickup at our 412 Ezell Pike depot Monday through Friday from 8:00 AM to 5:00 PM CT. We recommend calling +1 (802) 265-0320 in advance so our warehouse team can pre-stage your pallet.",
       },
       {
         q: "What is the freight transit time from Nashville to surrounding states?",
-        a: "Orders placed by 2:00 PM CST ship same day. Shipments to Tennessee, Kentucky, Georgia, Alabama, and southern Indiana arrive next business day via ground freight. Surrounding Midwest and Mid-Atlantic states arrive in 2 business days.",
+        a: "Orders placed by 2:00 PM CT ship same day. Shipments to Tennessee, Kentucky, Georgia, Alabama, and southern Indiana arrive next business day via ground freight. Surrounding Midwest and Mid-Atlantic states arrive in 2 business days.",
       },
       {
         q: "Are commercial accounts exempt from sales tax at the Nashville hub?",

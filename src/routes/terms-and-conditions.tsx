@@ -295,7 +295,7 @@ const SECTIONS = [
             <div>
               <div className="text-xs text-slate-500 font-medium">Operating Hours</div>
               <div className="text-sm font-bold text-slate-900">
-                Mon – Fri: 6:00 AM – 6:00 PM CST
+                Mon – Fri: 8:00 AM – 5:00 PM CT
               </div>
             </div>
           </div>

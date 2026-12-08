@@ -1081,10 +1081,10 @@ function ConfirmationPage() {
 
                 <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 relative z-10">
                   <a
-                    href="tel:8022650320"
+                    href="tel:+18022650320"
                     className="inline-flex justify-center items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white font-bold text-xs transition-all shadow-md shadow-cyan-500/20 active:scale-95"
                   >
-                    <Phone className="size-3.5" /> (802) 265-0320
+                    <Phone className="size-3.5" /> +1 (802) 265-0320
                   </a>
                   <a
                     href="mailto:sales@psws.us"

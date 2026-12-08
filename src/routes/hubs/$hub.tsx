@@ -79,6 +79,12 @@ export const Route = createFileRoute("/hubs/$hub")({
         latitude: hub.lat,
         longitude: hub.lng,
       },
+      ...(hub.slug === "nashville-tn"
+        ? {
+            hasMap:
+              "https://www.google.com/maps/place/Pool+Supply+Wholesalers/@36.0966917,-86.6731171,17z/data=!3m1!4b1!4m6!3m5!1s0x88646f70a84099cb:0x52606fa42aa95036!8m2!3d36.0966917!4d-86.6731171!16s%2Fg%2F11p7hb0fqz",
+          }
+        : {}),
       areaServed: hub.coverageStates.map((st) => ({
         "@type": "AdministrativeArea",
         name: st,
@@ -87,7 +93,7 @@ export const Route = createFileRoute("/hubs/$hub")({
         {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          opens: "07:00",
+          opens: "08:00",
           closes: "17:00",
         },
       ],
@@ -233,7 +239,7 @@ function HubDetailPage() {
                     <Truck className="size-4 text-cyan-400 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold text-white">Freight Dispatch: </span>
-                      <span>Same-Day (Cutoff 2:00 PM {hub.state === "FL" ? "EST" : hub.state === "CA" ? "PST" : "CST"})</span>
+                      <span>Same-Day (Cutoff 2:00 PM {hub.state === "FL" ? "EST" : hub.state === "CA" ? "PST" : "CT"})</span>
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
