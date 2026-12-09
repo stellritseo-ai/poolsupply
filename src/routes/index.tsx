@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Building2,
@@ -14,43 +13,15 @@ import {
 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
-
-// Below-the-fold sections are code-split but still server-rendered (streamed via
-// Suspense) so crawlers receive their headings, links and copy in the HTML.
-const Categories = lazy(() =>
-  import("@/components/site/Categories").then((m) => ({ default: m.Categories })),
-);
-const Brands = lazy(() => import("@/components/site/Brands").then((m) => ({ default: m.Brands })));
-const BestSellers = lazy(() =>
-  import("@/components/site/BestSellers").then((m) => ({ default: m.BestSellers })),
-);
-const WhyUs = lazy(() => import("@/components/site/WhyUs").then((m) => ({ default: m.WhyUs })));
-const Finder = lazy(() => import("@/components/site/Finder").then((m) => ({ default: m.Finder })));
-const Testimonials = lazy(() =>
-  import("@/components/site/Testimonials").then((m) => ({ default: m.Testimonials })),
-);
-const ContactUs = lazy(() =>
-  import("@/components/site/ContactUs").then((m) => ({ default: m.ContactUs })),
-);
-const CTA = lazy(() => import("@/components/site/CTA").then((m) => ({ default: m.CTA })));
-const Footer = lazy(() => import("@/components/site/Footer").then((m) => ({ default: m.Footer })));
-
-// Lightweight skeleton placeholder while section loads
-function SectionSkeleton({
-  height = "300px",
-  className = "",
-}: {
-  height?: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`w-full bg-gradient-to-r from-slate-50 via-white to-slate-50 ${className}`}
-      style={{ minHeight: height }}
-      aria-hidden="true"
-    />
-  );
-}
+import { Categories } from "@/components/site/Categories";
+import { Brands } from "@/components/site/Brands";
+import { BestSellers } from "@/components/site/BestSellers";
+import { WhyUs } from "@/components/site/WhyUs";
+import { Finder } from "@/components/site/Finder";
+import { Testimonials } from "@/components/site/Testimonials";
+import { ContactUs } from "@/components/site/ContactUs";
+import { CTA } from "@/components/site/CTA";
+import { Footer } from "@/components/site/Footer";
 
 const HOMEPAGE_FAQS = [
   {
@@ -280,19 +251,13 @@ function Index() {
         <Hero />
 
         {/* 2. Shop by Equipment Category */}
-        <Suspense fallback={<SectionSkeleton height="480px" />}>
-          <Categories />
-        </Suspense>
+        <Categories />
 
         {/* 3. Featured Manufacturers */}
-        <Suspense fallback={<SectionSkeleton height="200px" />}>
-          <Brands />
-        </Suspense>
+        <Brands />
 
         {/* 4. Best-Selling Products */}
-        <Suspense fallback={<SectionSkeleton height="480px" />}>
-          <BestSellers />
-        </Suspense>
+        <BestSellers />
 
         {/* 5. Commercial Pool Equipment Solutions & Trade Account Benefits */}
         <section className="py-16 sm:py-20 bg-slate-950 text-white border-y border-slate-800">
@@ -435,19 +400,13 @@ function Index() {
         </section>
 
         {/* 6. Why Choose Pool Supply Wholesalers */}
-        <Suspense fallback={<SectionSkeleton height="380px" />}>
-          <WhyUs />
-        </Suspense>
+        <WhyUs />
 
         {/* 7. Technical Support & Equipment Sizing Assistance */}
-        <Suspense fallback={<SectionSkeleton height="600px" />}>
-          <Finder />
-        </Suspense>
+        <Finder />
 
         {/* 8. Customer Reviews */}
-        <Suspense fallback={<SectionSkeleton height="380px" />}>
-          <Testimonials />
-        </Suspense>
+        <Testimonials />
 
         {/* 9. Educational Resources, Buying Guides & Comparisons */}
         <section className="py-16 sm:py-20 bg-white border-b border-slate-200/70">
@@ -699,18 +658,12 @@ function Index() {
         </section>
 
         {/* 11. Contact & Strong Conversion Section */}
-        <Suspense fallback={<SectionSkeleton height="380px" />}>
-          <ContactUs />
-        </Suspense>
-        <Suspense fallback={<SectionSkeleton height="200px" />}>
-          <CTA />
-        </Suspense>
+        <ContactUs />
+        <CTA />
       </main>
 
       {/* 12. Complete Business Footer */}
-      <Suspense fallback={<SectionSkeleton height="280px" />}>
-        <Footer />
-      </Suspense>
+      <Footer />
     </div>
   );
 }

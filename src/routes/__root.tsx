@@ -432,8 +432,8 @@ function RootComponent() {
             setIsMaintenance(false);
           }
         }
-      } catch (e) {
-        console.error(e);
+      } catch {
+        // Ignore transient network failures during crawler rendering
       }
     }
 

@@ -46,8 +46,12 @@ export function BestSellers() {
   const { data: curatedDbProducts = [] } = useQuery({
     queryKey: ["best-sellers-curated-db"],
     queryFn: async () => {
-      const res = await getProductsDb({ data: { ids: CURATED_FEATURED_IDS, limit: 20 } });
-      return res.success && res.products ? (res.products as Product[]) : [];
+      try {
+        const res = await getProductsDb({ data: { ids: CURATED_FEATURED_IDS, limit: 20 } });
+        return res.success && res.products ? (res.products as Product[]) : [];
+      } catch {
+        return [];
+      }
     },
     staleTime: 30 * 1000,
   });

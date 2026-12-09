@@ -38,9 +38,13 @@ export function Categories() {
   const { data: countsData } = useQuery({
     queryKey: ["category-counts"],
     queryFn: async () => {
-      const res = await getCategoryCountsDb();
-      if (res?.success && res.counts) {
-        return res.counts;
+      try {
+        const res = await getCategoryCountsDb();
+        if (res?.success && res.counts) {
+          return res.counts;
+        }
+      } catch {
+        // Fallback silently to default counts if crawler or network blocks _serverFn
       }
       return DEFAULT_CATEGORY_COUNTS;
     },
