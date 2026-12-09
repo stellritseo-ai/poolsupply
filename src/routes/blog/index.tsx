@@ -27,7 +27,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export const Route = createFileRoute("/blog/")({
   head: () => {
-    const pageUrl = "https://poolsupplywholesalers.com/blog";
+    const pageUrl = "https://www.poolsupplywholesalers.com/blog";
 
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/blog/")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         { "@type": "ListItem", position: 2, name: "Pool Equipment Blog", item: pageUrl },
       ],
@@ -53,14 +53,14 @@ export const Route = createFileRoute("/blog/")({
       publisher: {
         "@type": "Organization",
         name: "Pool Supply Wholesalers",
-        url: "https://poolsupplywholesalers.com",
-        logo: { "@type": "ImageObject", url: "https://poolsupplywholesalers.com/logo.png" },
+        url: "https://www.poolsupplywholesalers.com",
+        logo: { "@type": "ImageObject", url: "https://www.poolsupplywholesalers.com/logo.png" },
       },
       blogPost: BLOG_ARTICLES.map((a) => ({
         "@type": "BlogPosting",
         headline: a.title,
         description: a.excerpt,
-        url: `https://poolsupplywholesalers.com/blog/${a.slug}`,
+        url: `https://www.poolsupplywholesalers.com/blog/${a.slug}`,
         datePublished: a.date,
         author: { "@type": "Person", name: a.author },
         image: a.image,
@@ -124,7 +124,7 @@ export const Route = createFileRoute("/blog/")({
       itemListElement: BLOG_ARTICLES.map((a, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        url: `https://poolsupplywholesalers.com/blog/${a.slug}`,
+        url: `https://www.poolsupplywholesalers.com/blog/${a.slug}`,
         name: a.title,
       })),
     };
@@ -158,7 +158,7 @@ export const Route = createFileRoute("/blog/")({
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -176,8 +176,8 @@ export const Route = createFileRoute("/blog/")({
           content:
             "Expert guides on pool pumps, heaters, filters, automation, and salt chlorinators from Pool Supply Wholesalers.",
         },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
-        { name: "article:publisher", content: "https://poolsupplywholesalers.com" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
+        { name: "article:publisher", content: "https://www.poolsupplywholesalers.com" },
       ],
       links: [
         { rel: "canonical", href: pageUrl },

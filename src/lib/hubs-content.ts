@@ -66,22 +66,22 @@ export const DISTRIBUTION_HUBS: DistributionHub[] = [
       {
         title: "Commercial High-Capacity Variable Speed Pumps",
         desc: "Staged inventory of Pentair IntelliFloXF, Hayward TriStar VS 950, and commercial booster pumps for quick replacement.",
-        link: "/shop/pumps",
+        link: "/shop/commercial-pool-pumps",
       },
       {
         title: "Commercial Gas & Propane Heaters",
         desc: "Heavy-duty ASME certified Raypak AVIA and Pentair MasterTemp units with pre-inspected heat exchangers.",
-        link: "/shop/heaters",
+        link: "/shop/pool-heaters",
       },
       {
         title: "Commercial Cartridge & DE Filter Tanks",
         desc: "Clean & Clear Plus, Quad DE, and Hayward SwimClear tanks with complete internal manifold assemblies.",
-        link: "/shop/filters",
+        link: "/shop/commercial-pool-filters",
       },
       {
         title: "Commercial Automation & Power Centers",
         desc: "Pentair IntelliCenter, IntelliTouch, and Hayward OmniLogic commercial power centers ready for immediate wiring.",
-        link: "/shop/automation",
+        link: "/shop/pool-automation-systems",
       },
     ],
     regionalRegulations: {
@@ -138,22 +138,22 @@ export const DISTRIBUTION_HUBS: DistributionHub[] = [
       {
         title: "Commercial Gas Heaters & ASME Heat Exchangers",
         desc: "Raypak 406A, MasterTemp 400HD, and high-wind outdoor commercial gas heater units engineered for extreme temperature swings.",
-        link: "/shop/heaters",
+        link: "/shop/pool-heaters",
       },
       {
         title: "Variable Speed Commercial Circulation Pumps",
         desc: "Pentair IntelliFlo3 VSF, Hayward TriStar VS, and high-head commercial pump stock.",
-        link: "/shop/pumps",
+        link: "/shop/commercial-pool-pumps",
       },
       {
         title: "Commercial Salt Chlorine Generators",
         desc: "High-capacity saltwater cells and controllers designed for intense Southwest UV and high bather loads.",
-        link: "/shop/salt-systems",
+        link: "/shop/salt-chlorine-generators",
       },
       {
         title: "Heavy-Duty Replacement Impellers & Motors",
         desc: "Total dynamic head (TDH) optimized commercial replacement motors and mechanical seal kits.",
-        link: "/shop/motors",
+        link: "/shop/pool-pump-motors",
       },
     ],
     regionalRegulations: {
@@ -206,22 +206,22 @@ export const DISTRIBUTION_HUBS: DistributionHub[] = [
       {
         title: "Commercial Swimming Pool Heat Pumps",
         desc: "Titanium heat exchanger commercial heat pumps from Hayward HeatPro and Pentair UltraTemp designed for coastal salt environments.",
-        link: "/shop/heaters",
+        link: "/shop/pool-heaters",
       },
       {
         title: "High-Capacity Salt Chlorination Systems",
         desc: "Pentair IntelliChlor IC60, Hayward AquaRite 900, and commercial electrolytic cells for resort pools.",
-        link: "/shop/salt-systems",
+        link: "/shop/salt-chlorine-generators",
       },
       {
         title: "Corrosion-Resistant Valves & Manifolds",
         desc: "Jandy NeverLube valves, CPVC commercial manifolds, and UV-resistant plumbing components.",
-        link: "/shop/plumbing",
+        link: "/shop/pool-plumbing-and-parts",
       },
       {
         title: "Commercial LED Lighting Systems",
         desc: "Pentair MicroBrite, IntelliBrite, and Hayward ColorLogic 12V underwater commercial lighting.",
-        link: "/shop/lights",
+        link: "/shop/pool-lights",
       },
     ],
     regionalRegulations: {
@@ -274,22 +274,22 @@ export const DISTRIBUTION_HUBS: DistributionHub[] = [
       {
         title: "California Title 20 / CEC Compliant VS Pumps",
         desc: "Certified variable speed pool pumps meeting California Appliance Efficiency Regulations (Title 20) and Title 24 guidelines.",
-        link: "/shop/pumps",
+        link: "/shop/commercial-pool-pumps",
       },
       {
         title: "Ultra Low-NOx Commercial Gas Heaters",
         desc: "SCAQMD Rule 1146.2 certified Low-NOx pool heaters from Raypak and Pentair approved for Southern California air districts.",
-        link: "/shop/heaters",
+        link: "/shop/pool-heaters",
       },
       {
         title: "Quad Cartridge & Water-Saving Filters",
         desc: "High-capacity cartridge filter tanks that eliminate backwashing waste, compliant with municipal water conservation rules.",
-        link: "/shop/filters",
+        link: "/shop/commercial-pool-filters",
       },
       {
         title: "Smart Commercial Automation & Energy Monitors",
         desc: "Intelligent control systems with scheduled off-peak electrical utility pump programming.",
-        link: "/shop/automation",
+        link: "/shop/pool-automation-systems",
       },
     ],
     regionalRegulations: {

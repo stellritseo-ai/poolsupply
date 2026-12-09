@@ -99,7 +99,7 @@ export const Route = createFileRoute("/guides/$guide")({
     const guide = loaderData?.guide;
     if (!guide) return {};
 
-    const pageUrl = `https://poolsupplywholesalers.com/guides/${guide.slug}`;
+    const pageUrl = `https://www.poolsupplywholesalers.com/guides/${guide.slug}`;
 
     const articleLd = {
       "@context": "https://schema.org",
@@ -120,11 +120,11 @@ export const Route = createFileRoute("/guides/$guide")({
         jobTitle: "Master Pool Contractor & Commercial Equipment Specialist",
         description:
           "Certified commercial aquatic specialist with Pools By Elio and Pool Supply Wholesalers, specializing in DOE-compliant pump hydraulics, heating efficiency, and automation systems.",
-        url: "https://poolsupplywholesalers.com/about",
+        url: "https://www.poolsupplywholesalers.com/about",
         worksFor: {
           "@type": "Organization",
           name: "Pool Supply Wholesalers",
-          url: "https://poolsupplywholesalers.com",
+          url: "https://www.poolsupplywholesalers.com",
         },
         knowsAbout: [
           "Commercial Pool Hydraulics",
@@ -136,10 +136,10 @@ export const Route = createFileRoute("/guides/$guide")({
       publisher: {
         "@type": "Organization",
         name: "Pool Supply Wholesalers",
-        url: "https://poolsupplywholesalers.com",
+        url: "https://www.poolsupplywholesalers.com",
         logo: {
           "@type": "ImageObject",
-          url: "https://poolsupplywholesalers.com/logo.png",
+          url: "https://www.poolsupplywholesalers.com/logo.png",
         },
       },
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
@@ -153,13 +153,13 @@ export const Route = createFileRoute("/guides/$guide")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Guides",
-          item: "https://poolsupplywholesalers.com/guides",
+          item: "https://www.poolsupplywholesalers.com/guides",
         },
         { "@type": "ListItem", position: 3, name: guide.title, item: pageUrl },
       ],

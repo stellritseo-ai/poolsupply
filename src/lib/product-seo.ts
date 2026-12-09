@@ -40,8 +40,83 @@ export function getEffectiveProductPrice(product?: Partial<Product> | null): num
   return base > 0 ? base : 0;
 }
 
+export const SITE_ORIGIN = "https://www.poolsupplywholesalers.com";
+
+export const SHOP_CATEGORY_SLUG_ALIASES: Record<string, string> = {
+  pumps: "commercial-pool-pumps",
+  "pool-pumps": "commercial-pool-pumps",
+  filters: "commercial-pool-filters",
+  "pool-filters": "commercial-pool-filters",
+  heaters: "pool-heaters",
+  lights: "pool-lights",
+  automation: "pool-automation-systems",
+  "automation-systems": "pool-automation-systems",
+  cleaners: "robotic-pool-cleaners",
+  "pool-cleaners": "robotic-pool-cleaners",
+  "salt-systems": "salt-chlorine-generators",
+  chemicals: "pool-chemicals",
+  motors: "pool-pump-motors",
+  "electric-heat-pumps": "pool-heat-pumps",
+  plumbing: "pool-plumbing-and-parts",
+  "parts-hardware": "pool-plumbing-and-parts",
+  "parts-and-hardware": "pool-plumbing-and-parts",
+  "safety-accessibility": "pool-safety-equipment",
+  "safety-and-accessibility": "pool-safety-equipment",
+  "pool-and-spa": "pool-spa",
+  "maintenance-and-cleaning": "maintenance-cleaning",
+  "search-catalog": "all",
+};
+
+export const BRAND_CATEGORY_SLUG_ALIASES: Record<string, string> = {
+  "pool-pumps": "pumps",
+  "commercial-pool-pumps": "pumps",
+  "variable-speed-pool-pumps": "pumps",
+  "pool-heaters": "heaters",
+  "gas-pool-heaters": "heaters",
+  "pool-heat-pumps": "heaters",
+  "pool-filters": "filters",
+  "commercial-pool-filters": "filters",
+  "cartridge-pool-filters": "filters",
+  "de-pool-filters": "filters",
+  "pool-lights": "lights",
+  "led-pool-lights": "lights",
+  "pool-cleaners": "cleaners",
+  "robotic-pool-cleaners": "cleaners",
+  "automation-systems": "automation",
+  "pool-automation-systems": "automation",
+  "salt-chlorine-generators": "salt-systems",
+  "pool-pump-motors": "motors",
+  "pool-chemicals": "chemicals",
+  "pool-plumbing-and-parts": "plumbing",
+  "pool-safety-equipment": "ladders-and-rails",
+};
+
+export function toCanonicalShopCategorySlug(raw?: string | null): string {
+  const slug = String(raw || "all")
+    .toLowerCase()
+    .replace(/\s+&\s+/g, "-and-")
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  if (!slug) return "all";
+  return SHOP_CATEGORY_SLUG_ALIASES[slug] || slug;
+}
+
+export function toCanonicalBrandCategorySlug(raw?: string | null): string {
+  const slug = String(raw || "")
+    .toLowerCase()
+    .replace(/\s+&\s+/g, "-and-")
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  if (!slug) return "pumps";
+  return BRAND_CATEGORY_SLUG_ALIASES[slug] || slug;
+}
+
 export function toGoogleCompatibleImageUrl(imgUrl?: string | null): string {
-  const fallback = "https://poolsupplywholesalers.com/about-hero.png";
+  const fallback = `${SITE_ORIGIN}/about-hero.png`;
   if (!imgUrl || typeof imgUrl !== "string") return fallback;
   const clean = imgUrl.trim().replace(/ /g, "%20");
   if (
@@ -62,7 +137,7 @@ export function toGoogleCompatibleImageUrl(imgUrl?: string | null): string {
     return url.replace(/\.avif(\?.*)?$/i, ".jpg$1");
   }
   if (clean.startsWith("http")) return clean;
-  if (clean.startsWith("/")) return `https://poolsupplywholesalers.com${clean}`;
+  if (clean.startsWith("/")) return `${SITE_ORIGIN}${clean}`;
   return fallback;
 }
 

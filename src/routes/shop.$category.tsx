@@ -29,32 +29,17 @@ import {
   X,
 } from "lucide-react";
 import { ProductCard } from "@/components/site/ProductCard";
+import {
+  SHOP_CATEGORY_SLUG_ALIASES,
+  SITE_ORIGIN,
+  cleanProductDisplayName,
+  resolveProductBrand,
+  toCanonicalBrandCategorySlug,
+  toGoogleCompatibleImageUrl,
+} from "@/lib/product-seo";
 
 // Alias slugs → single canonical slug (prevents duplicate-content category pages while preserving Phase 5 landing pages)
-const CATEGORY_SLUG_ALIASES: Record<string, string> = {
-  // Legacy / generic slugs → the dedicated Phase 5 landing page that lists the same products
-  pumps: "commercial-pool-pumps",
-  "pool-pumps": "commercial-pool-pumps",
-  filters: "commercial-pool-filters",
-  "pool-filters": "commercial-pool-filters",
-  heaters: "pool-heaters",
-  lights: "pool-lights",
-  automation: "pool-automation-systems",
-  "automation-systems": "pool-automation-systems",
-  cleaners: "robotic-pool-cleaners",
-  "pool-cleaners": "robotic-pool-cleaners",
-  "salt-systems": "salt-chlorine-generators",
-  chemicals: "pool-chemicals",
-  motors: "pool-pump-motors",
-  "electric-heat-pumps": "pool-heat-pumps",
-  plumbing: "pool-plumbing-and-parts",
-  "parts-hardware": "pool-plumbing-and-parts",
-  "parts-and-hardware": "pool-plumbing-and-parts",
-  "safety-accessibility": "pool-safety-equipment",
-  "safety-and-accessibility": "pool-safety-equipment",
-  "pool-and-spa": "pool-spa",
-  "maintenance-and-cleaning": "maintenance-cleaning",
-};
+const CATEGORY_SLUG_ALIASES: Record<string, string> = SHOP_CATEGORY_SLUG_ALIASES;
 
 export const Route = createFileRoute("/shop/$category")({
   validateSearch: (
@@ -152,7 +137,7 @@ export const Route = createFileRoute("/shop/$category")({
     const description =
       categoryContent?.metaDescription ||
       `Shop ${subject.toLowerCase()} at wholesale pricing with free nationwide shipping from Pool Supply Wholesalers. Browse Pentair, Hayward, Jandy, Raypak, and Waterway equipment.`;
-    const baseCategoryUrl = `https://poolsupplywholesalers.com/shop/${params.category}`;
+    const baseCategoryUrl = `${SITE_ORIGIN}/shop/${params.category}`;
     const categoryUrl = activePage > 1 ? `${baseCategoryUrl}?page=${activePage}` : baseCategoryUrl;
     const schemaProducts = (loaderData?.initialProducts || []).slice(0, 12);
 
@@ -164,19 +149,20 @@ export const Route = createFileRoute("/shop/$category")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: SITE_ORIGIN,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Shop",
-          item: "https://poolsupplywholesalers.com/shop/all",
+          item: `${SITE_ORIGIN}/shop/all`,
         },
         { "@type": "ListItem", position: 3, name: name, item: categoryUrl },
       ],
     };
 
-    // Build ItemList and CollectionPage schema for AI Search & Google Shopping USA
+    // Build clean Carousel / Summary ItemList schema per Google Structured Data guidelines
+    // (linking to canonical product pages rather than duplicating partial Product/Offer blocks on category pages)
     const itemListLd = {
       "@context": "https://schema.org",
       "@type": "ItemList",
@@ -184,51 +170,17 @@ export const Route = createFileRoute("/shop/$category")({
       description: `Browse our top selling ${name} with fast nationwide USA shipping.`,
       url: categoryUrl,
       numberOfItems: schemaProducts.length,
-      itemListElement: schemaProducts.map((prod: any, index: number) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          "@type": "Product",
-          name: prod.name,
-          url: `https://poolsupplywholesalers.com/products/${prod.id}`,
-          image: prod.img,
-          brand: { "@type": "Brand", name: prod.brand },
-          offers: {
-            "@type": "Offer",
-            price: prod.price,
-            priceCurrency: "USD",
-            validFrom: "2024-01-01",
-            priceValidUntil: new Date(new Date().setFullYear(new Date().getFullYear() + 1))
-              .toISOString()
-              .split("T")[0],
-            availability: prod.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-            areaServed: {
-              "@type": "Country",
-              name: "US",
-            },
-            shippingDetails: {
-              "@type": "OfferShippingDetails",
-              shippingRate: {
-                "@type": "MonetaryAmount",
-                value: "0",
-                currency: "USD",
-              },
-              shippingDestination: {
-                "@type": "DefinedRegion",
-                addressCountry: "US",
-              },
-            },
-            hasMerchantReturnPolicy: {
-              "@type": "MerchantReturnPolicy",
-              applicableCountry: "US",
-              returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-              merchantReturnDays: 30,
-              returnMethod: "https://schema.org/ReturnByMail",
-              returnFees: "https://schema.org/FreeReturn",
-            },
-          }
-        }
-      }))
+      itemListElement: schemaProducts.map((prod: any, index: number) => {
+        const effectiveBrand = resolveProductBrand(prod.brand, prod.displayName || prod.name);
+        const cleanName = cleanProductDisplayName(prod.displayName || prod.name, effectiveBrand);
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          name: cleanName || prod.name,
+          url: `${SITE_ORIGIN}/products/${prod.id}`,
+          image: toGoogleCompatibleImageUrl(prod.img),
+        };
+      }),
     };
 
     const collectionPageLd = {
@@ -289,7 +241,7 @@ export const Route = createFileRoute("/shop/$category")({
         { property: "og:description", content: description },
         { property: "og:url", content: categoryUrl },
         { property: "og:type", content: "website" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: `${SITE_ORIGIN}/about-hero.png` },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -300,7 +252,7 @@ export const Route = createFileRoute("/shop/$category")({
         { name: "twitter:creator", content: "@poolsupplywholesalers" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: `${SITE_ORIGIN}/about-hero.png` },
       ],
       links: (() => {
         const totalPages = loaderData?.initialResult?.pages || 1;
@@ -942,8 +894,12 @@ function CategoryPage() {
     setDebouncedSearch(urlSearch || "");
   }, [urlSearch]);
 
-  // Reset brand & facet selection when category route changes
+  // Reset brand & facet selection ONLY when category route actually changes (not on initial mount,
+  // otherwise fresh [] references trigger the filter effect and strip ?page=N via history.replaceState)
+  const prevCategoryRef = useRef(category);
   useEffect(() => {
+    if (prevCategoryRef.current === category) return;
+    prevCategoryRef.current = category;
     setSelectedBrands([]);
     setSelectedFacets([]);
     setBrandSearch("");
@@ -1243,11 +1199,12 @@ function CategoryPage() {
                 <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
                   {availableBrands.slice(0, 10).map((bName) => {
                     const bSlug = bName.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+                    const brandCatSlug = toCanonicalBrandCategorySlug(category);
                     return (
                       <Link
                         key={bName}
                         to="/brands/$brand/$category"
-                        params={{ brand: bSlug, category: category }}
+                        params={{ brand: bSlug, category: brandCatSlug }}
                         className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-cyan-500 hover:text-cyan-700 text-slate-700 text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 shadow-2xs group"
                       >
                         <span>{bName} {categoryName}</span>

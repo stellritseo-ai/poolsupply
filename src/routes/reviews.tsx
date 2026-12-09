@@ -25,7 +25,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/reviews")({
   head: () => {
-    const pageUrl = "https://poolsupplywholesalers.com/reviews";
+    const pageUrl = "https://www.poolsupplywholesalers.com/reviews";
     const breadcrumbLd = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/reviews")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         { "@type": "ListItem", position: 2, name: "Customer Reviews", item: pageUrl },
       ],
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/reviews")({
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -88,7 +88,7 @@ export const Route = createFileRoute("/reviews")({
           name: "twitter:description",
           content: "Feedback from pool builders, trade contractors, and homeowners nationwide.",
         },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [

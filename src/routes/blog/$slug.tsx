@@ -73,7 +73,7 @@ function getArticleCategoryHubLinks(article: BlogArticle) {
 
   if (cat.includes("pump") || slug.includes("pump")) {
     return [
-      { name: "All Commercial Pool Pumps", url: "/shop/pumps" },
+      { name: "All Commercial Pool Pumps", url: "/shop/commercial-pool-pumps" },
       { name: "Pentair Pumps Hub", url: "/brands/pentair/pumps" },
       { name: "Hayward Pumps Hub", url: "/brands/hayward/pumps" },
       { name: "Jandy Pumps Hub", url: "/brands/jandy/pumps" },
@@ -81,7 +81,7 @@ function getArticleCategoryHubLinks(article: BlogArticle) {
   }
   if (cat.includes("heat") || slug.includes("heat")) {
     return [
-      { name: "All Pool Heaters & Heat Pumps", url: "/shop/heaters" },
+      { name: "All Pool Heaters & Heat Pumps", url: "/shop/pool-heaters" },
       { name: "Pentair MasterTemp Heaters", url: "/brands/pentair/heaters" },
       { name: "Hayward H-Series Heaters", url: "/brands/hayward/heaters" },
       { name: "Raypak Commercial Heaters", url: "/brands/raypak/heaters" },
@@ -89,7 +89,7 @@ function getArticleCategoryHubLinks(article: BlogArticle) {
   }
   if (cat.includes("filter") || slug.includes("filter")) {
     return [
-      { name: "All Commercial Pool Filters", url: "/shop/filters" },
+      { name: "All Commercial Pool Filters", url: "/shop/commercial-pool-filters" },
       { name: "Pentair Clean & Clear Filters", url: "/brands/pentair/filters" },
       { name: "Hayward SwimClear Filters", url: "/brands/hayward/filters" },
       { name: "Jandy DEV Cartridge Filters", url: "/brands/jandy/filters" },
@@ -97,7 +97,7 @@ function getArticleCategoryHubLinks(article: BlogArticle) {
   }
   if (cat.includes("auto") || slug.includes("auto")) {
     return [
-      { name: "All Automation Systems", url: "/shop/automation" },
+      { name: "All Automation Systems", url: "/shop/pool-automation-systems" },
       { name: "Pentair IntelliCenter", url: "/brands/pentair/automation" },
       { name: "Hayward OmniLogic", url: "/brands/hayward/automation" },
       { name: "Jandy AquaLink", url: "/brands/jandy/automation" },
@@ -105,14 +105,14 @@ function getArticleCategoryHubLinks(article: BlogArticle) {
   }
   if (cat.includes("salt") || cat.includes("sanitiz") || slug.includes("salt")) {
     return [
-      { name: "All Salt Chlorination Systems", url: "/shop/salt-systems" },
+      { name: "All Salt Chlorination Systems", url: "/shop/salt-chlorine-generators" },
       { name: "Pentair IntelliChlor Cells", url: "/brands/pentair/salt-systems" },
       { name: "Hayward AquaRite Systems", url: "/brands/hayward/salt-systems" },
     ];
   }
   if (cat.includes("clean") || slug.includes("clean")) {
     return [
-      { name: "All Automatic Pool Cleaners", url: "/shop/cleaners" },
+      { name: "All Automatic Pool Cleaners", url: "/shop/robotic-pool-cleaners" },
       { name: "Pentair Kreepy Krauly Cleaners", url: "/brands/pentair/cleaners" },
       { name: "Polaris Commercial Cleaners", url: "/brands/polaris/cleaners" },
     ];
@@ -135,7 +135,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const article = loaderData?.article;
     if (!article) return {};
 
-    const pageUrl = `https://poolsupplywholesalers.com/blog/${article.slug}`;
+    const pageUrl = `https://www.poolsupplywholesalers.com/blog/${article.slug}`;
 
     // Compute real word count from article content blocks
     const wordCount = article.content.reduce((acc, block) => {
@@ -158,20 +158,20 @@ export const Route = createFileRoute("/blog/$slug")({
         "@type": "Person",
         name: article.author,
         jobTitle: article.authorTitle || "Pool Equipment Expert",
-        url: "https://poolsupplywholesalers.com/about",
+        url: "https://www.poolsupplywholesalers.com/about",
         worksFor: {
           "@type": "Organization",
           name: "Pool Supply Wholesalers",
-          url: "https://poolsupplywholesalers.com",
+          url: "https://www.poolsupplywholesalers.com",
         },
       },
       publisher: {
         "@type": "Organization",
         name: "Pool Supply Wholesalers",
-        url: "https://poolsupplywholesalers.com",
+        url: "https://www.poolsupplywholesalers.com",
         logo: {
           "@type": "ImageObject",
-          url: "https://poolsupplywholesalers.com/logo.png",
+          url: "https://www.poolsupplywholesalers.com/logo.png",
         },
       },
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
@@ -188,13 +188,13 @@ export const Route = createFileRoute("/blog/$slug")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Pool Equipment Blog",
-          item: "https://poolsupplywholesalers.com/blog",
+          item: "https://www.poolsupplywholesalers.com/blog",
         },
         { "@type": "ListItem", position: 3, name: article.title, item: pageUrl },
       ],

@@ -12,12 +12,18 @@ function getComparisonSiloLinks(comp: ComparisonContent) {
   const cat = comp.category.toLowerCase();
 
   let catSlug = "pool-pumps";
+  let shopCatSlug = "commercial-pool-pumps";
+  let brandCatSlug = "pumps";
   let catName = "Pool Pumps";
   if (cat.includes("heat")) {
     catSlug = "pool-heaters";
+    shopCatSlug = "pool-heaters";
+    brandCatSlug = "heaters";
     catName = "Pool Heaters";
   } else if (cat.includes("filter")) {
     catSlug = "pool-filters";
+    shopCatSlug = "commercial-pool-filters";
+    brandCatSlug = "filters";
     catName = "Pool Filters";
   }
 
@@ -42,16 +48,16 @@ function getComparisonSiloLinks(comp: ComparisonContent) {
   const brand2Name = brand2.charAt(0).toUpperCase() + brand2.slice(1);
 
   return {
-    catSlug,
+    catSlug: shopCatSlug,
     catName,
     brand1,
     brand2,
     brand1Name,
     brand2Name,
     guideUrl: `/guides/${catSlug.replace(/s$/, "")}-buying-guide`,
-    brand1Hub: `/brands/${brand1}/${catSlug}`,
-    brand2Hub: `/brands/${brand2}/${catSlug}`,
-    catUrl: `/shop/${catSlug}`,
+    brand1Hub: `/brands/${brand1}/${brandCatSlug}`,
+    brand2Hub: `/brands/${brand2}/${brandCatSlug}`,
+    catUrl: `/shop/${shopCatSlug}`,
   };
 }
 
@@ -65,7 +71,7 @@ export const Route = createFileRoute("/comparisons/$comparison")({
     const comp = loaderData?.comp;
     if (!comp) return {};
 
-    const pageUrl = `https://poolsupplywholesalers.com/comparisons/${comp.slug}`;
+    const pageUrl = `https://www.poolsupplywholesalers.com/comparisons/${comp.slug}`;
 
     const articleLd = {
       "@context": "https://schema.org",
@@ -86,20 +92,20 @@ export const Route = createFileRoute("/comparisons/$comparison")({
         jobTitle: "Master Pool Contractor & Commercial Hydraulics Specialist",
         description:
           "Licensed commercial pool contractor and equipment engineer at Pools By Elio and Pool Supply Wholesalers.",
-        url: "https://poolsupplywholesalers.com/about",
+        url: "https://www.poolsupplywholesalers.com/about",
         worksFor: {
           "@type": "Organization",
           name: "Pool Supply Wholesalers",
-          url: "https://poolsupplywholesalers.com",
+          url: "https://www.poolsupplywholesalers.com",
         },
       },
       publisher: {
         "@type": "Organization",
         name: "Pool Supply Wholesalers",
-        url: "https://poolsupplywholesalers.com",
+        url: "https://www.poolsupplywholesalers.com",
         logo: {
           "@type": "ImageObject",
-          url: "https://poolsupplywholesalers.com/logo.png",
+          url: "https://www.poolsupplywholesalers.com/logo.png",
         },
       },
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
@@ -113,13 +119,13 @@ export const Route = createFileRoute("/comparisons/$comparison")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Comparisons",
-          item: "https://poolsupplywholesalers.com/comparisons",
+          item: "https://www.poolsupplywholesalers.com/comparisons",
         },
         { "@type": "ListItem", position: 3, name: comp.title, item: pageUrl },
       ],

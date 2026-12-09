@@ -33,7 +33,7 @@ export const BUYING_GUIDES: GuideContent[] = [
     dateModified: "2026-09-15",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Pumps",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -86,7 +86,7 @@ export const BUYING_GUIDES: GuideContent[] = [
     dateModified: "2026-09-10",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Heaters",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -137,7 +137,7 @@ export const BUYING_GUIDES: GuideContent[] = [
     dateModified: "2026-09-05",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Filters",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -193,7 +193,7 @@ export const BUYING_GUIDES: GuideContent[] = [
     dateModified: "2026-08-10",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Automation",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -245,7 +245,7 @@ export const BUYING_GUIDES: GuideContent[] = [
     dateModified: "2026-08-01",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Salt Systems",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -294,7 +294,7 @@ export const BUYING_GUIDES: GuideContent[] = [
     dateModified: "2026-07-05",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Commercial",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",

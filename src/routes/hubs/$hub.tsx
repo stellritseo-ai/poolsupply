@@ -29,7 +29,7 @@ export const Route = createFileRoute("/hubs/$hub")({
     const hub = loaderData?.hub;
     if (!hub) return {};
 
-    const pageUrl = `https://poolsupplywholesalers.com/hubs/${hub.slug}`;
+    const pageUrl = `https://www.poolsupplywholesalers.com/hubs/${hub.slug}`;
 
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -39,13 +39,13 @@ export const Route = createFileRoute("/hubs/$hub")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Regional Distribution Hubs",
-          item: "https://poolsupplywholesalers.com/hubs",
+          item: "https://www.poolsupplywholesalers.com/hubs",
         },
         {
           "@type": "ListItem",
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/hubs/$hub")({
       url: pageUrl,
       telephone: "+1-802-265-0320",
       email: hub.email,
-      image: "https://poolsupplywholesalers.com/about-hero.png",
+      image: "https://www.poolsupplywholesalers.com/about-hero.png",
       priceRange: "$$",
       description: hub.description,
       address: {
@@ -100,8 +100,8 @@ export const Route = createFileRoute("/hubs/$hub")({
       parentOrganization: {
         "@type": "Organization",
         name: "Pool Supply Wholesalers",
-        url: "https://poolsupplywholesalers.com",
-        logo: "https://poolsupplywholesalers.com/logo.png",
+        url: "https://www.poolsupplywholesalers.com",
+        logo: "https://www.poolsupplywholesalers.com/logo.png",
       },
     };
 
@@ -132,7 +132,7 @@ export const Route = createFileRoute("/hubs/$hub")({
         { property: "og:type", content: "website" },
         { property: "og:url", content: pageUrl },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -143,7 +143,7 @@ export const Route = createFileRoute("/hubs/$hub")({
         { name: "twitter:creator", content: "@poolsupplywholesalers" },
         { name: "twitter:title", content: hub.metaTitle },
         { name: "twitter:description", content: hub.metaDescription },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [

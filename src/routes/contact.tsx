@@ -29,7 +29,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/contact")({
   head: () => {
-    const pageUrl = "https://poolsupplywholesalers.com/contact";
+    const pageUrl = "https://www.poolsupplywholesalers.com/contact";
     const breadcrumbLd = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/contact")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         { "@type": "ListItem", position: 2, name: "Contact Us", item: pageUrl },
       ],
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/contact")({
       mainEntity: {
         "@type": "WholesaleStore",
         name: "Pool Supply Wholesalers",
-        url: "https://poolsupplywholesalers.com",
+        url: "https://www.poolsupplywholesalers.com",
         telephone: "+1-802-265-0320",
         email: "sales@psws.us",
         hasMap:
@@ -103,7 +103,7 @@ export const Route = createFileRoute("/contact")({
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -117,7 +117,7 @@ export const Route = createFileRoute("/contact")({
           name: "twitter:description",
           content: "Wholesale desk response guaranteed within 2 business hours.",
         },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [

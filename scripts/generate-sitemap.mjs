@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 
 const PUBLIC_DIR = path.join(process.cwd(), "public");
 const CATALOG_PATH = path.join(process.cwd(), "src/lib/catalog-products.json");
-const BASE_URL = "https://poolsupplywholesalers.com";
+const BASE_URL = "https://www.poolsupplywholesalers.com";
 const TODAY = new Date().toISOString().split("T")[0];
 
 console.log("Generating sitemaps...");
@@ -173,8 +173,8 @@ const pages = [
   { path: "/hubs/dallas-tx", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/orlando-fl", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/los-angeles-ca", changefreq: "weekly", priority: "0.8" },
-  // NOTE: /privacy-policy and /terms-and-conditions are intentionally excluded —
-  // they are `noindex`, and listing noindex URLs in a sitemap sends conflicting signals.
+  { path: "/privacy-policy", changefreq: "yearly", priority: "0.4" },
+  { path: "/terms-and-conditions", changefreq: "yearly", priority: "0.4" },
 ];
 
 const pagesXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -220,43 +220,105 @@ try {
   console.error("Failed to read catalog products:", err);
 }
 
+const SHOP_CATEGORY_SLUG_ALIASES = {
+  pumps: "commercial-pool-pumps",
+  "pool-pumps": "commercial-pool-pumps",
+  filters: "commercial-pool-filters",
+  "pool-filters": "commercial-pool-filters",
+  heaters: "pool-heaters",
+  lights: "pool-lights",
+  automation: "pool-automation-systems",
+  "automation-systems": "pool-automation-systems",
+  cleaners: "robotic-pool-cleaners",
+  "pool-cleaners": "robotic-pool-cleaners",
+  "salt-systems": "salt-chlorine-generators",
+  chemicals: "pool-chemicals",
+  motors: "pool-pump-motors",
+  "electric-heat-pumps": "pool-heat-pumps",
+  plumbing: "pool-plumbing-and-parts",
+  "parts-hardware": "pool-plumbing-and-parts",
+  "parts-and-hardware": "pool-plumbing-and-parts",
+  "safety-accessibility": "pool-safety-equipment",
+  "safety-and-accessibility": "pool-safety-equipment",
+  "pool-and-spa": "pool-spa",
+  "maintenance-and-cleaning": "maintenance-cleaning",
+  "search-catalog": "all",
+};
+
+const BRAND_CATEGORY_SLUG_ALIASES = {
+  "pool-pumps": "pumps",
+  "commercial-pool-pumps": "pumps",
+  "variable-speed-pool-pumps": "pumps",
+  "pool-heaters": "heaters",
+  "gas-pool-heaters": "heaters",
+  "pool-heat-pumps": "heaters",
+  "pool-filters": "filters",
+  "commercial-pool-filters": "filters",
+  "cartridge-pool-filters": "filters",
+  "de-pool-filters": "filters",
+  "pool-lights": "lights",
+  "led-pool-lights": "lights",
+  "pool-cleaners": "cleaners",
+  "robotic-pool-cleaners": "cleaners",
+  "automation-systems": "automation",
+  "pool-automation-systems": "automation",
+  "salt-chlorine-generators": "salt-systems",
+  "pool-pump-motors": "motors",
+  "pool-chemicals": "chemicals",
+  "pool-plumbing-and-parts": "plumbing",
+  "pool-safety-equipment": "ladders-and-rails",
+};
+
 const categories = new Set();
 const brands = new Set();
 const brandCategoryPairs = new Map();
 
 products.forEach((p) => {
+  const rawBrand = resolveBrand(p.brand, p.name);
+  const brandSlug = rawBrand
+    ? rawBrand
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+    : "";
+
   if (p.category) {
-    const catSlug = p.category
+    const rawCatSlug = p.category
       .toLowerCase()
       .replace(/\s+&\s+/g, "-and-")
       .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-    categories.add(catSlug);
+      .replace(/[^a-z0-9-]/g, "")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
 
-    if (p.brand) {
-      const brandSlug = p.brand.toLowerCase().replace(/[^a-z0-9-]/g, "-");
-      brands.add(brandSlug);
+    if (rawCatSlug && rawCatSlug !== "search-catalog") {
+      const canonicalShopCat = SHOP_CATEGORY_SLUG_ALIASES[rawCatSlug] || rawCatSlug;
+      categories.add(canonicalShopCat);
 
-      const pairKey = `${brandSlug}:::${catSlug}`;
-      if (brandCategoryPairs.has(pairKey)) {
-        brandCategoryPairs.get(pairKey).count += 1;
-      } else {
-        brandCategoryPairs.set(pairKey, { brandSlug, catSlug, count: 1 });
+      if (brandSlug) {
+        brands.add(brandSlug);
+        const canonicalBrandCat = BRAND_CATEGORY_SLUG_ALIASES[rawCatSlug] || rawCatSlug;
+        const pairKey = `${brandSlug}:::${canonicalBrandCat}`;
+        if (brandCategoryPairs.has(pairKey)) {
+          brandCategoryPairs.get(pairKey).count += 1;
+        } else {
+          brandCategoryPairs.set(pairKey, { brandSlug, catSlug: canonicalBrandCat, count: 1 });
+        }
       }
+    } else if (brandSlug) {
+      brands.add(brandSlug);
     }
-  } else if (p.brand) {
-    brands.add(p.brand.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
+  } else if (brandSlug) {
+    brands.add(brandSlug);
   }
 });
 
 categories.add("all"); // Master catalog category
-// Parent category hubs linked from the main navigation + all 17 Phase 5 SEO Category Landing Pages
+// Canonical parent category hubs + all 17 Phase 5 SEO Category Landing Pages (NO 301 alias slugs!)
 [
   "pool-spa",
-  "chemicals",
-  "parts-hardware",
   "maintenance-cleaning",
-  "safety-accessibility",
   "commercial-pool-pumps",
   "variable-speed-pool-pumps",
   "pool-pump-motors",

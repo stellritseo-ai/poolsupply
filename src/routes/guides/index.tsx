@@ -6,7 +6,7 @@ import { BookOpen, ChevronRight, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/guides/")({
   head: () => {
-    const pageUrl = "https://poolsupplywholesalers.com/guides";
+    const pageUrl = "https://www.poolsupplywholesalers.com/guides";
 
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/guides/")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/guides/")({
         "@type": "ListItem",
         position: i + 1,
         name: g.title,
-        url: `https://poolsupplywholesalers.com/guides/${g.slug}`,
+        url: `https://www.poolsupplywholesalers.com/guides/${g.slug}`,
       })),
     };
 
@@ -66,7 +66,7 @@ export const Route = createFileRoute("/guides/")({
         { property: "og:type", content: "website" },
         { property: "og:url", content: pageUrl },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/guides/")({
           content:
             "Expert guides for sizing and selecting commercial and residential pool equipment from Pool Supply Wholesalers.",
         },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [

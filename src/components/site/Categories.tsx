@@ -11,14 +11,15 @@ import { useQuery } from "@tanstack/react-query";
 import { getCategoryCountsDb } from "@/lib/api/products.functions";
 
 const baseCats = [
-  { name: "Pool Pumps", slug: "pool-pumps", categoryKey: "pumps", img: pump },
-  { name: "Pool Heaters", slug: "pool-heaters", categoryKey: "heaters", img: heater },
-  { name: "Pool Lights", slug: "pool-lights", categoryKey: "lights", img: light },
-  { name: "Pool Filters", slug: "pool-filters", categoryKey: "filters", img: filter },
-  { name: "Pool Cleaners", slug: "pool-cleaners", categoryKey: "cleaners", img: cleaner },
+  { name: "Pool Pumps", slug: "pool-pumps", canonicalSlug: "commercial-pool-pumps", categoryKey: "pumps", img: pump },
+  { name: "Pool Heaters", slug: "pool-heaters", canonicalSlug: "pool-heaters", categoryKey: "heaters", img: heater },
+  { name: "Pool Lights", slug: "pool-lights", canonicalSlug: "pool-lights", categoryKey: "lights", img: light },
+  { name: "Pool Filters", slug: "pool-filters", canonicalSlug: "commercial-pool-filters", categoryKey: "filters", img: filter },
+  { name: "Pool Cleaners", slug: "pool-cleaners", canonicalSlug: "robotic-pool-cleaners", categoryKey: "cleaners", img: cleaner },
   {
     name: "Automation Systems",
     slug: "automation-systems",
+    canonicalSlug: "pool-automation-systems",
     categoryKey: "automation",
     img: automation,
   },
@@ -76,7 +77,7 @@ export function Categories() {
             >
               <Link
                 to="/shop/$category"
-                params={{ category: c.slug }}
+                params={{ category: c.canonicalSlug }}
                 className="group relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-white border border-border/80 p-3 sm:p-5 hover:shadow-[0_30px_60px_-15px_oklch(0.50_0.14_232/0.12)] hover:border-primary/30 transition-all duration-500 hover:-translate-y-1.5 flex flex-col justify-between h-full block"
               >
                 <div className="relative aspect-[4/3] w-full mb-3 sm:mb-5 grid place-items-center overflow-hidden rounded-[1.2rem] sm:rounded-[1.5rem] bg-gradient-to-b from-surface to-muted/40 border border-border/40">

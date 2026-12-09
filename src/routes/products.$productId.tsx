@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useParams, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -15,12 +15,15 @@ import {
   Product,
 } from "@/lib/products";
 import {
+  SITE_ORIGIN,
   cleanProductDisplayName,
   extractVerifiedGtin,
   getEffectiveProductPrice,
   getVerifiedRealReviews,
   resolveProductBrand,
   scrubDistributorText,
+  toCanonicalBrandCategorySlug,
+  toCanonicalShopCategorySlug,
   toGoogleCompatibleImageUrl,
 } from "@/lib/product-seo";
 import { addReviewDb, getProductByIdDb, getProductsDb } from "@/lib/api/products.functions";
@@ -49,10 +52,7 @@ function getProductContextLinks(product: Product | null | undefined) {
   if (!product) return null;
 
   const rawCat = (product.category || "").toLowerCase();
-  const catSlug = rawCat
-    .replace(/\s+&\s+/g, "-and-")
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "");
+  const catSlug = rawCat ? toCanonicalBrandCategorySlug(rawCat) : "";
 
   const brandSlug = (product.brand || "")
     .toLowerCase()
@@ -231,14 +231,26 @@ function getProductContextLinks(product: Product | null | undefined) {
 export const Route = createFileRoute("/products/$productId")({
   loader: async ({ params }) => {
     let dbReachable = false;
+    let foundProduct: Product | null = null;
     try {
       const res = await getProductByIdDb({ data: { id: params.productId } });
       dbReachable = true;
       if (res.success && res.product) {
-        return { product: res.product as Product };
+        foundProduct = res.product as Product;
       }
     } catch (e) {
       console.error("Route loader error fetching product:", e);
+    }
+    if (foundProduct) {
+      const canonicalId = String(foundProduct.id || "").trim();
+      if (canonicalId && canonicalId !== params.productId) {
+        throw redirect({
+          to: "/products/$productId",
+          params: { productId: canonicalId },
+          statusCode: 301,
+        });
+      }
+      return { product: foundProduct };
     }
     if (dbReachable) throw notFound();
     return { product: null };
@@ -293,16 +305,10 @@ export const Route = createFileRoute("/products/$productId")({
     const imageUrl = toGoogleCompatibleImageUrl(product?.img ? getProductImage(product.img) : null);
     // Always use the product's canonical ID in the canonical tag to prevent duplicate URLs
     const canonicalProductId = product?.id || params.productId;
-    const productUrl = `https://poolsupplywholesalers.com/products/${canonicalProductId}`;
+    const productUrl = `${SITE_ORIGIN}/products/${canonicalProductId}`;
 
-    // Canonical category slug for breadcrumbs
-    const catSlug = product?.category
-      ? product.category
-          .toLowerCase()
-          .replace(/\s+&\s+/g, "-and-")
-          .replace(/\s+/g, "-")
-          .replace(/[^a-z0-9-]/g, "")
-      : "all";
+    // Canonical category slug for breadcrumbs (avoids linking to 301 alias slugs)
+    const catSlug = product?.category ? toCanonicalShopCategorySlug(product.category) : "all";
 
     // Filter out synthetic seeded reviews so AggregateRating is emitted ONLY for verified real reviews
     const realReviews = getVerifiedRealReviews(product?.reviews);
@@ -361,7 +367,7 @@ export const Route = createFileRoute("/products/$productId")({
             manufacturer: {
               "@type": "Organization",
               name: effectiveBrand,
-              url: `https://poolsupplywholesalers.com/brands/${effectiveBrand.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`,
+              url: `${SITE_ORIGIN}/brands/${effectiveBrand.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`,
             },
             offers: {
               "@type": "Offer",
@@ -380,7 +386,7 @@ export const Route = createFileRoute("/products/$productId")({
               seller: {
                 "@type": "Organization",
                 name: "Pool Supply Wholesalers",
-                url: "https://poolsupplywholesalers.com",
+                url: SITE_ORIGIN,
               },
               shippingDetails: {
                 "@type": "OfferShippingDetails",
@@ -457,13 +463,13 @@ export const Route = createFileRoute("/products/$productId")({
                 "@type": "ListItem",
                 position: 1,
                 name: "Home",
-                item: "https://poolsupplywholesalers.com",
+                item: SITE_ORIGIN,
               },
               {
                 "@type": "ListItem",
                 position: 2,
                 name: product.category || "Pool Equipment",
-                item: `https://poolsupplywholesalers.com/shop/${catSlug}`,
+                item: `${SITE_ORIGIN}/shop/${catSlug}`,
               },
               {
                 "@type": "ListItem",
@@ -771,17 +777,11 @@ function ProductDetailPage() {
             {(() => {
               const parentSlug =
                 product.parentCategory && product.parentCategory.toUpperCase() !== "SHOP ALL"
-                  ? product.parentCategory
-                      .toLowerCase()
-                      .replace(/\s+&\s+/g, "-")
-                      .replace(/\s+/g, "-")
-                      .replace(/[^a-z0-9-]/g, "")
+                  ? toCanonicalShopCategorySlug(product.parentCategory)
                   : null;
-              const catSlug = (product.subCategory || product.category || "all")
-                .toLowerCase()
-                .replace(/\s+&\s+/g, "-and-")
-                .replace(/\s+/g, "-")
-                .replace(/[^a-z0-9-]/g, "");
+              const catSlug = toCanonicalShopCategorySlug(
+                product.subCategory || product.category || "all",
+              );
               const brandSlug = (product.brand || "")
                 .toLowerCase()
                 .replace(/[^a-z0-9-]/g, "-");

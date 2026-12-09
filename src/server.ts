@@ -50,7 +50,7 @@ export default {
       // ── Geographic & Scraper Bot Restrictions ──────────────────────────────────
       const userAgent = request.headers.get("user-agent") || "";
       const isSearchEngine =
-        /googlebot|storebot-google|adsbot-google|google-inspectiontool|googleother|bingbot|duckduckbot|applebot/i.test(
+        /googlebot|storebot-google|adsbot-google|google-inspectiontool|googleother|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-site-verification|duplexweb-google|google-extended|google-safety|bingbot|duckduckbot|applebot/i.test(
           userAgent,
         );
 

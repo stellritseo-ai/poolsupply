@@ -23,7 +23,7 @@ import {
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => {
-    const pageUrl = "https://poolsupplywholesalers.com/privacy-policy";
+    const pageUrl = "https://www.poolsupplywholesalers.com/privacy-policy";
     const breadcrumbLd = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/privacy-policy")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         { "@type": "ListItem", position: 2, name: "Privacy Policy", item: pageUrl },
       ],
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/privacy-policy")({
           content:
             "privacy policy, data protection, pool supply wholesalers privacy, customer personal data, SSL encryption",
         },
-        { name: "robots", content: "noindex, follow" },
+        { name: "robots", content: "index, follow" },
         { property: "og:title", content: "Privacy Policy — Pool Supply Wholesalers" },
         {
           property: "og:description",
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/privacy-policy")({
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -85,7 +85,7 @@ export const Route = createFileRoute("/privacy-policy")({
           content:
             "This privacy policy describes how we collect, use, and protect your personal information when you use our website and services.",
         },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [

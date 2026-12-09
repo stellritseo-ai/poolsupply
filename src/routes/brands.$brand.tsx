@@ -24,7 +24,7 @@ export const Route = createFileRoute("/brands/$brand")({
     const brandName = getBrandName(params.brand);
     const title = `${brandName} Pool Equipment & Replacement Parts | Pool Supply Wholesalers`;
     const description = `Shop ${brandName} pool equipment and replacement parts at wholesale pricing from Pool Supply Wholesalers. Browse available models, compare specifications and order with free nationwide shipping.`;
-    const brandUrl = `https://poolsupplywholesalers.com/brands/${params.brand}`;
+    const brandUrl = `https://www.poolsupplywholesalers.com/brands/${params.brand}`;
 
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -34,13 +34,13 @@ export const Route = createFileRoute("/brands/$brand")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Brands",
-          item: "https://poolsupplywholesalers.com/#brands",
+          item: "https://www.poolsupplywholesalers.com/#brands",
         },
         { "@type": "ListItem", position: 3, name: brandName, item: brandUrl },
       ],
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/brands/$brand")({
         { property: "og:description", content: description },
         { property: "og:url", content: brandUrl },
         { property: "og:type", content: "website" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -107,7 +107,7 @@ export const Route = createFileRoute("/brands/$brand")({
         { name: "twitter:creator", content: "@poolsupplywholesalers" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: brandUrl }],
       scripts: [

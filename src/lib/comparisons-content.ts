@@ -40,7 +40,7 @@ export const COMPARISONS: ComparisonContent[] = [
     dateModified: "2026-09-02",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Pumps",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -106,7 +106,7 @@ export const COMPARISONS: ComparisonContent[] = [
     dateModified: "2026-08-18",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Heaters",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -181,7 +181,7 @@ export const COMPARISONS: ComparisonContent[] = [
     dateModified: "2026-08-05",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Filters",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -236,7 +236,7 @@ export const COMPARISONS: ComparisonContent[] = [
     dateModified: "2026-07-01",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Heaters",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",
@@ -282,7 +282,7 @@ export const COMPARISONS: ComparisonContent[] = [
     dateModified: "2026-05-20",
     author: "Pool Supply Wholesalers Expert Team",
     category: "Pumps",
-    image: "https://poolsupplywholesalers.com/about-hero.png",
+    image: "https://www.poolsupplywholesalers.com/about-hero.png",
     content: [
       {
         type: "p",

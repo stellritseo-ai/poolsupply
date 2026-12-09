@@ -21,16 +21,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ProductCard } from "@/components/site/ProductCard";
+import { BRAND_CATEGORY_SLUG_ALIASES } from "@/lib/product-seo";
 
 // Alias category slugs → canonical slug used in the sitemap (avoids duplicate pages)
-const BRAND_CATEGORY_ALIASES: Record<string, string> = {
-  "pool-pumps": "pumps",
-  "pool-heaters": "heaters",
-  "pool-filters": "filters",
-  "pool-lights": "lights",
-  "pool-cleaners": "cleaners",
-  "automation-systems": "automation",
-};
+const BRAND_CATEGORY_ALIASES: Record<string, string> = BRAND_CATEGORY_SLUG_ALIASES;
 
 export const Route = createFileRoute("/brands/$brand/$category")({
   beforeLoad: ({ params }) => {
@@ -51,7 +45,7 @@ export const Route = createFileRoute("/brands/$brand/$category")({
     const categoryName = getCategoryName(params.category);
     const title = `${brandName} ${categoryName} Wholesale | Pool Supply Wholesalers`;
     const description = `Shop authentic commercial & residential ${brandName} ${categoryName.toLowerCase()} at direct contractor wholesale pricing. Fast nationwide shipping on ${brandName} from US distribution hubs.`;
-    const pageUrl = `https://poolsupplywholesalers.com/brands/${params.brand}/${params.category}`;
+    const pageUrl = `https://www.poolsupplywholesalers.com/brands/${params.brand}/${params.category}`;
 
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -61,19 +55,19 @@ export const Route = createFileRoute("/brands/$brand/$category")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Brands",
-          item: "https://poolsupplywholesalers.com/#brands",
+          item: "https://www.poolsupplywholesalers.com/#brands",
         },
         {
           "@type": "ListItem",
           position: 3,
           name: brandName,
-          item: `https://poolsupplywholesalers.com/brands/${params.brand}`,
+          item: `https://www.poolsupplywholesalers.com/brands/${params.brand}`,
         },
         {
           "@type": "ListItem",
@@ -112,7 +106,7 @@ export const Route = createFileRoute("/brands/$brand/$category")({
       isPartOf: {
         "@type": "WebSite",
         name: "Pool Supply Wholesalers",
-        url: "https://poolsupplywholesalers.com",
+        url: "https://www.poolsupplywholesalers.com",
       },
     };
 
@@ -129,7 +123,7 @@ export const Route = createFileRoute("/brands/$brand/$category")({
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -140,7 +134,7 @@ export const Route = createFileRoute("/brands/$brand/$category")({
         { name: "twitter:creator", content: "@poolsupplywholesalers" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [

@@ -42,7 +42,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/finder")({
   head: () => {
-    const pageUrl = "https://poolsupplywholesalers.com/finder";
+    const pageUrl = "https://www.poolsupplywholesalers.com/finder";
     const breadcrumbLd = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -51,7 +51,7 @@ export const Route = createFileRoute("/finder")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         { "@type": "ListItem", position: 2, name: "Equipment Sizing Wizard", item: pageUrl },
       ],
@@ -95,7 +95,7 @@ export const Route = createFileRoute("/finder")({
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -112,7 +112,7 @@ export const Route = createFileRoute("/finder")({
           name: "twitter:description",
           content: "Calculate flow rates, pump HP, heater BTUs and filter sizing instantly.",
         },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [
@@ -392,7 +392,7 @@ function FinderPage() {
     const reportLines = [
       "======================================================================",
       "POOL SUPPLY WHOLESALERS — PRELIMINARY EQUIPMENT SIZING REPORT",
-      "Website: https://poolsupplywholesalers.com/finder",
+      "Website: https://www.poolsupplywholesalers.com/finder",
       "Address: 412 Ezell Pike, Nashville, TN 37217 | Phone: +1 (802) 265-0320",
       `Generated: ${new Date().toISOString().split("T")[0]}`,
       "======================================================================",

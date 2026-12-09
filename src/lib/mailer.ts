@@ -336,7 +336,7 @@ export async function sendNewOrderAdminNotification(order: SendOrderEmailPayload
                 <!-- ACTION BUTTON -->
                 <tr>
                   <td align="center" style="padding: 0 28px 32px 28px;">
-                    <a href="https://poolsupplywholesalers.com/admin/orders" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 800; padding: 14px 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); text-transform: uppercase; letter-spacing: 0.5px;">
+                    <a href="https://www.poolsupplywholesalers.com/admin/orders" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 800; padding: 14px 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); text-transform: uppercase; letter-spacing: 0.5px;">
                       Open Order in Admin Dashboard →
                     </a>
                   </td>
@@ -520,7 +520,7 @@ export async function sendFirstChatMessageAdminNotification(payload: SendChatEma
     const mailOptions = {
       recipients,
       subject: `💬 New Live Chat: "${safeSubjectSnippet}" — from ${safeName}`,
-      text: `New Live Chat Started\n\nSession ID: #${payload.sessionId}\nVisitor Name: ${payload.senderName || "Website Visitor"}\nEmail: ${payload.senderEmail || "Not Provided"}\nPhone: ${payload.senderPhone || "Not Provided"}\nTime: ${dateStr}\n\nFirst Message:\n${payload.messageText}\n\nOpen Live Chat in Admin Dashboard:\nhttps://poolsupplywholesalers.com/admin/chat?session=${encodeURIComponent(payload.sessionId)}`,
+      text: `New Live Chat Started\n\nSession ID: #${payload.sessionId}\nVisitor Name: ${payload.senderName || "Website Visitor"}\nEmail: ${payload.senderEmail || "Not Provided"}\nPhone: ${payload.senderPhone || "Not Provided"}\nTime: ${dateStr}\n\nFirst Message:\n${payload.messageText}\n\nOpen Live Chat in Admin Dashboard:\nhttps://www.poolsupplywholesalers.com/admin/chat?session=${encodeURIComponent(payload.sessionId)}`,
       html: `
       <!DOCTYPE html>
       <html>
@@ -588,7 +588,7 @@ export async function sendFirstChatMessageAdminNotification(payload: SendChatEma
                 <!-- ACTION BUTTON -->
                 <tr>
                   <td align="center" style="padding: 0 28px 32px 28px;">
-                    <a href="https://poolsupplywholesalers.com/admin/chat?session=${encodeURIComponent(payload.sessionId)}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 800; padding: 14px 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); text-transform: uppercase; letter-spacing: 0.5px;">
+                    <a href="https://www.poolsupplywholesalers.com/admin/chat?session=${encodeURIComponent(payload.sessionId)}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 800; padding: 14px 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); text-transform: uppercase; letter-spacing: 0.5px;">
                       Open Live Chat in Admin Dashboard →
                     </a>
                   </td>

@@ -19,7 +19,7 @@ import {
 
 export const Route = createFileRoute("/hubs/")({
   head: () => {
-    const pageUrl = "https://poolsupplywholesalers.com/hubs";
+    const pageUrl = "https://www.poolsupplywholesalers.com/hubs";
 
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/hubs/")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://poolsupplywholesalers.com",
+          item: "https://www.poolsupplywholesalers.com",
         },
         {
           "@type": "ListItem",
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/hubs/")({
         "@type": "ListItem",
         position: i + 1,
         name: h.name,
-        url: `https://poolsupplywholesalers.com/hubs/${h.slug}`,
+        url: `https://www.poolsupplywholesalers.com/hubs/${h.slug}`,
       })),
     };
 
@@ -113,7 +113,7 @@ export const Route = createFileRoute("/hubs/")({
         { property: "og:type", content: "website" },
         { property: "og:url", content: pageUrl },
         { property: "og:site_name", content: "Pool Supply Wholesalers" },
-        { property: "og:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { property: "og:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -128,7 +128,7 @@ export const Route = createFileRoute("/hubs/")({
           content:
             "Strategic commercial pool equipment depots in Nashville, Dallas, Orlando, and Los Angeles. Fast 1-2 day nationwide jobsite freight.",
         },
-        { name: "twitter:image", content: "https://poolsupplywholesalers.com/about-hero.png" },
+        { name: "twitter:image", content: "https://www.poolsupplywholesalers.com/about-hero.png" },
       ],
       links: [{ rel: "canonical", href: pageUrl }],
       scripts: [

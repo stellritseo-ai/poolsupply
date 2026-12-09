@@ -2409,14 +2409,14 @@ export function SystemSettings() {
                     <input
                       type="text"
                       readOnly
-                      value="https://poolsupplywholesalers.com/api/stripe/webhook"
+                      value="https://www.poolsupplywholesalers.com/api/stripe/webhook"
                       className="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono text-xs text-slate-700 select-all"
                     />
                     <button
                       type="button"
                       onClick={() =>
                         copyToClipboard(
-                          "https://poolsupplywholesalers.com/api/stripe/webhook",
+                          "https://www.poolsupplywholesalers.com/api/stripe/webhook",
                           "Webhook URL",
                         )
                       }
