@@ -58,6 +58,15 @@ function resolveBrand(rawBrand, productName) {
 function scrubDistributorText(text) {
   if (!text || typeof text !== "string") return "";
   return text
+    .replace(/â„¢/g, "™")
+    .replace(/Â®/g, "®")
+    .replace(/Â°/g, "°")
+    .replace(/â€“/g, "–")
+    .replace(/â€”/g, "—")
+    .replace(/â€™/g, "'")
+    .replace(/â€œ|â€/g, '"')
+    .replace(/Â(?=\s|$)/g, "")
+    .replace(/\bproductfooter\.?/gi, "")
     .replace(/Engineered for Horizon\s+SPA\s*&\s*Pool(\s+Parts)?\s+search\s+catalog\s+installations\.?/gi, "Engineered for commercial and residential swimming pool installations.")
     .replace(/Horizon\s+SPA\s*&\s*Pool(\s+Parts)?/gi, "Pool Supply Wholesalers")
     .replace(/Swim Distributors/gi, "Pool Supply Wholesalers")
@@ -474,16 +483,24 @@ ${merchantEligibleProducts
     const gtinTag = hasValidGtin
       ? `      <g:gtin>${escapeXml(gtinDigits)}</g:gtin>\n      <g:identifier_exists>yes</g:identifier_exists>`
       : `      <g:identifier_exists>no</g:identifier_exists>`;
-    const titleNeedsBrand = !displayName.toLowerCase().includes(brandName.toLowerCase());
+    const isStoreFallbackBrand = /^pool supply wholesalers$/i.test(brandName);
+    const titleNeedsBrand =
+      !isStoreFallbackBrand && !displayName.toLowerCase().includes(brandName.toLowerCase());
     const titleNeedsMpn = mpn && !displayName.toLowerCase().includes(String(mpn).toLowerCase());
     const feedTitle = [
       titleNeedsBrand ? brandName : "",
-      displayName,
+      displayName.replace(/\bNew\s+Style\b/gi, "Updated Style"),
       titleNeedsMpn ? mpn : "",
     ]
       .filter(Boolean)
       .join(" ")
+      .replace(/\s+/g, " ")
+      .trim()
       .slice(0, 150);
+    const cleanProductType =
+      !p.category || /^search\s+catalog$/i.test(p.category.trim())
+        ? "Pool & Spa Equipment"
+        : p.category;
     return `    <item>
       <g:id>${escapeXml(p.id)}</g:id>
       <g:title>${escapeXml(feedTitle)}</g:title>
@@ -496,8 +513,8 @@ ${gtinTag}
       <g:condition>new</g:condition>
       <g:availability>${availability}</g:availability>
       <g:price>${effectivePrice.toFixed(2)} USD</g:price>
-      <g:google_product_category>${escapeXml(getGoogleProductCategory(p.category))}</g:google_product_category>
-      <g:product_type>${escapeXml(p.category || "Pool & Spa Equipment")}</g:product_type>
+      <g:google_product_category>${escapeXml(getGoogleProductCategory(cleanProductType))}</g:google_product_category>
+      <g:product_type>${escapeXml(cleanProductType)}</g:product_type>
       <g:shipping>
         <g:country>US</g:country>
         <g:service>Standard Ground / LTL Freight</g:service>

@@ -146,6 +146,15 @@ function toReadableCase(text: string): string {
 export function scrubDistributorText(text?: string | null): string {
   if (!text || typeof text !== "string") return "";
   return text
+    .replace(/â„¢/g, "™")
+    .replace(/Â®/g, "®")
+    .replace(/Â°/g, "°")
+    .replace(/â€“/g, "–")
+    .replace(/â€”/g, "—")
+    .replace(/â€™/g, "'")
+    .replace(/â€œ|â€/g, '"')
+    .replace(/Â(?=\s|$)/g, "")
+    .replace(/\bproductfooter\.?/gi, "")
     .replace(/Engineered for Horizon\s+SPA\s*&\s*Pool(\s+Parts)?\s+search\s+catalog\s+installations\.?/gi, "Engineered for commercial and residential swimming pool installations.")
     .replace(/Horizon\s+SPA\s*&\s*Pool(\s+Parts)?/gi, "Pool Supply Wholesalers")
     .replace(/Swim Distributors/gi, "Pool Supply Wholesalers")
