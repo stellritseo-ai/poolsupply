@@ -16,6 +16,7 @@ import {
   Headphones,
 } from "lucide-react";
 import { submitContactFormDb } from "@/lib/api/emails.functions";
+import { trackQuoteRequest } from "@/lib/analytics";
 
 export function ContactUs() {
   const [firstName, setFirstName] = useState("");
@@ -46,6 +47,10 @@ export function ContactUs() {
       });
 
       if (res.success) {
+        trackQuoteRequest({
+          source: "homepage_contact",
+          subject,
+        });
         setSent(true);
         setFirstName("");
         setLastName("");

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { submitContactFormDb } from "@/lib/api/emails.functions";
+import { trackQuoteRequest } from "@/lib/analytics";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import {
@@ -234,6 +235,10 @@ function ContactPage() {
         },
       });
       if (res.success) {
+        trackQuoteRequest({
+          source: "contact_page",
+          subject: activeDeptObj ? activeDeptObj.label : "Dealer Inquiry",
+        });
         setSent(true);
         toast.success("Your message has been dispatched to the wholesale desk!");
       }

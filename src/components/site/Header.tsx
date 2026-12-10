@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { trackSearch } from "@/lib/analytics";
 import {
   Search,
   User,
@@ -214,6 +215,7 @@ export function Header({ alwaysDark }: { alwaysDark?: boolean } = {}) {
     }
 
     rememberSearch(query);
+    trackSearch(query, searchResults.length);
     setSearchOpen(false);
     setMobileMenuOpen(false);
     setSearchQuery("");

@@ -131,8 +131,8 @@ export function SystemSettings() {
     adminAlertEmail: "jitenksony@gmail.com, pswelio@yahoo.com",
   });
   const [analyticsConfig, setAnalyticsConfig] = useState({
-    ga4Id: "G-PSWH99201X",
-    gtmId: "GTM-KB882PL",
+    ga4Id: "G-KBGCQS360D",
+    gtmId: "GTM-5FJZ7PMT",
     metaPixelId: "982341908234",
   });
   const [notificationsConfig, setNotificationsConfig] = useState({
