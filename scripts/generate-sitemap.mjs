@@ -22,12 +22,30 @@ function escapeXml(unsafe) {
     .replace(/'/g, "&apos;");
 }
 
-function toGoogleCompatibleImageUrl(imgUrl) {
+// Narrow/tall product images (< 100px wide) flagged by Google Merchant Center ("Image too small").
+// Pad cleanly onto an 800x800 pure white square JPEG canvas via Cloudinary without altering other cached image URLs.
+const SMALL_IMAGE_PRODUCT_IDS = new Set([
+  "p-14235ncm",
+  "p-551236",
+  "p-406103a",
+  "p-c003402-cs40p",
+  "p-c004599-cs40p",
+  "p-9018",
+  "p-403303a",
+  "p-c003403-cs40p",
+]);
+
+function toGoogleCompatibleImageUrl(imgUrl, productId = "") {
   if (!imgUrl || typeof imgUrl !== "string") return "";
   const clean = imgUrl.trim().replace(/ /g, "%20");
   if (!clean) return "";
   if (clean.includes("res.cloudinary.com") && clean.includes("/image/upload/")) {
     let url = clean;
+    const needsPad = SMALL_IMAGE_PRODUCT_IDS.has(String(productId || "").toLowerCase());
+    if (needsPad) {
+      url = url.replace("/image/upload/", "/image/upload/c_pad,w_800,h_800,b_white,f_jpg,q_auto/");
+      return url.replace(/\.(avif|webp)(\?.*)?$/i, ".jpg$2");
+    }
     if (!url.includes("/f_jpg") && !url.includes("/f_png")) {
       url = url.replace("/image/upload/", "/image/upload/f_jpg,q_auto/");
     }
@@ -396,7 +414,7 @@ ${products
       !p.img.toLowerCase().includes("commingsoon") &&
       !p.img.toLowerCase().includes("comingsoon")
     ) {
-      const imgUrl = toGoogleCompatibleImageUrl(p.img);
+      const imgUrl = toGoogleCompatibleImageUrl(p.img, p.id);
       if (imgUrl) {
         imageXml = `
     <image:image>
@@ -530,7 +548,7 @@ const merchantXml = `<?xml version="1.0" encoding="UTF-8"?>
     <description>Commercial and residential pool equipment, pumps, heaters, filters, automation, and genuine OEM replacement parts from Pool Supply Wholesalers.</description>
 ${merchantEligibleProducts
   .map((p) => {
-    const imgUrl = toGoogleCompatibleImageUrl(p.img);
+    const imgUrl = toGoogleCompatibleImageUrl(p.img, p.id);
     const brandName = resolveBrand(p.brand, p.name);
     const displayName = cleanProductName(p.name, brandName);
     const mpn = p.partNumber || p.sku || p.id;
