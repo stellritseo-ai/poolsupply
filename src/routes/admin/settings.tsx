@@ -98,9 +98,9 @@ export function SystemSettings() {
     name: "Pool Supply Wholesalers",
     tagline: "Commercial Grade Pool Equipment & Supplies",
     supportEmail: "sales@psws.us",
-    phone: "(802) 265-0320",
-    address: "742 Evergreen Terrace, Suite 100, Phoenix, AZ 85001",
-    supportHours: "Mon - Fri: 7:00 AM - 6:00 PM MST",
+    phone: "+1 (802) 265-0320",
+    address: "412 Ezell Pike, Nashville, TN 37217",
+    supportHours: "Mon–Fri, 8:00 AM – 5:00 PM CT",
     currency: "USD ($)",
   });
   const [logistics, setLogistics] = useState({
