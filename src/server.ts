@@ -50,20 +50,25 @@ export default {
       // ── Geographic & Scraper Bot Restrictions ──────────────────────────────────
       const userAgent = request.headers.get("user-agent") || "";
       const isSearchEngine =
-        /googlebot|storebot-google|adsbot-google|google-inspectiontool|googleother|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-site-verification|duplexweb-google|google-extended|google-safety|bingbot|duckduckbot|applebot/i.test(
+        /googlebot|storebot-google|adsbot-google|google-inspectiontool|googleother|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-site-verification|duplexweb-google|google-extended|google-safety|bingbot|duckduckbot|applebot|stripe\/1\.0/i.test(
           userAgent,
         );
 
-      // 1. Block notorious scraper user-agents (e.g. Bytespider, PetalBot)
-      if (!isSearchEngine && /bytespider|petalbot|scrapy/i.test(userAgent)) {
+      // 1. Block unwanted scraper, AI training, and aggressive backlink bots
+      if (
+        !isSearchEngine &&
+        /bytespider|petalbot|scrapy|serankingbacklinksbot|mj12bot|dotbot|blexbot|barkrowler|dataforseobot|ahrefsbot|semrushbot|gptbot|claudebot|ccbot|amazonbot|anthropic-ai|omgili|meta-externalagent/i.test(
+          userAgent,
+        )
+      ) {
         return new Response("Forbidden", {
           status: 403,
           headers: { "x-robots-tag": "noindex, nofollow" },
         });
       }
 
-      // 2. Allow visitors ONLY from United States (US) and Nepal (NP)
-      const ALLOWED_COUNTRIES = new Set(["US", "NP"]);
+      // 2. Allow visitors from United States (US), Canada (CA), and Nepal (NP)
+      const ALLOWED_COUNTRIES = new Set(["US", "CA", "NP"]);
       const country = (
         request.headers.get("x-vercel-ip-country") ||
         request.headers.get("cf-ipcountry") ||

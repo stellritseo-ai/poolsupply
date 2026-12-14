@@ -42,5 +42,29 @@ Disallow: /
 User-agent: Scrapy
 Disallow: /
 
+User-agent: SERankingBacklinksBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: Barkrowler
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
 # Sitemap Location (Canonical www)
 Sitemap: https://www.poolsupplywholesalers.com/sitemap.xml
