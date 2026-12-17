@@ -37,6 +37,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.poolsupplywholesalers.com/pool-heating-time-calculator</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://www.poolsupplywholesalers.com/hubs</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
@@ -65,6 +71,18 @@
     <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.poolsupplywholesalers.com/shipping-policy</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.poolsupplywholesalers.com/return-policy</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.poolsupplywholesalers.com/privacy-policy</loc>

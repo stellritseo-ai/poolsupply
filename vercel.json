@@ -1,4 +1,19 @@
 {
+  "redirects": [
+    { "source": "/shop", "destination": "/shop/all", "permanent": true },
+    { "source": "/shop/", "destination": "/shop/all", "permanent": true },
+    { "source": "/shop/page/:page*", "destination": "/shop/all", "permanent": true },
+    { "source": "/cart", "destination": "/shop/all", "permanent": true },
+    { "source": "/cart/", "destination": "/shop/all", "permanent": true },
+    { "source": "/product-category/:slug", "destination": "/shop/:slug", "permanent": true },
+    { "source": "/product-category/:slug/", "destination": "/shop/:slug", "permanent": true },
+    { "source": "/product/:slug*", "destination": "/shop/all", "permanent": true },
+    { "source": "/my-account", "destination": "/account", "permanent": true },
+    { "source": "/my-account/:path*", "destination": "/account", "permanent": true },
+    { "source": "/refund_returns", "destination": "/return-policy", "permanent": true },
+    { "source": "/returns", "destination": "/return-policy", "permanent": true },
+    { "source": "/shipping", "destination": "/shipping-policy", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/account(.*)",

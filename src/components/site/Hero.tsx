@@ -57,10 +57,12 @@ export function Hero() {
           loop
           muted
           playsInline
+          preload="metadata"
+          poster="https://res.cloudinary.com/dmanafb84/video/upload/so_0,f_jpg,q_auto,w_1280/v1787602658/herovideo_nubwi4.jpg"
           className="w-full h-full object-cover scale-105 filter brightness-100 contrast-105"
         >
           <source
-            src="https://res.cloudinary.com/dmanafb84/video/upload/v1787602658/herovideo_nubwi4.mov"
+            src="https://res.cloudinary.com/dmanafb84/video/upload/f_mp4,q_auto/v1787602658/herovideo_nubwi4.mp4"
             type="video/mp4"
           />
         </video>
@@ -78,13 +80,8 @@ export function Hero() {
         {/* Hero Top Text Content Container */}
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-4xl space-y-8">
-            {/* Trust Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="mt-6 sm:mt-16 lg:mt-24"
-            >
+            {/* Trust Badge — visible immediately on first paint for fast LCP */}
+            <div className="mt-6 sm:mt-16 lg:mt-24">
               <span className="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-xl text-white text-xs sm:text-xs font-bold uppercase tracking-widest shadow-xl">
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
@@ -94,15 +91,10 @@ export function Hero() {
                   Direct Commercial & Residential Pool Equipment Distributor
                 </span>
               </span>
-            </motion.div>
+            </div>
 
-            {/* Main Headline — Single Clear H1 */}
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="space-y-3 sm:space-y-4"
-            >
+            {/* Main Headline — Single Clear H1 (zero opacity-0 delay for LCP & Googlebot) */}
+            <div className="space-y-3 sm:space-y-4">
               <h1 className="text-white tracking-tight leading-tight font-extrabold text-3xl sm:text-4xl lg:text-[44px]">
                 Wholesale Pool Supplies &{" "}
                 <span className="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-white">
@@ -115,15 +107,10 @@ export function Hero() {
                 cartridge and DE filters, salt chlorine generators, automation systems, and OEM
                 replacement parts from Pentair, Hayward, Jandy, Raypak, and Waterway.
               </p>
-            </motion.div>
+            </div>
 
             {/* Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2"
-            >
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               <Link
                 to="/shop/$category"
                 params={{ category: "all" }}
@@ -140,15 +127,10 @@ export function Hero() {
                 <Sparkles className="size-4 text-cyan-400" />
                 Equipment Sizing Wizard
               </Link>
-            </motion.div>
+            </div>
 
             {/* Features Pills */}
-            <motion.ul
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-              className="flex flex-wrap gap-2 pt-2"
-            >
+            <ul className="flex flex-wrap gap-2 pt-2">
               {features.map((f) => (
                 <li
                   key={f.label}
@@ -158,15 +140,14 @@ export function Hero() {
                   {f.label}
                 </li>
               ))}
-            </motion.ul>
+            </ul>
           </div>
         </div>
 
         {/* Non-duplicated Verified Catalog Metrics Grid */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-14 mx-auto max-w-7xl px-6"
         >
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

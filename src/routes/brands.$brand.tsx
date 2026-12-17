@@ -17,8 +17,28 @@ import {
 } from "lucide-react";
 import { ProductCard } from "@/components/site/ProductCard";
 import { getBrandProfile, brandSlug, titleCaseSlug } from "@/lib/brand-content";
+import { getShopProductsPagedDb } from "@/lib/api/products.functions";
 
 export const Route = createFileRoute("/brands/$brand")({
+  loader: async ({ params }) => {
+    try {
+      const res = await getShopProductsPagedDb({
+        data: {
+          category: "all",
+          brand: params.brand,
+          page: 1,
+          limit: 35,
+          sort: "rating-desc",
+        },
+      });
+      if (res?.success && Array.isArray(res.products)) {
+        return { initialProducts: res.products as Product[] };
+      }
+    } catch {
+      // Fallback to client query if DB is temporarily unreachable
+    }
+    return { initialProducts: [] as Product[] };
+  },
   head: ({ params } = {} as any) => {
     if (!params?.brand) return { meta: [], links: [], scripts: [] };
     const brandName = getBrandName(params.brand);
@@ -154,11 +174,19 @@ function getBrandFaqs(brandName: string) {
 
 function BrandPage() {
   const { brand } = useParams({ from: "/brands/$brand" });
+  const loaderData = Route.useLoaderData();
   const profile = getBrandProfile(brand);
   const brandName = getBrandName(brand);
   const overview = getBrandOverview(brand);
   const { add } = useCart();
   const { products: dbProducts } = useProducts();
+
+  // Merge SSR-loaded brand products with client catalog so Googlebot always receives full product cards in HTML
+  const effectiveBrandProducts = useMemo(() => {
+    const clientMatches = dbProducts.filter((p) => brandSlug(p.brand) === brandSlug(brand));
+    if (clientMatches.length > 0) return clientMatches;
+    return loaderData?.initialProducts || [];
+  }, [dbProducts, brand, loaderData?.initialProducts]);
 
   // Filters, Sorting & Pagination State
   const [searchQuery, setSearchQuery] = useState("");
@@ -180,8 +208,8 @@ function BrandPage() {
 
   // Get products matching this brand
   const filteredProducts = useMemo(() => {
-    // Filter matching brand
-    let items = dbProducts.filter((p) => brandSlug(p.brand) === brandSlug(brand));
+    // Filter matching brand (SSR-hydrated first, upgraded once client catalog finishes)
+    let items = effectiveBrandProducts;
 
     // Search query filter
     if (searchQuery.trim() !== "") {
@@ -213,7 +241,7 @@ function BrandPage() {
       if (sortBy === "price-desc") return b.price - a.price;
       return b.rating - a.rating; // default or rating-desc
     });
-  }, [dbProducts, brand, sortBy, selectedCategories, inStockOnly, searchQuery]);
+  }, [effectiveBrandProducts, sortBy, selectedCategories, inStockOnly, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const paginatedProducts = useMemo(() => {

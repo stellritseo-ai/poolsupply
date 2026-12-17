@@ -18,9 +18,12 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FinderRouteImport } from './routes/finder'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
+import { Route as PoolHeatingTimeCalculatorRouteImport } from './routes/pool-heating-time-calculator'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as ReturnPolicyRouteImport } from './routes/return-policy'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
 import { Route as WhyUsRouteImport } from './routes/why-us'
@@ -94,6 +97,12 @@ const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
   path: '/order-confirmation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoolHeatingTimeCalculatorRoute =
+  PoolHeatingTimeCalculatorRouteImport.update({
+    id: '/pool-heating-time-calculator',
+    path: '/pool-heating-time-calculator',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -104,9 +113,19 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReturnPolicyRoute = ReturnPolicyRouteImport.update({
+  id: '/return-policy',
+  path: '/return-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingPolicyRoute = ShippingPolicyRouteImport.update({
+  id: '/shipping-policy',
+  path: '/shipping-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -255,9 +274,12 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/reviews': typeof ReviewsRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/terms': typeof TermsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/why-us': typeof WhyUsRoute
@@ -294,9 +316,12 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/reviews': typeof ReviewsRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/terms': typeof TermsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/why-us': typeof WhyUsRoute
@@ -336,9 +361,12 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/reviews': typeof ReviewsRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/terms': typeof TermsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/why-us': typeof WhyUsRoute
@@ -379,9 +407,12 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-heating-time-calculator'
     | '/privacy'
     | '/privacy-policy'
+    | '/return-policy'
     | '/reviews'
+    | '/shipping-policy'
     | '/terms'
     | '/terms-and-conditions'
     | '/why-us'
@@ -418,9 +449,12 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-heating-time-calculator'
     | '/privacy'
     | '/privacy-policy'
+    | '/return-policy'
     | '/reviews'
+    | '/shipping-policy'
     | '/terms'
     | '/terms-and-conditions'
     | '/why-us'
@@ -459,9 +493,12 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-heating-time-calculator'
     | '/privacy'
     | '/privacy-policy'
+    | '/return-policy'
     | '/reviews'
+    | '/shipping-policy'
     | '/terms'
     | '/terms-and-conditions'
     | '/why-us'
@@ -501,9 +538,12 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FinderRoute: typeof FinderRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
+  PoolHeatingTimeCalculatorRoute: typeof PoolHeatingTimeCalculatorRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  ReturnPolicyRoute: typeof ReturnPolicyRoute
   ReviewsRoute: typeof ReviewsRoute
+  ShippingPolicyRoute: typeof ShippingPolicyRoute
   TermsRoute: typeof TermsRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   WhyUsRoute: typeof WhyUsRoute
@@ -583,6 +623,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderConfirmationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pool-heating-time-calculator': {
+      id: '/pool-heating-time-calculator'
+      path: '/pool-heating-time-calculator'
+      fullPath: '/pool-heating-time-calculator'
+      preLoaderRoute: typeof PoolHeatingTimeCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -597,11 +644,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/return-policy': {
+      id: '/return-policy'
+      path: '/return-policy'
+      fullPath: '/return-policy'
+      preLoaderRoute: typeof ReturnPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reviews': {
       id: '/reviews'
       path: '/reviews'
       fullPath: '/reviews'
       preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-policy': {
+      id: '/shipping-policy'
+      path: '/shipping-policy'
+      fullPath: '/shipping-policy'
+      preLoaderRoute: typeof ShippingPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -862,9 +923,12 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FinderRoute: FinderRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
+  PoolHeatingTimeCalculatorRoute: PoolHeatingTimeCalculatorRoute,
   PrivacyRoute: PrivacyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  ReturnPolicyRoute: ReturnPolicyRoute,
   ReviewsRoute: ReviewsRoute,
+  ShippingPolicyRoute: ShippingPolicyRoute,
   TermsRoute: TermsRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
   WhyUsRoute: WhyUsRoute,

@@ -41,6 +41,7 @@ const ROUTE_MAP: Record<string, string> = {
   Maytronics: "/brands/maytronics",
   Polaris: "/brands/polaris",
   "Equipment Sizing Wizard": "/finder",
+  "Pool Heating Time Calculator": "/pool-heating-time-calculator",
   "Buying Guides": "/guides",
   "Pool Pump Buying Guide": "/guides/pool-pump-buying-guide",
   "Equipment Comparisons": "/comparisons",
@@ -54,6 +55,8 @@ const ROUTE_MAP: Record<string, string> = {
   "Energy Savings Calculator": "/finder",
   "Commercial Accounts": "/contact",
   "Warranty & Support": "/contact",
+  "Shipping Policy": "/shipping-policy",
+  "Return Policy": "/return-policy",
   "Privacy Policy": "/privacy-policy",
   "Terms & Conditions": "/terms-and-conditions",
   "Terms and Conditions": "/terms-and-conditions",
@@ -92,6 +95,7 @@ const cols = [
     title: "Technical Resources",
     links: [
       "Equipment Sizing Wizard",
+      "Pool Heating Time Calculator",
       "Buying Guides",
       "Equipment Comparisons",
       "Blog & Resources",
@@ -105,6 +109,8 @@ const cols = [
       "About Us",
       "Commercial Accounts",
       "Regional Distribution Hubs",
+      "Shipping Policy",
+      "Return Policy",
       "Why Choose Us",
       "Verified Reviews",
       "Contact Us",
@@ -299,7 +305,13 @@ export function Footer() {
         {/* Bottom Copyright & Credits */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500">
           <p>© {new Date().getFullYear()} Pool Supply Wholesalers. All Rights Reserved.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
+            <Link to="/shipping-policy" className="hover:text-cyan-400 transition-colors">
+              Shipping Policy
+            </Link>
+            <Link to="/return-policy" className="hover:text-cyan-400 transition-colors">
+              Return Policy
+            </Link>
             <Link to="/privacy-policy" className="hover:text-cyan-400 transition-colors">
               Privacy Policy
             </Link>

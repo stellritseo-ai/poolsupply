@@ -33,6 +33,7 @@ const SMALL_IMAGE_PRODUCT_IDS = new Set([
   "p-9018",
   "p-403303a",
   "p-c003403-cs40p",
+  "p-c200s",
 ]);
 
 function toGoogleCompatibleImageUrl(imgUrl, productId = "") {
@@ -186,11 +187,14 @@ const pages = [
   { path: "/reviews", changefreq: "weekly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.8" },
   { path: "/finder", changefreq: "weekly", priority: "0.8" },
+  { path: "/pool-heating-time-calculator", changefreq: "weekly", priority: "0.85" },
   { path: "/hubs", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/nashville-tn", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/dallas-tx", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/orlando-fl", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/los-angeles-ca", changefreq: "weekly", priority: "0.8" },
+  { path: "/shipping-policy", changefreq: "monthly", priority: "0.6" },
+  { path: "/return-policy", changefreq: "monthly", priority: "0.6" },
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.4" },
   { path: "/terms-and-conditions", changefreq: "yearly", priority: "0.4" },
 ];
