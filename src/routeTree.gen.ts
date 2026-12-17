@@ -18,6 +18,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FinderRouteImport } from './routes/finder'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
+import { Route as PoolEquipmentManualsRouteImport } from './routes/pool-equipment-manuals'
 import { Route as PoolHeatingTimeCalculatorRouteImport } from './routes/pool-heating-time-calculator'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -95,6 +96,11 @@ const FinderRoute = FinderRouteImport.update({
 const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
   id: '/order-confirmation',
   path: '/order-confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoolEquipmentManualsRoute = PoolEquipmentManualsRouteImport.update({
+  id: '/pool-equipment-manuals',
+  path: '/pool-equipment-manuals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PoolHeatingTimeCalculatorRoute =
@@ -274,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -316,6 +323,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -361,6 +369,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -407,6 +416,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
     | '/privacy'
     | '/privacy-policy'
@@ -449,6 +459,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
     | '/privacy'
     | '/privacy-policy'
@@ -493,6 +504,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
     | '/privacy'
     | '/privacy-policy'
@@ -538,6 +550,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FinderRoute: typeof FinderRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
+  PoolEquipmentManualsRoute: typeof PoolEquipmentManualsRoute
   PoolHeatingTimeCalculatorRoute: typeof PoolHeatingTimeCalculatorRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -621,6 +634,13 @@ declare module '@tanstack/react-router' {
       path: '/order-confirmation'
       fullPath: '/order-confirmation'
       preLoaderRoute: typeof OrderConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pool-equipment-manuals': {
+      id: '/pool-equipment-manuals'
+      path: '/pool-equipment-manuals'
+      fullPath: '/pool-equipment-manuals'
+      preLoaderRoute: typeof PoolEquipmentManualsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pool-heating-time-calculator': {
@@ -923,6 +943,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FinderRoute: FinderRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
+  PoolEquipmentManualsRoute: PoolEquipmentManualsRoute,
   PoolHeatingTimeCalculatorRoute: PoolHeatingTimeCalculatorRoute,
   PrivacyRoute: PrivacyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,

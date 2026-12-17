@@ -42,6 +42,7 @@ const ROUTE_MAP: Record<string, string> = {
   Polaris: "/brands/polaris",
   "Equipment Sizing Wizard": "/finder",
   "Pool Heating Time Calculator": "/pool-heating-time-calculator",
+  "OEM Manuals & Spec Hub": "/pool-equipment-manuals",
   "Buying Guides": "/guides",
   "Pool Pump Buying Guide": "/guides/pool-pump-buying-guide",
   "Equipment Comparisons": "/comparisons",
@@ -96,6 +97,7 @@ const cols = [
     links: [
       "Equipment Sizing Wizard",
       "Pool Heating Time Calculator",
+      "OEM Manuals & Spec Hub",
       "Buying Guides",
       "Equipment Comparisons",
       "Blog & Resources",

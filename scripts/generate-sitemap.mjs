@@ -188,6 +188,7 @@ const pages = [
   { path: "/contact", changefreq: "monthly", priority: "0.8" },
   { path: "/finder", changefreq: "weekly", priority: "0.8" },
   { path: "/pool-heating-time-calculator", changefreq: "weekly", priority: "0.85" },
+  { path: "/pool-equipment-manuals", changefreq: "weekly", priority: "0.85" },
   { path: "/hubs", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/nashville-tn", changefreq: "weekly", priority: "0.8" },
   { path: "/hubs/dallas-tx", changefreq: "weekly", priority: "0.8" },
