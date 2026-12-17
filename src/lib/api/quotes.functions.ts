@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { connectDB } from "../db";
 import { ObjectId } from "mongodb";
+import { sendQuoteRequestAdminNotification } from "../mailer";
 
 export interface QuoteItem {
   id?: string;
@@ -129,6 +130,24 @@ export const createQuoteRequestDb = createServerFn({ method: "POST" })
         });
       } catch (err) {
         console.warn("Could not insert notification for quote:", err);
+      }
+
+      try {
+        await sendQuoteRequestAdminNotification({
+          quoteId,
+          projectName: doc.projectName,
+          customerName: doc.customerName,
+          customerEmail: doc.customerEmail,
+          customerPhone: doc.customerPhone,
+          customerCompany: doc.customerCompany,
+          projectLocation: doc.projectLocation,
+          targetCompletionDate: doc.targetCompletionDate,
+          estimatedBudget: doc.estimatedBudget,
+          notes: doc.notes,
+          items: doc.items,
+        });
+      } catch (err) {
+        console.error("Non-blocking error dispatching quote email notification:", err);
       }
 
       return {

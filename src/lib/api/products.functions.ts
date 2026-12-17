@@ -5,6 +5,7 @@ import { Product } from "../products";
 import { products as defaultProducts } from "../default-products";
 
 import { ObjectId } from "mongodb";
+import { sendNewReviewAdminNotification } from "../mailer";
 
 function toQueryId(id: string): any {
   try {
@@ -1271,6 +1272,24 @@ export const addReviewDb = createServerFn({ method: "POST" })
         _id: toQueryId(data.review.id),
       };
       await reviewsCol.insertOne(standaloneReview);
+
+      try {
+        const prodDoc = await productsCol.findOne(
+          { $or: [{ _id: queryId }, { id: data.productId }] },
+          { projection: { name: 1, displayName: 1 } },
+        );
+        await sendNewReviewAdminNotification({
+          productId: data.productId,
+          productName: prodDoc?.displayName || prodDoc?.name || data.productId,
+          author: data.review?.author || "Website Customer",
+          rating: Number(data.review?.rating) || 5,
+          title: data.review?.title || "",
+          content: data.review?.content || "",
+        });
+      } catch (err) {
+        console.error("Non-blocking error dispatching review email notification:", err);
+      }
+
       return { success: true };
     } catch (e: any) {
       console.error("Failed to add review to DB:", e);

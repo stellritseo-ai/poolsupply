@@ -186,10 +186,15 @@ export const createOrderDb = createServerFn({ method: "POST" })
         createdAt: new Date(),
       });
 
-      // Dispatch real-time Gmail notification to admin
-      sendNewOrderAdminNotification(data as any).catch((err) => {
+      // MUST await on Vercel Serverless so the function doesn't freeze before SMTP completes
+      try {
+        const emailResult = await sendNewOrderAdminNotification(data as any);
+        if (!emailResult?.success) {
+          console.error("Order admin notification email returned failure:", emailResult);
+        }
+      } catch (err) {
         console.error("Non-blocking error dispatching order notification email:", err);
-      });
+      }
 
       return { success: true, orderId: data.id };
     } catch (e: any) {

@@ -168,18 +168,22 @@ export const addChatMessageDb = createServerFn({ method: "POST" })
           console.error("Non-blocking error creating chat notification:", notifErr);
         }
 
-        // 2. Dispatch email specifically to jitenksony@gmail.com
-        sendFirstChatMessageAdminNotification({
-          sessionId: data.sessionId,
-          senderName: visitorName,
-          senderEmail: visitorEmail,
-          senderPhone: visitorPhone,
-          messageText: data.message.text,
-          timestamp: data.message.timestamp,
-          recipients: ["jitenksony@gmail.com"],
-        }).catch((err) => {
+        // 2. MUST await on Vercel Serverless so SMTP finishes before function freezes
+        try {
+          const emailResult = await sendFirstChatMessageAdminNotification({
+            sessionId: data.sessionId,
+            senderName: visitorName,
+            senderEmail: visitorEmail,
+            senderPhone: visitorPhone,
+            messageText: data.message.text,
+            timestamp: data.message.timestamp,
+          });
+          if (!emailResult?.success) {
+            console.error("First chat admin notification email returned failure:", emailResult);
+          }
+        } catch (err) {
           console.error("Non-blocking error dispatching first chat email notification:", err);
-        });
+        }
       }
 
       return { success: true };

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { notifyStoreReviewDb } from "@/lib/api/emails.functions";
 import {
   Star,
   MessageSquare,
@@ -325,6 +326,18 @@ function ReviewsPage() {
     const updated = [rev, ...reviews];
     setReviews(updated);
     localStorage.setItem("psw_global_reviews", JSON.stringify(updated));
+
+    notifyStoreReviewDb({
+      data: {
+        author: rev.author,
+        role: rev.role,
+        location: rev.location,
+        rating: rev.rating,
+        title: rev.title,
+        content: rev.content,
+        equipmentTag: rev.equipmentTag,
+      },
+    }).catch(() => {});
 
     setNewAuthor("");
     setNewRole("");

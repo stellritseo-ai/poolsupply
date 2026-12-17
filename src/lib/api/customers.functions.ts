@@ -4,6 +4,7 @@ import { connectDB } from "../db";
 import { ObjectId } from "mongodb";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
+import { sendNewCustomerSignupAdminNotification } from "../mailer";
 
 // Helper to safely get bcrypt or fallback
 async function getBcrypt() {
@@ -112,6 +113,16 @@ export const registerCustomer = createServerFn({ method: "POST" })
         });
       } catch (notifErr) {
         console.warn("Could not insert notification for registration:", notifErr);
+      }
+
+      try {
+        await sendNewCustomerSignupAdminNotification({
+          name: newCustomer.name,
+          email: newCustomer.email,
+          phone: newCustomer.phone,
+        });
+      } catch (emailErr) {
+        console.error("Non-blocking error dispatching customer signup notification:", emailErr);
       }
 
       // Secure session token

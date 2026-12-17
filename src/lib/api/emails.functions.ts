@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { connectDB } from "../db";
 import { ObjectId } from "mongodb";
-import { sendContactEmailAdminNotification } from "../mailer";
+import { sendContactEmailAdminNotification, sendNewReviewAdminNotification } from "../mailer";
 
 function toQueryId(id: string): any {
   try {
@@ -65,10 +65,15 @@ export const submitContactFormDb = createServerFn({ method: "POST" })
         createdAt: new Date(),
       });
 
-      // Dispatch real-time Email notification to admin inboxes (Yahoo & Gmail)
-      sendContactEmailAdminNotification(doc).catch((err) => {
+      // MUST await on Vercel Serverless so the function doesn't freeze before SMTP completes
+      try {
+        const emailResult = await sendContactEmailAdminNotification(doc);
+        if (!emailResult?.success) {
+          console.error("Contact admin notification email returned failure:", emailResult);
+        }
+      } catch (err) {
         console.error("Non-blocking error dispatching contact email notification:", err);
-      });
+      }
 
       return { success: true, id };
     } catch (e: any) {
@@ -138,5 +143,45 @@ export const deleteContactMessageDb = createServerFn({ method: "POST" })
       return { success: true };
     } catch (e: any) {
       return { success: false, error: "Failed to delete message." };
+    }
+  });
+
+// ── Store Review Email Notification (/reviews page) ───────────────────────
+export const notifyStoreReviewDb = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      author: z.string().min(1),
+      role: z.string().optional(),
+      location: z.string().optional(),
+      rating: z.number().min(1).max(5),
+      title: z.string().min(1),
+      content: z.string().min(1),
+      equipmentTag: z.string().optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    try {
+      const db = await connectDB();
+      if (db) {
+        await db.collection("notifications").insertOne({
+          title: `New ${data.rating}-Star Store Review from ${data.author}`,
+          message: `"${data.title}" — ${data.content.substring(0, 80)}`,
+          type: "system",
+          read: false,
+          createdAt: new Date(),
+        });
+      }
+      await sendNewReviewAdminNotification({
+        productId: "store-review",
+        productName: data.equipmentTag || "Pool Supply Wholesalers (Store Review)",
+        author: `${data.author}${data.role ? ` (${data.role})` : ""}${data.location ? ` · ${data.location}` : ""}`,
+        rating: data.rating,
+        title: data.title,
+        content: data.content,
+      });
+      return { success: true };
+    } catch (e: any) {
+      console.error("Failed to dispatch store review notification:", e);
+      return { success: false };
     }
   });

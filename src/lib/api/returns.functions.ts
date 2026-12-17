@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { connectDB } from "../db";
 import { ObjectId } from "mongodb";
+import { sendReturnRequestAdminNotification } from "../mailer";
 
 function toObjectId(id: string): any {
   try {
@@ -154,6 +155,22 @@ export const createReturnRequestDb = createServerFn({ method: "POST" })
         });
       } catch (err) {
         console.warn("Could not insert notification for RMA:", err);
+      }
+
+      try {
+        await sendReturnRequestAdminNotification({
+          rmaId,
+          orderId: doc.orderId,
+          customerName: doc.customerName,
+          customerEmail: doc.customerEmail,
+          customerPhone: doc.customerPhone,
+          reason: doc.reason,
+          preferredResolution: doc.preferredResolution,
+          notes: doc.notes,
+          orderTotal: doc.orderTotal,
+        });
+      } catch (err) {
+        console.error("Non-blocking error dispatching return/RMA email notification:", err);
       }
 
       return {

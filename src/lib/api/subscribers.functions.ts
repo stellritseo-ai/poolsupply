@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { connectDB } from "../db";
+import { sendNewsletterSubscriberAdminNotification } from "../mailer";
 
 export const subscribeEmail = createServerFn({ method: "POST" })
   .inputValidator(z.object({ email: z.string().email() }))
@@ -22,6 +23,12 @@ export const subscribeEmail = createServerFn({ method: "POST" })
         email,
         createdAt: new Date(),
       });
+
+      try {
+        await sendNewsletterSubscriberAdminNotification({ email });
+      } catch (err) {
+        console.error("Non-blocking error dispatching newsletter email notification:", err);
+      }
 
       return { success: true };
     } catch (e: any) {
