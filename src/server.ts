@@ -67,84 +67,8 @@ export default {
         });
       }
 
-      // 2. Allow visitors from United States (US), Canada (CA), and Nepal (NP)
-      const ALLOWED_COUNTRIES = new Set(["US", "CA", "NP"]);
-      const country = (
-        request.headers.get("x-vercel-ip-country") ||
-        request.headers.get("cf-ipcountry") ||
-        request.headers.get("x-country-code") ||
-        ""
-      )
-        .trim()
-        .toUpperCase();
-
-      if (!isSearchEngine && country !== "" && !ALLOWED_COUNTRIES.has(country)) {
-        const accept = request.headers.get("accept") || "";
-        const isJson = accept.includes("application/json");
-
-        if (isJson) {
-          return new Response(
-            JSON.stringify({ error: "Access Denied: Service unavailable in your region." }),
-            {
-              status: 403,
-              headers: {
-                "content-type": "application/json",
-                "x-robots-tag": "noindex, nofollow",
-                "cache-control": "private, no-cache, no-store, must-revalidate",
-              },
-            },
-          );
-        }
-
-        let countryName = country;
-        try {
-          const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-          countryName = regionNames.of(country) || country;
-        } catch {
-          countryName = country;
-        }
-        const safeCountryName = countryName.replace(/[<>&"']/g, "");
-
-        return new Response(
-          `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>403 Forbidden - Access Restricted</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; box-sizing: border-box; }
-    .card { max-width: 500px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 36px 28px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
-    .badge { display: inline-block; padding: 6px 14px; border-radius: 9999px; background: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
-    h1 { font-size: 22px; margin: 0 0 12px; color: #ffffff; }
-    p { font-size: 14px; color: #94a3b8; line-height: 1.6; margin: 0 0 16px; }
-    .notice { background: rgba(15, 23, 42, 0.6); border: 1px solid #334155; border-radius: 10px; padding: 14px; font-size: 13px; color: #cbd5e1; text-align: left; margin: 16px 0; }
-    .footer { font-size: 12px; color: #64748b; margin-top: 24px; padding-top: 16px; border-top: 1px solid #334155; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="badge">HTTP 403 Forbidden</div>
-    <h1>Access Restricted from Your Region</h1>
-    <p>Access to Pool Supply Wholesalers is currently unavailable for visitors originating from <strong>${safeCountryName}</strong>.</p>
-    <div class="notice">
-      Pool Supply Wholesalers is a North American wholesale distributor serving licensed commercial pool operators and US residential swimming pools.
-    </div>
-    <div class="footer">Pool Supply Wholesalers &bull; 412 Ezell Pike, Nashville, TN 37217 &bull; sales@psws.us</div>
-  </div>
-</body>
-</html>`,
-          {
-            status: 403,
-            headers: {
-              "content-type": "text/html; charset=utf-8",
-              "x-robots-tag": "noindex, nofollow",
-              "cache-control": "private, no-cache, no-store, must-revalidate",
-            },
-          },
-        );
-      }
+      // 2. Global visitor access currently enabled (all countries allowed for payment/compliance verification;
+      //    unwanted scraper/AI bots remain blocked above).
 
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

@@ -1,8 +1,9 @@
 # Pool Supply Wholesalers — SEO & Marketing README
 
-> **Website:** [poolsupplywholesalers.com](https://poolsupplywholesalers.com)
+> **Website:** [www.poolsupplywholesalers.com](https://www.poolsupplywholesalers.com)
 > **Stack:** React + TanStack Router + Vite | SSR-ready
-> **Last Updated:** September 2026
+> **Last Updated:** December 17, 2026
+> **Official Contact:** Jonathan Rodriguez (Owner) · `sales@psws.us` · `+1 (802) 265-0320` · `412 Ezell Pike, Nashville, TN 37217`
 
 ---
 
@@ -16,6 +17,8 @@
 6. [GEO — Generative Engine Optimization](#geo--generative-engine-optimization)
 7. [Blog Content & Topical Authority](#blog-content--topical-authority)
 8. [Technical SEO Checklist](#technical-seo-checklist)
+9. [Completed SEO, Analytics & DR Backlink Milestones (Dec 2026)](#completed-seo-analytics--dr-backlink-milestones-dec-2026)
+10. [Remaining Tasks & Next Update Roadmap](#remaining-tasks--next-update-roadmap)
 
 ---
 
@@ -39,16 +42,23 @@ Pool Supply Wholesalers is America's leading **wholesale to retail** distributor
 | `/`                     | Pool Supplies & Equipment \| Wholesale Prices | Homepage            |
 | `/about`                | About Pool Supply Wholesalers                 | Company story       |
 | `/blog`                 | Pool Equipment Blog — Guides & Tips           | SEO content hub     |
-| `/finder`               | Pool Equipment Sizing Wizard                  | Product finder tool |
-| `/why-us`               | Why Choose Pool Supply Wholesalers            | Trust / conversion  |
-| `/reviews`              | Verified Customer Reviews                     | Social proof        |
-| `/contact`              | Contact Pool Supply Wholesalers               | Lead generation     |
-| `/shop/:category`       | Shop Pool Equipment by Category               | E-commerce listing  |
-| `/brands/:brand`        | Authorized Brand Pages                        | Brand authority     |
-| `/products/:id`         | Individual Product Pages                      | E-commerce PDP      |
-| `/privacy-policy`       | Privacy Policy                                | Legal               |
-| `/terms-and-conditions` | Terms & Conditions                            | Legal               |
-| `/checkout`             | Secure Checkout                               | E-commerce          |
+| `/finder` | Pool Equipment Sizing Wizard | Interactive TDH/GPM/BTU/Filter sizing tool |
+| `/pool-heating-time-calculator` | Pool Heating Time & BTU Calculator | Linkable gas & heat pump BTU calculator |
+| `/pool-equipment-manuals` | OEM Pool Equipment Manuals & Hydraulic Spec Hub | Official manual links, OEM part decoder, PVC/filter spec tables |
+| `/guides` | Pool Equipment Buying Guides | Technical buying guides |
+| `/comparisons` | Pool Equipment Comparisons | Head-to-head comparisons |
+| `/hubs` | Regional Distribution Hubs | Nashville, Dallas, Orlando, Los Angeles hub pages |
+| `/why-us` | Why Choose Pool Supply Wholesalers | Trust / conversion |
+| `/reviews` | Verified Customer Reviews | Social proof |
+| `/contact` | Contact Pool Supply Wholesalers | Lead generation |
+| `/shop/:category` | Shop Pool Equipment by Category | E-commerce listing (17 SEO category hubs) |
+| `/brands/:brand` | Manufacturer Brand Pages | Brand catalog & replacement-part guidance |
+| `/products/:id` | Individual Product Pages | E-commerce PDP (`4,982+` SKUs) |
+| `/shipping-policy` | Shipping Policy | Free nationwide freight & ground details |
+| `/return-policy` | Return Policy | 30-day return policy (linked in Google Merchant Center) |
+| `/privacy-policy` | Privacy Policy | Legal |
+| `/terms-and-conditions` | Terms & Conditions | Legal |
+| `/checkout` | Secure Checkout | E-commerce |
 
 ---
 
@@ -395,7 +405,7 @@ The following priority enhancements are planned for immediate future deployment:
 - **Badges to Deploy:**
   - 🚚 **100% Free Freight Included** — Zero surprise liftgate or weight surcharges at checkout.
   - 🏷️ **Direct Wholesale Pricing** — 20% to 40% below retail MSRP, no contractor license required.
-  - 🛡️ **Authentic Factory Warranties** — Genuine OEM components from authorized master distributors.
+  - 🛡️ **Genuine OEM Components** — Factory-sealed replacement parts and equipment backed by manufacturer warranty terms (never claim unverified "Authorized Dealer" or "Authorized Master Distributor" status).
   - ⚡ **Same-Day Dispatch** — Orders placed before 2 PM CST ship same day from regional hubs.
 - **Locations:** Header announcement bar, product page buy box, and cart drawer.
 
@@ -444,5 +454,52 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
 
 ---
 
+## Completed SEO, Analytics & DR Backlink Milestones (Dec 2026)
+
+### Technical SEO, Site Tools & Notifications
+- ✅ Standardized canonical origin to `https://www.poolsupplywholesalers.com/`, fixed `robots.txt` directive ordering, added 13 permanent WooCommerce 301 redirects in `vercel.json`, and eliminated homepage `React.lazy()` Googlebot Soft 404 errors.
+- ✅ Built and deployed 3 link-magnet / policy pages: `/pool-heating-time-calculator`, `/pool-equipment-manuals` (OEM Manuals & Hydraulic Spec Hub), `/shipping-policy`, and `/return-policy` (`sitemap-pages.xml` = `17` URLs, resubmitted in GSC with Indexing requested).
+- ✅ Fixed serverless SMTP delivery (`await` + fallback) so all new orders, contact/quote forms, and first live chat messages deliver reliably.
+- ✅ Configured Vercel Firewall custom bot-blocking rules and opened global country access in `src/server.ts` so payment/compliance verifiers (Stripe, Wise) worldwide can load the site without 403 errors.
+- ✅ Google Merchant Center synced (`4,844+` approved products, 30-day `/return-policy` configured, narrow product images padded via Cloudinary).
+- ✅ Google Tag Manager (`GTM-5FJZ7PMT` **Version 4 Live**) wired with GA4 Event tags forwarding `view_item`, `view_item_list`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `purchase`, `search`, and `generate_lead` to GA4 `G-KBGCQS360D`, plus `stripe.com` referral exclusion and 14-month data retention.
+
+### Completed Off-Page & DR 50–98 Submissions (Under Jonathan Rodriguez, Owner · `sales@psws.us`)
+- **Directories & Profiles:** LinkedIn Company Page (`linkedin.com/company/pool-supply-wholesalers/`, DR 98 — live), BBB (DR 93 — submitted), Bing Places (DR 93 — verified, pending publish), Featured.com (DR 75 — active), Connectively (active; `Owner` title verified; **Lawn Love** & **Trendsetting** pitches `In Review`).
+- **Coupon & Deal Sites (`PROMO10`, `POOL10`, `SAVE20`):** SimplyCodes (DR 72), Wethrift (DR 74), DontPayFull (DR 74), Savings.com (DR 71), CouponCabin (DR 63 — Ticket `[WY2Z50-PKVER]`), Discoup US (DR 57 — `HTTP 200` confirmed).
+- **Manufacturer "Where to Buy" Outreach (Delivered via `sales@psws.us`):** Waterway Plastics, SĀFTRON, Jack's Magic, Aladdin Equipment, PAL Lighting.
+- **Editorial / Resource-Link Outreach (Delivered via `sales@psws.us`):** Swim University (DR 67), Pool Magazine (DR 55+), AQUA Magazine (DR 60+), Service Industry News, Athletic Business (DR 73), Recreation Management (DR 58), Pool Research (DR 50+).
+
+---
+
+## Remaining Tasks & Next Update Roadmap
+
+Items saved for future updates (work through 1 by 1):
+
+### 1. High-DR Business Listings & Local/Trade Citations
+- [ ] **Apple Business Connect (`businessconnect.apple.com`, DR 97):** Claim official Apple Maps / Siri listing for `412 Ezell Pike, Nashville, TN 37217` (skipped for now — do in next update).
+- [ ] **Trustpilot (`business.trustpilot.com`, DR 93):** Complete free business profile claim in a normal browser (Safari / standard Chrome; automated Chrome was blocked by invisible reCAPTCHA).
+- [ ] **Yelp for Business (DR 94):** Skipped for now; optional future claim.
+- [ ] **Additional Directories:** D&B (`dnb.com`, DR 82), Manta (DR 78), Shopper Approved (DR 85).
+- [ ] **`dofollow` Trade & Local Associations:** Nashville Area Chamber of Commerce, Pool & Hot Tub Alliance (`phta.org`), IPSSA (`ipssa.com`), and local Nashville community/youth swim sponsorships (`.org` / `.edu` links).
+
+### 2. Affiliate Network + Skimlinks (Unlock *The Spruce* DR 90, *Bob Vila* DR 85, *BHG* DR 88)
+- [ ] Join a Skimlinks-supported affiliate network (**Awin / ShareASale**, **Impact**, or **CJ Affiliate**), enable deep-linking, and approve **`Skimbit Ltd`** as a publisher to auto-sync into Skimlinks Growth Merchant (\$0 Skimlinks monthly fee) within 48 hours.
+
+### 3. Outreach Follow-Ups & Ongoing Digital PR (`sales@psws.us`)
+- [ ] Follow up on **5 delivered brand Where-to-Buy emails** (Waterway, SĀFTRON, Jack's Magic, Aladdin, PAL Lighting) and submit Anderson Manufacturing (`leaktools.com`) via their website contact form (`contact@leaktools.com` bounced `550 5.4.1`).
+- [ ] Send Batch 2 of brand Where-to-Buy inquiries to remaining high-SKU stocked brands: **CMP** (504 SKUs), **Haviland** (156 SKUs), **S.R. Smith** (109 SKUs), **Taylor Technologies** (42 SKUs), **Intermatic** (26 SKUs).
+- [ ] Monitor replies and fulfill article/outline requests from the **6 delivered editorial pitches** (Pool Magazine, AQUA Magazine, Service Industry News, Athletic Business, Recreation Management, Pool Research) + Swim University.
+- [ ] Pitch **3–5 journalist queries per week** on Connectively (`1` free answer remaining), Featured.com / HARO, and Qwoted under **Jonathan Rodriguez, Owner**. *(Optional: ask Connectively support to update the locked public profile slug `/p/jiten-sony` and LinkedIn verification link.)*
+- [ ] Check approval status on pending listings: BBB, Bing Places, SimplyCodes, Wethrift, DontPayFull, Savings.com, CouponCabin (`[WY2Z50-PKVER]`), and Discoup.
+
+### 4. Website Tools, Tracking & Firewall Polish
+- [ ] **Vercel Firewall (`AI Crawlers` rule):** Optionally allow `Applebot` (previously `214` hits/24h denied by Vercel's default AI Crawlers block) so Apple Search & Siri can index the site.
+- [ ] **GA4 (`G-KBGCQS360D`) Verification & Cleanup:** Confirm real `begin_checkout`, `purchase`, `generate_lead`, and `search` events report in GA4 after GTM Version 4 publish; investigate/filter stray hits from `Igot Pool Supplies` sharing `G-KBGCQS360D`.
+- [ ] **Checkout Sales Tax Review (`src/routes/checkout.tsx`):** Review the flat `9.25%` sales tax currently applied across all shipping states and update to state-specific nexus rules if needed.
+- [ ] **Next Passive `dofollow` Link Magnets:** Build a **Pool Chemical & Salt Dosage Calculator** and/or an **Annual Pool Ownership Cost Study** to attract natural media and blogger citations.
+
+---
+
 _README maintained by Pool Supply Wholesalers development team._  
-_Contact: sales@poolsupplywholesalers.com | +1-802-265-0320_
+_Contact: sales@psws.us | +1 (802) 265-0320_
