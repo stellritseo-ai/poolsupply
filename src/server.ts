@@ -67,8 +67,8 @@ export default {
         });
       }
 
-      // 2. Block traffic from restricted countries (Singapore: SG) while allowing other countries
-      const BLOCKED_COUNTRIES = new Set(["SG"]);
+      // 2. Block traffic from restricted countries (Singapore: SG, China: CN) while allowing other countries
+      const BLOCKED_COUNTRIES = new Set(["SG", "CN"]);
       const country = (
         request.headers.get("x-vercel-ip-country") ||
         request.headers.get("cf-ipcountry") ||
