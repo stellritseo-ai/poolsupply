@@ -18,6 +18,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FinderRouteImport } from './routes/finder'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
+import { Route as PoolChemicalCalculatorRouteImport } from './routes/pool-chemical-calculator'
 import { Route as PoolEquipmentManualsRouteImport } from './routes/pool-equipment-manuals'
 import { Route as PoolHeatingTimeCalculatorRouteImport } from './routes/pool-heating-time-calculator'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -96,6 +97,11 @@ const FinderRoute = FinderRouteImport.update({
 const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
   id: '/order-confirmation',
   path: '/order-confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoolChemicalCalculatorRoute = PoolChemicalCalculatorRouteImport.update({
+  id: '/pool-chemical-calculator',
+  path: '/pool-chemical-calculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PoolEquipmentManualsRoute = PoolEquipmentManualsRouteImport.update({
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-chemical-calculator': typeof PoolChemicalCalculatorRoute
   '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
@@ -323,6 +330,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-chemical-calculator': typeof PoolChemicalCalculatorRoute
   '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
@@ -369,6 +377,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/finder': typeof FinderRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/pool-chemical-calculator': typeof PoolChemicalCalculatorRoute
   '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
   '/privacy': typeof PrivacyRoute
@@ -416,6 +425,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-chemical-calculator'
     | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
     | '/privacy'
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-chemical-calculator'
     | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
     | '/privacy'
@@ -504,6 +515,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/finder'
     | '/order-confirmation'
+    | '/pool-chemical-calculator'
     | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
     | '/privacy'
@@ -550,6 +562,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FinderRoute: typeof FinderRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
+  PoolChemicalCalculatorRoute: typeof PoolChemicalCalculatorRoute
   PoolEquipmentManualsRoute: typeof PoolEquipmentManualsRoute
   PoolHeatingTimeCalculatorRoute: typeof PoolHeatingTimeCalculatorRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -634,6 +647,13 @@ declare module '@tanstack/react-router' {
       path: '/order-confirmation'
       fullPath: '/order-confirmation'
       preLoaderRoute: typeof OrderConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pool-chemical-calculator': {
+      id: '/pool-chemical-calculator'
+      path: '/pool-chemical-calculator'
+      fullPath: '/pool-chemical-calculator'
+      preLoaderRoute: typeof PoolChemicalCalculatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pool-equipment-manuals': {
@@ -943,6 +963,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FinderRoute: FinderRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
+  PoolChemicalCalculatorRoute: PoolChemicalCalculatorRoute,
   PoolEquipmentManualsRoute: PoolEquipmentManualsRoute,
   PoolHeatingTimeCalculatorRoute: PoolHeatingTimeCalculatorRoute,
   PrivacyRoute: PrivacyRoute,
