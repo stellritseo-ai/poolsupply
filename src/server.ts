@@ -57,7 +57,7 @@ export default {
       // 1. Block unwanted scraper, AI training, and aggressive backlink bots
       if (
         !isSearchEngine &&
-        /bytespider|petalbot|scrapy|serankingbacklinksbot|mj12bot|dotbot|blexbot|barkrowler|dataforseobot|ahrefsbot|semrushbot|gptbot|claudebot|ccbot|amazonbot|anthropic-ai|omgili|meta-externalagent/i.test(
+        /bytespider|petalbot|scrapy|serankingbacklinksbot|mj12bot|dotbot|blexbot|barkrowler|dataforseobot|ahrefsbot|semrushbot|gptbot|claudebot|ccbot|amazonbot|anthropic-ai|omgili|meta-externalagent|sogou/i.test(
           userAgent,
         )
       ) {
@@ -67,8 +67,8 @@ export default {
         });
       }
 
-      // 2. Block traffic from restricted countries (Singapore: SG, China: CN) while allowing other countries
-      const BLOCKED_COUNTRIES = new Set(["SG", "CN"]);
+      // 2. Allow visitors ONLY from United States (US) and Nepal (NP); block all other countries
+      const ALLOWED_COUNTRIES = new Set(["US", "NP"]);
       const country = (
         request.headers.get("x-vercel-ip-country") ||
         request.headers.get("cf-ipcountry") ||
@@ -78,7 +78,7 @@ export default {
         .trim()
         .toUpperCase();
 
-      if (!isSearchEngine && country !== "" && BLOCKED_COUNTRIES.has(country)) {
+      if (!isSearchEngine && country !== "" && !ALLOWED_COUNTRIES.has(country)) {
         const accept = request.headers.get("accept") || "";
         if (accept.includes("application/json")) {
           return new Response(
