@@ -2,7 +2,7 @@
 
 > **Website:** [www.poolsupplywholesalers.com](https://www.poolsupplywholesalers.com)
 > **Stack:** React + TanStack Router + Vite | SSR-ready
-> **Last Updated:** December 17, 2026
+> **Last Updated:** December 31, 2026
 > **Official Contact:** Jonathan Rodriguez (Owner) · `sales@psws.us` · `+1 (802) 265-0320` · `412 Ezell Pike, Nashville, TN 37217`
 
 ---
@@ -44,6 +44,7 @@ Pool Supply Wholesalers is America's leading **wholesale to retail** distributor
 | `/blog`                 | Pool Equipment Blog — Guides & Tips           | SEO content hub     |
 | `/finder` | Pool Equipment Sizing Wizard | Interactive TDH/GPM/BTU/Filter sizing tool |
 | `/pool-heating-time-calculator` | Pool Heating Time & BTU Calculator | Linkable gas & heat pump BTU calculator |
+| `/pool-chemical-calculator` | Pool Chemical & Salt Dosage Calculator | CPO-standard chlorine, pH, alkalinity, CYA, calcium & salt calculator |
 | `/pool-equipment-manuals` | OEM Pool Equipment Manuals & Hydraulic Spec Hub | Official manual links, OEM part decoder, PVC/filter spec tables |
 | `/guides` | Pool Equipment Buying Guides | Technical buying guides |
 | `/comparisons` | Pool Equipment Comparisons | Head-to-head comparisons |
@@ -456,19 +457,35 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
 
 ## Completed SEO, Analytics & DR Backlink Milestones (Dec 2026)
 
-### Technical SEO, Site Tools & Notifications
+### Technical SEO, Site Tools, Security & Payments
 - ✅ Standardized canonical origin to `https://www.poolsupplywholesalers.com/`, fixed `robots.txt` directive ordering, added 13 permanent WooCommerce 301 redirects in `vercel.json`, and eliminated homepage `React.lazy()` Googlebot Soft 404 errors.
-- ✅ Built and deployed 3 link-magnet / policy pages: `/pool-heating-time-calculator`, `/pool-equipment-manuals` (OEM Manuals & Hydraulic Spec Hub), `/shipping-policy`, and `/return-policy` (`sitemap-pages.xml` = `17` URLs, resubmitted in GSC with Indexing requested).
-- ✅ Fixed serverless SMTP delivery (`await` + fallback) so all new orders, contact/quote forms, and first live chat messages deliver reliably.
-- ✅ Configured Vercel Firewall custom bot-blocking rules and opened global country access in `src/server.ts` so payment/compliance verifiers (Stripe, Wise) worldwide can load the site without 403 errors.
-- ✅ Google Merchant Center synced (`4,844+` approved products, 30-day `/return-policy` configured, narrow product images padded via Cloudinary).
-- ✅ Google Tag Manager (`GTM-5FJZ7PMT` **Version 4 Live**) wired with GA4 Event tags forwarding `view_item`, `view_item_list`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `purchase`, `search`, and `generate_lead` to GA4 `G-KBGCQS360D`, plus `stripe.com` referral exclusion and 14-month data retention.
+- ✅ Built and deployed 5 link-magnet & policy pages: `/pool-heating-time-calculator`, `/pool-equipment-manuals` (OEM Manuals & Hydraulic Spec Hub), `/pool-chemical-calculator` (Pool Chemical & Salt Dosage Calculator), `/shipping-policy`, and `/return-policy` (`sitemap-pages.xml` = **`18` URLs**, all submitted in GSC with Indexing requested).
+- ✅ **GSC 2-Week Indexing Surge (Verified Dec 31):** Indexed pages grew **4.3×** from `598` → **`2,586`** (`0` Soft 404s, `0` critical Merchant Listings/Breadcrumb errors, `8.94K` 28-day impressions); both `/pool-equipment-manuals` and `/pool-heating-time-calculator` confirmed **`URL is on Google`**.
+- ✅ **GA4 + GTM Version 4 Verified Working (Dec 31):** `GTM-5FJZ7PMT` Version 4 Live forwarding `view_item` (`159`), `add_to_cart` (`63` / `77` items), `begin_checkout` (`33`), `search` (`8`), `generate_lead` (`1`), and `purchase` to `G-KBGCQS360D`; **43 sessions from `chatgpt.com`** (51% engagement) and **99 Organic Search sessions** (64% engagement).
+- ✅ **Geo-Security & Bot Mitigation (Dec 31):** Locked `src/server.ts` (`5fea05e`) to allow **USA (`US`) & Nepal (`NP`) only** (exempting verified search engines + `Pinterestbot` + Stripe) and published **Vercel Edge Firewall** rules: **Bot Protection = `Challenge`** + Custom Rule **`Allow Only US & Nepal` = `Deny`** — stopping the Tencent Cloud botnet (`161.120.x.x`, ~19.7k–29k reqs/day) at Vercel Edge before Function Invocations or Analytics.
+- ✅ **Live Stripe Checkout Activated (Dec 31):** Updated live Stripe keys (`charges_enabled: true`, `payouts_enabled: true`) in local `.env` and Vercel Production (`8ae9fdc`).
+- ✅ Fixed serverless SMTP delivery (`await` + fallback) so all new orders, contact/quote forms, and first live chat messages deliver reliably; Google Merchant Center synced (`4,844+` approved products).
+- ✅ Added `<meta name="p:domain_verify" ... />` plus live **Crunchbase**, **Houzz**, **Pinterest**, and **YouTube** URLs to `sameAs` in `src/routes/__root.tsx` (`5721d8a`).
 
-### Completed Off-Page & DR 50–98 Submissions (Under Jonathan Rodriguez, Owner · `sales@psws.us`)
-- **Directories & Profiles:** LinkedIn Company Page (`linkedin.com/company/pool-supply-wholesalers/`, DR 98 — live), BBB (DR 93 — submitted), Bing Places (DR 93 — verified, pending publish), Featured.com (DR 75 — active), Connectively (active; `Owner` title verified; **Lawn Love** & **Trendsetting** pitches `In Review`).
-- **Coupon & Deal Sites (`PROMO10`, `POOL10`, `SAVE20`):** SimplyCodes (DR 72), Wethrift (DR 74), DontPayFull (DR 74), Savings.com (DR 71), CouponCabin (DR 63 — Ticket `[WY2Z50-PKVER]`), Discoup US (DR 57 — `HTTP 200` confirmed).
-- **Manufacturer "Where to Buy" Outreach (Delivered via `sales@psws.us`):** Waterway Plastics, SĀFTRON, Jack's Magic, Aladdin Equipment, PAL Lighting.
-- **Editorial / Resource-Link Outreach (Delivered via `sales@psws.us`):** Swim University (DR 67), Pool Magazine (DR 55+), AQUA Magazine (DR 60+), Service Industry News, Athletic Business (DR 73), Recreation Management (DR 58), Pool Research (DR 50+).
+### Completed Off-Page & DR 50–99 Submissions (Under Jonathan Rodriguez, Owner · `sales@psws.us`)
+- **Live Published Backlinks & High-DR Profiles:**
+  - **YouTube Brand Channel (DR 99 — LIVE):** `https://www.youtube.com/@poolsupplywholesalers` (separate Brand Account, 4 custom links, US country, keywords, `sales@psws.us`).
+  - **LinkedIn Company Page (DR 98 — LIVE):** `https://www.linkedin.com/company/pool-supply-wholesalers/` + live technical tools launch post (`https://www.linkedin.com/feed/update/urn:li:activity:7544302220234915840/`).
+  - **Pinterest Business (DR 95 — LIVE):** `https://www.pinterest.com/poolsupplywholesalers/` (separate business account, `p:domain_verify` tag live, website claim verification in progress).
+  - **Crunchbase (DR 91 — LIVE):** `https://www.crunchbase.com/organization/pool-supply-wholesalers` (free profile, exact Nashville NAP).
+  - **Houzz (DR 90 — LIVE):** `https://www.houzz.com/pro/webuser-391582461/pool-supply-wholesalers` (free Pool & Spa Supplier profile, exact Nashville NAP).
+  - **Trendsetting Editorial Backlink (LIVE, Dec 22 via Connectively):** `https://trendsetting.io/qa/how-ecommerce-businesses-prevent-supplier-problems-from-reaching-customers/`
+  - **Pool Pro Directory (LIVE, Dec 18):** `https://poolprodirectory.com/listing/pool-supply-wholesalers/`
+- **Pending Verification / Review:**
+  - **Bing Places (DR 93):** Fixed `TX` → `TN` typo, deleted old `TX` duplicate, requested physical postcard PIN to `412 Ezell Pike, Nashville, TN 37217` (ETA 5–6 business days).
+  - **Connectively / Featured.com (DR 75):** **Lawn Love** (viewed by publisher) and **Trendsetting #2** (large-catalog product discovery, submitted Dec 31) both **`In Review`** under `Jonathan Rodriguez — Owner`; free quota resets Jan 1.
+  - **Qwoted (DR 67+):** Reactivation email sent & delivered to `support@qwoted.com` (Dec 31).
+  - **Source of Sources (`[SOS]`) & MentionMatch (Dec 31):** Scanned 15 unread digests; sent & delivered written pitches to **CEO Medium (`ceomedium.com`)** and **Team Trust Productions (`teamtrustproductions.com`)**.
+- **Coupon & Deal Sites (`PROMO10`, `POOL10`, `SAVE20`):** RetailMeNot (DR 89 — sent to `onboarding@ziffdavis.com`), CouponFollow (DR 77 — submitted), Wethrift (DR 74), DontPayFull (DR 74), SimplyCodes / Dealspotr (DR 72 — `HTTP 201`), Savings.com (DR 71), CouponCabin (DR 63 — Ticket `[WY2Z50-PKVER]`), Discoup US (DR 57 — `HTTP 200`).
+- **Manufacturer "Where to Buy" Outreach (Delivered via `sales@psws.us`):**
+  - *Batch 1 (Dec 17):* Waterway Plastics, SĀFTRON, Jack's Magic, PAL Lighting *(Aladdin replied politely: direct distributors only for now; `contact@leaktools.com` bounced)*.
+  - *Batch 2 (Dec 31):* Intermatic, Haviland Pool & Spa, GLI Pool Products, Carvin Pool Equipment *(`businessinquiries@kingtechnology.com` bounced)*.
+- **Editorial / Resource-Link Outreach (Delivered Dec 17 via `sales@psws.us`):** Swim University (DR 67), Pool Magazine (DR 55+), AQUA Magazine (DR 60+), Service Industry News, Athletic Business (DR 73), Recreation Management (DR 58), Pool Research (DR 50+).
 
 ---
 
@@ -476,28 +493,26 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
 
 Items saved for future updates (work through 1 by 1):
 
-### 1. High-DR Business Listings & Local/Trade Citations
-- [ ] **Apple Business Connect (`businessconnect.apple.com`, DR 97):** Claim official Apple Maps / Siri listing for `412 Ezell Pike, Nashville, TN 37217` (skipped for now — do in next update).
-- [ ] **Trustpilot (`business.trustpilot.com`, DR 93):** Complete free business profile claim in a normal browser (Safari / standard Chrome; automated Chrome was blocked by invisible reCAPTCHA).
-- [ ] **Yelp for Business (DR 94):** Skipped for now; optional future claim.
-- [ ] **Additional Directories:** D&B (`dnb.com`, DR 82), Manta (DR 78), Shopper Approved (DR 85).
+### 1. Immediate Follow-Ups (Jan 2027)
+- [ ] **Bing Places Postcard PIN:** Enter PIN once it arrives at `412 Ezell Pike, Nashville, TN 37217` (ETA ~5–6 business days), then unlock and add `sales@psws.us` and `Mon–Fri, 8:00 AM – 5:00 PM`.
+- [ ] **Pinterest Domain Claim & Avatars:** Confirm Pinterest's `sales@psws.us` verification email (or fall back to DNS TXT if needed); upload `public/logo.png` to YouTube (`@poolsupplywholesalers`), Pinterest, and Houzz.
+- [ ] **January Connectively / Qwoted / `[SOS]` Pitches:** Use fresh Jan 1 Connectively free quota (3 saved matches: Retailing Central + 2 Trendsetting queries), follow up once Qwoted reactivates `sales@psws.us`, and pitch 3–5 queries/week as **Jonathan Rodriguez, Owner**.
+- [ ] **Reply to Unread B2B Buyer RFQs in `sales@psws.us`:** Follow up on commercial/wholesale quote inquiries (OPHOZ, Academia Development, Corbin Supply, UA Little Rock bid due Jan 22, GrowPools, US Embassy RFQ).
+- [ ] **Post-Holiday Outreach Follow-Ups (After Jan 4):** Brief polite follow-up to Batch 1/2 brands & 6 pool/aquatics editors, plus submit web contact forms for **CMP** (`cmpcommercial.com/contact-us/`), **Taylor Technologies** (`taylortechnologies.com/pages/contact`), **Anderson / LeakTools** (`leaktools.com`), and **King Technology** (`ASP@kingtechnology.com` / `customer.service@kingtechnology.com`).
+
+### 2. High-DR Directories & Trade Associations (Skipped for Later)
+- [ ] **Apple Business Connect (`businessconnect.apple.com`, DR 97):** Claim official Apple Maps / Siri listing *(and optionally allow `Applebot` in Vercel Firewall)*.
+- [ ] **Trustpilot (`business.trustpilot.com`, DR 93):** Finish free claim in a normal browser (Safari / standard Chrome).
+- [ ] **Additional Directories (Deferred):** D&B (`dnb.com`, DR 82), Manta (DR 78), Alignable (DR 75), Shopper Approved (DR 85). *(BBB and Yelp intentionally skipped.)*
 - [ ] **`dofollow` Trade & Local Associations:** Nashville Area Chamber of Commerce, Pool & Hot Tub Alliance (`phta.org`), IPSSA (`ipssa.com`), and local Nashville community/youth swim sponsorships (`.org` / `.edu` links).
 
-### 2. Affiliate Network + Skimlinks (Unlock *The Spruce* DR 90, *Bob Vila* DR 85, *BHG* DR 88)
+### 3. Affiliate Network + Skimlinks (Unlock *The Spruce* DR 90, *Bob Vila* DR 85, *BHG* DR 88)
 - [ ] Join a Skimlinks-supported affiliate network (**Awin / ShareASale**, **Impact**, or **CJ Affiliate**), enable deep-linking, and approve **`Skimbit Ltd`** as a publisher to auto-sync into Skimlinks Growth Merchant (\$0 Skimlinks monthly fee) within 48 hours.
 
-### 3. Outreach Follow-Ups & Ongoing Digital PR (`sales@psws.us`)
-- [ ] Follow up on **5 delivered brand Where-to-Buy emails** (Waterway, SĀFTRON, Jack's Magic, Aladdin, PAL Lighting) and submit Anderson Manufacturing (`leaktools.com`) via their website contact form (`contact@leaktools.com` bounced `550 5.4.1`).
-- [ ] Send Batch 2 of brand Where-to-Buy inquiries to remaining high-SKU stocked brands: **CMP** (504 SKUs), **Haviland** (156 SKUs), **S.R. Smith** (109 SKUs), **Taylor Technologies** (42 SKUs), **Intermatic** (26 SKUs).
-- [ ] Monitor replies and fulfill article/outline requests from the **6 delivered editorial pitches** (Pool Magazine, AQUA Magazine, Service Industry News, Athletic Business, Recreation Management, Pool Research) + Swim University.
-- [ ] Pitch **3–5 journalist queries per week** on Connectively (`1` free answer remaining), Featured.com / HARO, and Qwoted under **Jonathan Rodriguez, Owner**. *(Optional: ask Connectively support to update the locked public profile slug `/p/jiten-sony` and LinkedIn verification link.)*
-- [ ] Check approval status on pending listings: BBB, Bing Places, SimplyCodes, Wethrift, DontPayFull, Savings.com, CouponCabin (`[WY2Z50-PKVER]`), and Discoup.
-
-### 4. Website Tools, Tracking & Firewall Polish
-- [ ] **Vercel Firewall (`AI Crawlers` rule):** Optionally allow `Applebot` (previously `214` hits/24h denied by Vercel's default AI Crawlers block) so Apple Search & Siri can index the site.
-- [ ] **GA4 (`G-KBGCQS360D`) Verification & Cleanup:** Confirm real `begin_checkout`, `purchase`, `generate_lead`, and `search` events report in GA4 after GTM Version 4 publish; investigate/filter stray hits from `Igot Pool Supplies` sharing `G-KBGCQS360D`.
-- [ ] **Checkout Sales Tax Review (`src/routes/checkout.tsx`):** Review the flat `9.25%` sales tax currently applied across all shipping states and update to state-specific nexus rules if needed.
-- [ ] **Next Passive `dofollow` Link Magnets:** Build a **Pool Chemical & Salt Dosage Calculator** and/or an **Annual Pool Ownership Cost Study** to attract natural media and blogger citations.
+### 4. Website Conversion & Link-Magnet Polish
+- [ ] **Verify First Live GA4 `purchase` Events:** Confirm live checkout conversions record cleanly in GA4 now that Stripe live charges are active.
+- [ ] **Checkout Sales Tax Review (`src/routes/checkout.tsx`):** Review flat `9.25%` sales tax across all shipping states and adjust to state-nexus rules if desired.
+- [ ] **Next Passive `dofollow` Link Magnet:** Publish an **Annual Pool Ownership & Maintenance Cost Study** (original data study for journalist citations).
 
 ---
 
