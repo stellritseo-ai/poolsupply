@@ -500,16 +500,27 @@ Items saved for future updates (work through 1 by 1):
 - [ ] **Reply to Unread B2B Buyer RFQs in `sales@psws.us`:** Follow up on commercial/wholesale quote inquiries (OPHOZ, Academia Development, Corbin Supply, UA Little Rock bid due Jan 22, GrowPools, US Embassy RFQ).
 - [ ] **Post-Holiday Outreach Follow-Ups (After Jan 4):** Brief polite follow-up to Batch 1/2 brands & 6 pool/aquatics editors, plus submit web contact forms for **CMP** (`cmpcommercial.com/contact-us/`), **Taylor Technologies** (`taylortechnologies.com/pages/contact`), **Anderson / LeakTools** (`leaktools.com`), and **King Technology** (`ASP@kingtechnology.com` / `customer.service@kingtechnology.com`).
 
-### 2. High-DR Directories & Trade Associations (Skipped for Later)
+### 2. Next Week's Free High-DR Backlink Queue (Work 1 by 1)
+- [ ] **Remaining 4 Stocked Brand "Where to Buy" Submissions (`dofollow`, DR 46–58):**
+  - **CMP** (504 SKUs — `https://www.cmpcommercial.com/contact-us/`)
+  - **Taylor Technologies** (42 SKUs — `https://taylortechnologies.com/pages/contact`)
+  - **Anderson / LeakTools** (61 SKUs — website contact form at `leaktools.com`)
+  - **King Technology** (14 SKUs — `customer.service@kingtechnology.com` / `ASP@kingtechnology.com`)
+- [ ] **Substack (`substack.com`, DR 92 — Free Publication):** Launch *Pool Supply Technical Desk* under **Jonathan Rodriguez / Pool Supply Wholesalers** and publish 1 technical reference article linking to `/pool-equipment-manuals`, `/pool-chemical-calculator`, and `/pool-heating-time-calculator`.
+- [ ] **Kompass USA (`us.kompass.com`, DR 78):** Create free B2B wholesale distributor profile (Nashville HQ + website link).
+- [ ] **Remaining DR 73–86 Free Coupon Portals (`PROMO10`, `POOL10`, `SAVE20`):** **Knoji** (`knoji.com`, DR 73), **Goodshop** (`goodshop.com`, DR 74), and **Honey / PayPal** (`joinhoney.com`, DR 86) merchant submission.
+- [ ] **Linktree (`linktr.ee`, DR 93) & SlideShare (`slideshare.net`, DR 95):** Claim `linktr.ee/poolsupplywholesalers` hub and upload a 1-page **Schedule 40 PVC Pool Flow & NSF 50 Filter Spec PDF** to SlideShare linking back to `/pool-equipment-manuals`.
+
+### 3. High-DR Directories & Trade Associations (Skipped for Later)
 - [ ] **Apple Business Connect (`businessconnect.apple.com`, DR 97):** Claim official Apple Maps / Siri listing *(and optionally allow `Applebot` in Vercel Firewall)*.
 - [ ] **Trustpilot (`business.trustpilot.com`, DR 93):** Finish free claim in a normal browser (Safari / standard Chrome).
 - [ ] **Additional Directories (Deferred):** D&B (`dnb.com`, DR 82), Manta (DR 78), Alignable (DR 75), Shopper Approved (DR 85). *(BBB and Yelp intentionally skipped.)*
 - [ ] **`dofollow` Trade & Local Associations:** Nashville Area Chamber of Commerce, Pool & Hot Tub Alliance (`phta.org`), IPSSA (`ipssa.com`), and local Nashville community/youth swim sponsorships (`.org` / `.edu` links).
 
-### 3. Affiliate Network + Skimlinks (Unlock *The Spruce* DR 90, *Bob Vila* DR 85, *BHG* DR 88)
+### 4. Affiliate Network + Skimlinks (Unlock *The Spruce* DR 90, *Bob Vila* DR 85, *BHG* DR 88)
 - [ ] Join a Skimlinks-supported affiliate network (**Awin / ShareASale**, **Impact**, or **CJ Affiliate**), enable deep-linking, and approve **`Skimbit Ltd`** as a publisher to auto-sync into Skimlinks Growth Merchant (\$0 Skimlinks monthly fee) within 48 hours.
 
-### 4. Website Conversion & Link-Magnet Polish
+### 5. Website Conversion & Link-Magnet Polish
 - [ ] **Verify First Live GA4 `purchase` Events:** Confirm live checkout conversions record cleanly in GA4 now that Stripe live charges are active.
 - [ ] **Checkout Sales Tax Review (`src/routes/checkout.tsx`):** Review flat `9.25%` sales tax across all shipping states and adjust to state-nexus rules if desired.
 - [ ] **Next Passive `dofollow` Link Magnet:** Publish an **Annual Pool Ownership & Maintenance Cost Study** (original data study for journalist citations).
