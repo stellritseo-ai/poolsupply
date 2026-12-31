@@ -181,6 +181,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "google-site-verification", content: "CDr17vilh1CBHkk-IZPe0Lfqyifp7JGZ6sEvlMrx2Qc" },
       { name: "msvalidate.01", content: "028651FABCA0EB84B344A4A9221DFA02" },
+      { name: "p:domain_verify", content: "3c0e481d59e293dcf841340939e5b999" },
 
       // Nationwide USA & Regional Geo targeting
       { name: "geo.region", content: "US-TN" },
@@ -340,6 +341,9 @@ function RootShell({ children }: { children: ReactNode }) {
         "https://www.facebook.com/poolsupplywholesalers",
         "https://www.instagram.com/poolsupplywholesalers",
         "https://www.linkedin.com/company/pool-supply-wholesalers",
+        "https://www.crunchbase.com/organization/pool-supply-wholesalers",
+        "https://www.houzz.com/pro/webuser-391582461/pool-supply-wholesalers",
+        "https://www.pinterest.com/poolsupplywholesalers/",
         "https://www.youtube.com/@poolsupplywholesalers",
       ],
       knowsAbout: [
