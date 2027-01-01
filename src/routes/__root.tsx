@@ -351,6 +351,7 @@ function RootShell({ children }: { children: ReactNode }) {
         "https://gravatar.com/poolsupplywholesalers",
         "https://poolsupplywholesalers.wordpress.com/",
         "https://poolsupplywholesalers.blogspot.com/",
+        "https://sites.google.com/view/pool-supply-wholesalers",
         "https://www.openstreetmap.org/node/14539770430",
         "https://www.youtube.com/@poolsupplywholesalers",
       ],

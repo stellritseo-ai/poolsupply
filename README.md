@@ -472,6 +472,7 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
 - **Live Published Backlinks & High-DR Profiles:**
   - **YouTube Brand Channel (DR 99 — LIVE):** `https://www.youtube.com/@poolsupplywholesalers` (separate Brand Account, 4 custom links, US country, keywords, `sales@psws.us`).
   - **LinkedIn Company Page (DR 98 — LIVE):** `https://www.linkedin.com/company/pool-supply-wholesalers/` + live technical tools launch post (`https://www.linkedin.com/feed/update/urn:li:activity:7544302220234915840/`).
+  - **Google Sites Resource Hub (DR 96 — LIVE, Jan 1):** `https://sites.google.com/view/pool-supply-wholesalers` (public, indexable, links all 6 free tools/PDF + storefront & Nashville NAP; added to `sameAs`).
   - **Blogger Publication (DR 96 — LIVE, Jan 1):** `https://poolsupplywholesalers.blogspot.com/` + published 2027 cost study post (`https://poolsupplywholesalers.blogspot.com/2027/01/2027-swimming-pool-maintenance-cost.html`) with 5 contextual links; added to `sameAs`.
   - **WordPress.com Resource Blog (DR 95 — LIVE, Jan 1):** `https://poolsupplywholesalers.wordpress.com/` + published water chemistry & salt dosing guide (`https://poolsupplywholesalers.wordpress.com/2027/01/01/swimming-pool-water-chemistry-salt-dosage-reference-guide-cpo-standard-formulas/`) with 5 contextual links; added to `sameAs`.
   - **Pinterest Business (DR 95 — LIVE):** `https://www.pinterest.com/poolsupplywholesalers/` (separate business account; DNS TXT claim saved for later).
@@ -496,6 +497,7 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
   - *Batch 2 (Dec 31):* Intermatic, Haviland Pool & Spa, GLI Pool Products, Carvin Pool Equipment.
   - *Batch 3 (Jan 1 — 4/4 Confirmed):* King Technology / FROG (`customer.service@kingtechnology.com` + `ASP@kingtechnology.com`), CMP (504 SKUs, `cmpcommercial.com/contact-us/`), Taylor Technologies (42 SKUs, `taylortechnologies.com/pages/contact-us`), Anderson / LeakTools (61 SKUs, `leaktools.com/contact-us.html`).
   - *Batch 4 (Jan 1 — 4/5 Confirmed):* Ocean Blue Pool Products (151 SKUs, `sales@oceanbluewp.com`), American Granby (74 SKUs, `salesinfo@americangranby.com`), Latham Pool Products (49 SKUs, `info@lathampool.com`), Midwest Canvas (34 SKUs, `midwestcanvas.com/contact/`). *(LaMotte skipped: reCAPTCHA v2.)*
+  - *Batch 5 (Jan 1 — 3/4 Delivered):* Cardinal Systems (34 SKUs, `customerservice@cardinalsystemsinc.com`), Kelley Technical Coatings (14 SKUs, `support@kelleytech.com`), Plastiflex (17 SKUs, `info@plastiflex.com`). *(Lo-Chlor `clucas@lo-chlor.com` bounced `550 5.4.1`.)*
 - **Editorial / Resource-Link Outreach (Delivered Dec 17 via `sales@psws.us`):** Swim University (DR 67), Pool Magazine (DR 55+), AQUA Magazine (DR 60+), Service Industry News, Athletic Business (DR 73), Recreation Management (DR 58), Pool Research (DR 50+).
 
 ---
