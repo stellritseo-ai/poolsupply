@@ -344,6 +344,8 @@ function RootShell({ children }: { children: ReactNode }) {
         "https://www.crunchbase.com/organization/pool-supply-wholesalers",
         "https://www.houzz.com/pro/webuser-391582461/pool-supply-wholesalers",
         "https://www.pinterest.com/poolsupplywholesalers/",
+        "https://poolsupplywholesalers.substack.com/",
+        "https://linktr.ee/poolsupplywholesalers",
         "https://www.youtube.com/@poolsupplywholesalers",
       ],
       knowsAbout: [

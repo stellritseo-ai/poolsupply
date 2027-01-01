@@ -2,7 +2,7 @@
 
 > **Website:** [www.poolsupplywholesalers.com](https://www.poolsupplywholesalers.com)
 > **Stack:** React + TanStack Router + Vite | SSR-ready
-> **Last Updated:** December 31, 2026
+> **Last Updated:** January 1, 2027
 > **Official Contact:** Jonathan Rodriguez (Owner) · `sales@psws.us` · `+1 (802) 265-0320` · `412 Ezell Pike, Nashville, TN 37217`
 
 ---
@@ -471,7 +471,9 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
 - **Live Published Backlinks & High-DR Profiles:**
   - **YouTube Brand Channel (DR 99 — LIVE):** `https://www.youtube.com/@poolsupplywholesalers` (separate Brand Account, 4 custom links, US country, keywords, `sales@psws.us`).
   - **LinkedIn Company Page (DR 98 — LIVE):** `https://www.linkedin.com/company/pool-supply-wholesalers/` + live technical tools launch post (`https://www.linkedin.com/feed/update/urn:li:activity:7544302220234915840/`).
-  - **Pinterest Business (DR 95 — LIVE):** `https://www.pinterest.com/poolsupplywholesalers/` (separate business account, `p:domain_verify` tag live, website claim verification in progress).
+  - **Pinterest Business (DR 95 — LIVE):** `https://www.pinterest.com/poolsupplywholesalers/` (separate business account; DNS TXT claim saved for later).
+  - **Linktree Brand Hub (DR 93 — LIVE, Jan 1):** `https://linktr.ee/poolsupplywholesalers` (all 6 storefront, engineering tool & Substack links live; added to `sameAs`).
+  - **Substack Publication (DR 92 — LIVE, Jan 1):** `https://poolsupplywholesalers.substack.com/` + published field reference article (`https://poolsupplywholesalers.substack.com/p/pool-equipment-pad-field-reference`) with 5 contextual links; added to `sameAs`.
   - **Crunchbase (DR 91 — LIVE):** `https://www.crunchbase.com/organization/pool-supply-wholesalers` (free profile, exact Nashville NAP).
   - **Houzz (DR 90 — LIVE):** `https://www.houzz.com/pro/webuser-391582461/pool-supply-wholesalers` (free Pool & Spa Supplier profile, exact Nashville NAP).
   - **Trendsetting Editorial Backlink (LIVE, Dec 22 via Connectively):** `https://trendsetting.io/qa/how-ecommerce-businesses-prevent-supplier-problems-from-reaching-customers/`
@@ -481,10 +483,11 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
   - **Connectively / Featured.com (DR 75):** **Lawn Love** (viewed by publisher) and **Trendsetting #2** (large-catalog product discovery, submitted Dec 31) both **`In Review`** under `Jonathan Rodriguez — Owner`; free quota resets Jan 1.
   - **Qwoted (DR 67+):** Reactivation email sent & delivered to `support@qwoted.com` (Dec 31).
   - **Source of Sources (`[SOS]`) & MentionMatch (Dec 31):** Scanned 15 unread digests; sent & delivered written pitches to **CEO Medium (`ceomedium.com`)** and **Team Trust Productions (`teamtrustproductions.com`)**.
-- **Coupon & Deal Sites (`PROMO10`, `POOL10`, `SAVE20`):** RetailMeNot (DR 89 — sent to `onboarding@ziffdavis.com`), CouponFollow (DR 77 — submitted), Wethrift (DR 74), DontPayFull (DR 74), SimplyCodes / Dealspotr (DR 72 — `HTTP 201`), Savings.com (DR 71), CouponCabin (DR 63 — Ticket `[WY2Z50-PKVER]`), Discoup US (DR 57 — `HTTP 200`).
-- **Manufacturer "Where to Buy" Outreach (Delivered via `sales@psws.us`):**
-  - *Batch 1 (Dec 17):* Waterway Plastics, SĀFTRON, Jack's Magic, PAL Lighting *(Aladdin replied politely: direct distributors only for now; `contact@leaktools.com` bounced)*.
-  - *Batch 2 (Dec 31):* Intermatic, Haviland Pool & Spa, GLI Pool Products, Carvin Pool Equipment *(`businessinquiries@kingtechnology.com` bounced)*.
+- **Coupon & Deal Sites (`PROMO10`, `POOL10`, `SAVE20`):** Honey / PayPal (DR 86 — sent to `yourfriends@joinhoney.com` & `deals@joinhoney.com`), CouponFollow (DR 77 — submitted), Goodshop (DR 74 — sent to `information@goodshop.com`), Wethrift (DR 74), DontPayFull (DR 74), SimplyCodes / Dealspotr / Knoji (DR 72 — `HTTP 201`), Savings.com (DR 71), CouponCabin (DR 63 — Ticket `[WY2Z50-PKVER]`), Discoup US (DR 57 — `HTTP 200`). *(RetailMeNot skipped: paid launch package required.)*
+- **Manufacturer "Where to Buy" Outreach (Delivered via `sales@psws.us` & Official Forms):**
+  - *Batch 1 (Dec 17):* Waterway Plastics, SĀFTRON, Jack's Magic, PAL Lighting *(Aladdin replied: direct distributors only for now)*.
+  - *Batch 2 (Dec 31):* Intermatic, Haviland Pool & Spa, GLI Pool Products, Carvin Pool Equipment.
+  - *Batch 3 (Jan 1 — 4/4 Confirmed):* King Technology / FROG (`customer.service@kingtechnology.com` + `ASP@kingtechnology.com`), CMP (504 SKUs, `cmpcommercial.com/contact-us/`), Taylor Technologies (42 SKUs, `taylortechnologies.com/pages/contact-us`), Anderson / LeakTools (61 SKUs, `leaktools.com/contact-us.html`).
 - **Editorial / Resource-Link Outreach (Delivered Dec 17 via `sales@psws.us`):** Swim University (DR 67), Pool Magazine (DR 55+), AQUA Magazine (DR 60+), Service Industry News, Athletic Business (DR 73), Recreation Management (DR 58), Pool Research (DR 50+).
 
 ---
@@ -500,16 +503,12 @@ Items saved for future updates (work through 1 by 1):
 - [ ] **Reply to Unread B2B Buyer RFQs in `sales@psws.us`:** Follow up on commercial/wholesale quote inquiries (OPHOZ, Academia Development, Corbin Supply, UA Little Rock bid due Jan 22, GrowPools, US Embassy RFQ).
 - [ ] **Post-Holiday Outreach Follow-Ups (After Jan 4):** Brief polite follow-up to Batch 1/2 brands & 6 pool/aquatics editors, plus submit web contact forms for **CMP** (`cmpcommercial.com/contact-us/`), **Taylor Technologies** (`taylortechnologies.com/pages/contact`), **Anderson / LeakTools** (`leaktools.com`), and **King Technology** (`ASP@kingtechnology.com` / `customer.service@kingtechnology.com`).
 
-### 2. Next Week's Free High-DR Backlink Queue (Work 1 by 1)
-- [ ] **Remaining 4 Stocked Brand "Where to Buy" Submissions (`dofollow`, DR 46–58):**
-  - **CMP** (504 SKUs — `https://www.cmpcommercial.com/contact-us/`)
-  - **Taylor Technologies** (42 SKUs — `https://taylortechnologies.com/pages/contact`)
-  - **Anderson / LeakTools** (61 SKUs — website contact form at `leaktools.com`)
-  - **King Technology** (14 SKUs — `customer.service@kingtechnology.com` / `ASP@kingtechnology.com`)
-- [ ] **Substack (`substack.com`, DR 92 — Free Publication):** Launch *Pool Supply Technical Desk* under **Jonathan Rodriguez / Pool Supply Wholesalers** and publish 1 technical reference article linking to `/pool-equipment-manuals`, `/pool-chemical-calculator`, and `/pool-heating-time-calculator`.
-- [ ] **Kompass USA (`us.kompass.com`, DR 78):** Create free B2B wholesale distributor profile (Nashville HQ + website link).
-- [ ] **Remaining DR 73–86 Free Coupon Portals (`PROMO10`, `POOL10`, `SAVE20`):** **Knoji** (`knoji.com`, DR 73), **Goodshop** (`goodshop.com`, DR 74), and **Honey / PayPal** (`joinhoney.com`, DR 86) merchant submission.
-- [ ] **Linktree (`linktr.ee`, DR 93) & SlideShare (`slideshare.net`, DR 95):** Claim `linktr.ee/poolsupplywholesalers` hub and upload a 1-page **Schedule 40 PVC Pool Flow & NSF 50 Filter Spec PDF** to SlideShare linking back to `/pool-equipment-manuals`.
+### 2. Remaining Free Backlink / Content Follow-Ups
+- [ ] **CEO Medium Editorial Pickup (`info@ceomedium.com` — Editors Liked Pitch!):** Reply with owner link, Jonathan's high-res headshot, publishing permission, and social handles when ready (free editorial feature).
+- [ ] **Pinterest Domain Claim (`sales@psws.us`):** Click unread *"Please confirm your email"* in Zoho Newsletter and switch Pinterest website claim from HTML tag to **Add DNS TXT record** (bypasses Vercel Bot Protection).
+- [ ] **SlideShare PDF (`slideshare.net`, DR 95):** Upload a 1-page **Schedule 40 PVC Pool Flow & NSF 50 Filter Spec PDF** linking back to `/pool-equipment-manuals` (upload directly in Chrome).
+- [ ] **January Connectively Quota (`3` Free Answers Available):** Submit drafts to **Retailing Central** (due Jan 8), **Small Biz Leader** (due Jan 15), and **Trendsetting** (due Jan 4) directly in Chrome.
+*(Kompass USA & RetailMeNot intentionally skipped — both confirmed paid-only.)*
 
 ### 3. High-DR Directories & Trade Associations (Skipped for Later)
 - [ ] **Apple Business Connect (`businessconnect.apple.com`, DR 97):** Claim official Apple Maps / Siri listing *(and optionally allow `Applebot` in Vercel Firewall)*.
