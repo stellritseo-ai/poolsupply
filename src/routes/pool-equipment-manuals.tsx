@@ -16,6 +16,7 @@ import {
   ArrowRight,
   Phone,
   Mail,
+  FileDown,
 } from "lucide-react";
 
 const PAGE_URL = "https://www.poolsupplywholesalers.com/pool-equipment-manuals";
@@ -499,6 +500,14 @@ function PoolEquipmentManualsPage() {
                 className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors"
               >
                 Seal &amp; Motor Checklist
+              </a>
+              <a
+                href="/pool-hydraulics-oem-spec-sheet.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold transition-colors inline-flex items-center gap-1.5"
+              >
+                <FileDown className="size-4" aria-hidden="true" /> Download 1-Page Spec Sheet (PDF)
               </a>
               <Link
                 to="/finder"
