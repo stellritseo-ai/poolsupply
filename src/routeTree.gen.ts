@@ -21,6 +21,7 @@ import { Route as OrderConfirmationRouteImport } from './routes/order-confirmati
 import { Route as PoolChemicalCalculatorRouteImport } from './routes/pool-chemical-calculator'
 import { Route as PoolEquipmentManualsRouteImport } from './routes/pool-equipment-manuals'
 import { Route as PoolHeatingTimeCalculatorRouteImport } from './routes/pool-heating-time-calculator'
+import { Route as PoolMaintenanceCostStudyRouteImport } from './routes/pool-maintenance-cost-study'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ReturnPolicyRouteImport } from './routes/return-policy'
@@ -113,6 +114,12 @@ const PoolHeatingTimeCalculatorRoute =
   PoolHeatingTimeCalculatorRouteImport.update({
     id: '/pool-heating-time-calculator',
     path: '/pool-heating-time-calculator',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PoolMaintenanceCostStudyRoute =
+  PoolMaintenanceCostStudyRouteImport.update({
+    id: '/pool-maintenance-cost-study',
+    path: '/pool-maintenance-cost-study',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -289,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/pool-chemical-calculator': typeof PoolChemicalCalculatorRoute
   '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
+  '/pool-maintenance-cost-study': typeof PoolMaintenanceCostStudyRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/return-policy': typeof ReturnPolicyRoute
@@ -333,6 +341,7 @@ export interface FileRoutesByTo {
   '/pool-chemical-calculator': typeof PoolChemicalCalculatorRoute
   '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
+  '/pool-maintenance-cost-study': typeof PoolMaintenanceCostStudyRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/return-policy': typeof ReturnPolicyRoute
@@ -380,6 +389,7 @@ export interface FileRoutesById {
   '/pool-chemical-calculator': typeof PoolChemicalCalculatorRoute
   '/pool-equipment-manuals': typeof PoolEquipmentManualsRoute
   '/pool-heating-time-calculator': typeof PoolHeatingTimeCalculatorRoute
+  '/pool-maintenance-cost-study': typeof PoolMaintenanceCostStudyRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/return-policy': typeof ReturnPolicyRoute
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/pool-chemical-calculator'
     | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
+    | '/pool-maintenance-cost-study'
     | '/privacy'
     | '/privacy-policy'
     | '/return-policy'
@@ -472,6 +483,7 @@ export interface FileRouteTypes {
     | '/pool-chemical-calculator'
     | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
+    | '/pool-maintenance-cost-study'
     | '/privacy'
     | '/privacy-policy'
     | '/return-policy'
@@ -518,6 +530,7 @@ export interface FileRouteTypes {
     | '/pool-chemical-calculator'
     | '/pool-equipment-manuals'
     | '/pool-heating-time-calculator'
+    | '/pool-maintenance-cost-study'
     | '/privacy'
     | '/privacy-policy'
     | '/return-policy'
@@ -565,6 +578,7 @@ export interface RootRouteChildren {
   PoolChemicalCalculatorRoute: typeof PoolChemicalCalculatorRoute
   PoolEquipmentManualsRoute: typeof PoolEquipmentManualsRoute
   PoolHeatingTimeCalculatorRoute: typeof PoolHeatingTimeCalculatorRoute
+  PoolMaintenanceCostStudyRoute: typeof PoolMaintenanceCostStudyRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReturnPolicyRoute: typeof ReturnPolicyRoute
@@ -668,6 +682,13 @@ declare module '@tanstack/react-router' {
       path: '/pool-heating-time-calculator'
       fullPath: '/pool-heating-time-calculator'
       preLoaderRoute: typeof PoolHeatingTimeCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pool-maintenance-cost-study': {
+      id: '/pool-maintenance-cost-study'
+      path: '/pool-maintenance-cost-study'
+      fullPath: '/pool-maintenance-cost-study'
+      preLoaderRoute: typeof PoolMaintenanceCostStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -966,6 +987,7 @@ const rootRouteChildren: RootRouteChildren = {
   PoolChemicalCalculatorRoute: PoolChemicalCalculatorRoute,
   PoolEquipmentManualsRoute: PoolEquipmentManualsRoute,
   PoolHeatingTimeCalculatorRoute: PoolHeatingTimeCalculatorRoute,
+  PoolMaintenanceCostStudyRoute: PoolMaintenanceCostStudyRoute,
   PrivacyRoute: PrivacyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReturnPolicyRoute: ReturnPolicyRoute,
