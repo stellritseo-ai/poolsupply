@@ -45,7 +45,8 @@ Pool Supply Wholesalers is America's leading **wholesale to retail** distributor
 | `/finder` | Pool Equipment Sizing Wizard | Interactive TDH/GPM/BTU/Filter sizing tool |
 | `/pool-heating-time-calculator` | Pool Heating Time & BTU Calculator | Linkable gas & heat pump BTU calculator |
 | `/pool-chemical-calculator` | Pool Chemical & Salt Dosage Calculator | CPO-standard chlorine, pH, alkalinity, CYA, calcium & salt calculator |
-| `/pool-equipment-manuals` | OEM Pool Equipment Manuals & Hydraulic Spec Hub | Official manual links, OEM part decoder, PVC/filter spec tables |
+| `/pool-maintenance-cost-study` | 2027 Pool Ownership & Maintenance Cost Study | Interactive annual cost estimator, VSP payback & media-citable benchmarks |
+| `/pool-equipment-manuals` | OEM Pool Equipment Manuals & Hydraulic Spec Hub | Official manual links, OEM part decoder, PVC/filter spec tables + 1-page printable PDF |
 | `/guides` | Pool Equipment Buying Guides | Technical buying guides |
 | `/comparisons` | Pool Equipment Comparisons | Head-to-head comparisons |
 | `/hubs` | Regional Distribution Hubs | Nashville, Dallas, Orlando, Los Angeles hub pages |
@@ -459,7 +460,7 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
 
 ### Technical SEO, Site Tools, Security & Payments
 - ✅ Standardized canonical origin to `https://www.poolsupplywholesalers.com/`, fixed `robots.txt` directive ordering, added 13 permanent WooCommerce 301 redirects in `vercel.json`, and eliminated homepage `React.lazy()` Googlebot Soft 404 errors.
-- ✅ Built and deployed 5 link-magnet & policy pages: `/pool-heating-time-calculator`, `/pool-equipment-manuals` (OEM Manuals & Hydraulic Spec Hub), `/pool-chemical-calculator` (Pool Chemical & Salt Dosage Calculator), `/shipping-policy`, and `/return-policy` (`sitemap-pages.xml` = **`18` URLs**, all submitted in GSC with Indexing requested).
+- ✅ Built and deployed 6 link-magnet & policy pages + printable PDF: `/pool-heating-time-calculator`, `/pool-equipment-manuals` (plus 1-page printable PDF `/pool-hydraulics-oem-spec-sheet.pdf`), `/pool-chemical-calculator`, `/pool-maintenance-cost-study` (2027 Pool Cost Study), `/shipping-policy`, and `/return-policy` (`sitemap-pages.xml` = **`19` URLs**, submitted in GSC).
 - ✅ **GSC 2-Week Indexing Surge (Verified Dec 31):** Indexed pages grew **4.3×** from `598` → **`2,586`** (`0` Soft 404s, `0` critical Merchant Listings/Breadcrumb errors, `8.94K` 28-day impressions); both `/pool-equipment-manuals` and `/pool-heating-time-calculator` confirmed **`URL is on Google`**.
 - ✅ **GA4 + GTM Version 4 Verified Working (Dec 31):** `GTM-5FJZ7PMT` Version 4 Live forwarding `view_item` (`159`), `add_to_cart` (`63` / `77` items), `begin_checkout` (`33`), `search` (`8`), `generate_lead` (`1`), and `purchase` to `G-KBGCQS360D`; **43 sessions from `chatgpt.com`** (51% engagement) and **99 Organic Search sessions** (64% engagement).
 - ✅ **Geo-Security & Bot Mitigation (Dec 31):** Locked `src/server.ts` (`5fea05e`) to allow **USA (`US`) & Nepal (`NP`) only** (exempting verified search engines + `Pinterestbot` + Stripe) and published **Vercel Edge Firewall** rules: **Bot Protection = `Challenge`** + Custom Rule **`Allow Only US & Nepal` = `Deny`** — stopping the Tencent Cloud botnet (`161.120.x.x`, ~19.7k–29k reqs/day) at Vercel Edge before Function Invocations or Analytics.
@@ -473,7 +474,9 @@ To build domain authority and outrank legacy competitors like Pool Supply Unlimi
   - **LinkedIn Company Page (DR 98 — LIVE):** `https://www.linkedin.com/company/pool-supply-wholesalers/` + live technical tools launch post (`https://www.linkedin.com/feed/update/urn:li:activity:7544302220234915840/`).
   - **Pinterest Business (DR 95 — LIVE):** `https://www.pinterest.com/poolsupplywholesalers/` (separate business account; DNS TXT claim saved for later).
   - **Linktree Brand Hub (DR 93 — LIVE, Jan 1):** `https://linktr.ee/poolsupplywholesalers` (all 6 storefront, engineering tool & Substack links live; added to `sameAs`).
+  - **Quora Expert Profile & Answers (DR 93 — LIVE, Jan 1):** `https://www.quora.com/profile/Jonathan-Rodriguez-2315` (`Owner at Pool Supply Wholesalers`) + 2 live expert answers linking `/pool-heating-time-calculator` & `/pool-maintenance-cost-study`; added to `sameAs`.
   - **Substack Publication (DR 92 — LIVE, Jan 1):** `https://poolsupplywholesalers.substack.com/` + published field reference article (`https://poolsupplywholesalers.substack.com/p/pool-equipment-pad-field-reference`) with 5 contextual links; added to `sameAs`.
+  - **About.me Brand Page (DR 91 — LIVE, Jan 1):** `https://about.me/poolsupply` (official logo, Spotlight store link, full bio & 4 social links; added to `sameAs`).
   - **Crunchbase (DR 91 — LIVE):** `https://www.crunchbase.com/organization/pool-supply-wholesalers` (free profile, exact Nashville NAP).
   - **Houzz (DR 90 — LIVE):** `https://www.houzz.com/pro/webuser-391582461/pool-supply-wholesalers` (free Pool & Spa Supplier profile, exact Nashville NAP).
   - **Trendsetting Editorial Backlink (LIVE, Dec 22 via Connectively):** `https://trendsetting.io/qa/how-ecommerce-businesses-prevent-supplier-problems-from-reaching-customers/`
@@ -506,7 +509,7 @@ Items saved for future updates (work through 1 by 1):
 ### 2. Remaining Free Backlink / Content Follow-Ups
 - [ ] **CEO Medium Editorial Pickup (`info@ceomedium.com` — Editors Liked Pitch!):** Reply with owner link, Jonathan's high-res headshot, publishing permission, and social handles when ready (free editorial feature).
 - [ ] **Pinterest Domain Claim (`sales@psws.us`):** Click unread *"Please confirm your email"* in Zoho Newsletter and switch Pinterest website claim from HTML tag to **Add DNS TXT record** (bypasses Vercel Bot Protection).
-- [ ] **SlideShare PDF (`slideshare.net`, DR 95):** Upload a 1-page **Schedule 40 PVC Pool Flow & NSF 50 Filter Spec PDF** linking back to `/pool-equipment-manuals` (upload directly in Chrome).
+- [ ] **SlideShare / Scribd / Issuu PDF (DR 94–95):** Upload `public/pool-hydraulics-oem-spec-sheet.pdf` (already generated & live on `/pool-equipment-manuals`) directly in Chrome.
 - [ ] **January Connectively Quota (`3` Free Answers Available):** Submit drafts to **Retailing Central** (due Jan 8), **Small Biz Leader** (due Jan 15), and **Trendsetting** (due Jan 4) directly in Chrome.
 *(Kompass USA & RetailMeNot intentionally skipped — both confirmed paid-only.)*
 
@@ -522,7 +525,7 @@ Items saved for future updates (work through 1 by 1):
 ### 5. Website Conversion & Link-Magnet Polish
 - [ ] **Verify First Live GA4 `purchase` Events:** Confirm live checkout conversions record cleanly in GA4 now that Stripe live charges are active.
 - [ ] **Checkout Sales Tax Review (`src/routes/checkout.tsx`):** Review flat `9.25%` sales tax across all shipping states and adjust to state-nexus rules if desired.
-- [ ] **Next Passive `dofollow` Link Magnet:** Publish an **Annual Pool Ownership & Maintenance Cost Study** (original data study for journalist citations).
+- [ ] **Next Passive `dofollow` Link Magnet:** Pitch `/pool-maintenance-cost-study` and `/pool-hydraulics-oem-spec-sheet.pdf` to home/finance/pool bloggers & journalists.
 
 ---
 

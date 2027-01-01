@@ -346,6 +346,8 @@ function RootShell({ children }: { children: ReactNode }) {
         "https://www.pinterest.com/poolsupplywholesalers/",
         "https://poolsupplywholesalers.substack.com/",
         "https://linktr.ee/poolsupplywholesalers",
+        "https://about.me/poolsupply",
+        "https://www.quora.com/profile/Jonathan-Rodriguez-2315",
         "https://www.youtube.com/@poolsupplywholesalers",
       ],
       knowsAbout: [
